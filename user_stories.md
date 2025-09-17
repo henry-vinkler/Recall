@@ -13,13 +13,12 @@
 
 1. **Õppematerjalide sisestamine**
    Õpetajana tahan sisestada õppematerjale süsteemi, et saaksin nende põhjal automaatselt küsimusi genereerida.
-   
+
    **Vastuvõtukriteeriumid:**
-   - Saan sisestada teksti käsitsi tekstvälju
-   - Saan laadida üles tekstifaile (.txt)
-   - Sisestatud materjal salvestatakse ja kuvatakse tagasi kinnituseks
+   - Saan käsitsi sisestada õppematerjali pealkirja eraldi tekstivormi väljale
+   - Saan käsitsi sisestada õppematerjali teksti eraldi tekstivormi väljale
+   - Sisestatud materjal salvestatakse ja kuvatakse tagasi kinnituseks tavalise tekstina
    - Materjalil on selge pealkiri ja kuupäev
-   - Saan eelvaadata sisestatud materjali enne salvestamist
 
 2. **Küsimustike loomine**
    Õpetajana tahan luua küsimustikke õppematerjalide põhjal, et saaksin neid õpilastega jagada õppimise toetamiseks.
