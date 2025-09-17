@@ -72,6 +72,26 @@
    - Iga küsimustikel saab olla mitu kategooriat
    - Kategooriad kuvatakse selgelt küsimustiku juures
 
+7. **Küsimustike inaktiivseks märkimine**
+   Õpetajana tahan märkida küsimustikke ajutiselt inaktiivseks, et saaksin kiiresti peita mitteaktuaalseid küsimustikke õpilastelt ilma neid kustutamata.
+
+   **Vastuvõtukriteeriumid:**
+   - Saan märkida küsimustiku inaktiivseks ühe klõpsuga
+   - Inaktiivsed küsimustikud ei ole enam õpilastele nähtavad ega kättesaadavad
+   - Saan inaktiivsed küsimustikud kiiresti uuesti aktiivseks muuta
+   - Näen selgelt küsimustiku staatust (aktiivne/inaktiivne) visuaalse märgiga
+   - Süsteem küsib kinnitust enne inaktiivseks märkimist
+
+8. **Küsimustike arhiveerimine**
+    Õpetajana tahan arhiveerida vanad või aegunud küsimustikud pikaajalisse säilitamisse, et saaksin hoida oma töölaua korras ja säilitada ajaloolised materjalid eraldi.
+
+    **Vastuvõtukriteeriumid:**
+    - Saan arhiveerida küsimustikke, mis enam igapäevaselt vajalikud pole
+    - Arhiveeritud küsimustikud kuvatakse eraldi "Arhiiv" sektsioonis
+    - Arhiveeritud küsimustikud ei ole õpilastele kättesaadavad
+    - Saan arhiivi sirvida ja vajadusel materjale sealt taastada
+    - Süsteem küsib kinnitust enne arhiveerimist
+
 **HALDUS JA ORGANISEERIMINE (keskmine prioriteet)**
 
 7. **Õpilaste gruppide haldamine**
