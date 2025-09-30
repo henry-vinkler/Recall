@@ -1,0 +1,62 @@
+<script setup lang="ts">
+const toast = useToast()
+
+const open = ref(false)
+
+onMounted(async () => {
+  const cookie = useCookie('cookie-consent')
+  if (cookie.value === 'accepted') {
+    return
+  }
+
+  toast.add({
+    title:
+      'We use first-party cookies to enhance your experience on our website.',
+    duration: 0,
+    close: false,
+    actions: [
+      {
+        label: 'Accept',
+        color: 'neutral',
+        variant: 'outline',
+        onClick: () => {
+          cookie.value = 'accepted'
+        }
+      },
+      {
+        label: 'Opt out',
+        color: 'neutral',
+        variant: 'ghost'
+      }
+    ]
+  })
+})
+</script>
+
+<template>
+  <UDashboardGroup unit="rem">
+    <UDashboardSidebar
+      id="default"
+      v-model:open="open"
+      collapsible
+      resizable
+      class="bg-elevated/25"
+      :ui="{ footer: '' }"
+    >
+      <template #header="{ collapsed }">
+        <div class="flex mx-3 gap-3">
+          <RecallLogo color="#00DC82" />
+          <span v-if="!collapsed" class="font-bold text-lg mt-0.5">Recall App</span>
+        </div>
+      </template>
+
+      <template #default>
+        <DashboardNavigation />
+      </template>
+
+      <template #footer />
+    </UDashboardSidebar>
+
+    <slot />
+  </UDashboardGroup>
+</template>
