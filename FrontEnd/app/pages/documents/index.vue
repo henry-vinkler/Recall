@@ -1,6 +1,4 @@
-<script setup lang="ts">
-import DashboardHeaderButtonGroup from '../components/DashboardHeaderButtonGroup.vue'
-</script>
+<script setup lang="ts"></script>
 
 <template>
   <UDashboardPanel id="Õppematerjalid">
@@ -11,7 +9,7 @@ import DashboardHeaderButtonGroup from '../components/DashboardHeaderButtonGroup
         </template>
 
         <template #right>
-          <LearningMaterialsAddModal />
+          <DocumentsAddModal />
           <DashboardHeaderButtonGroup />
         </template>
       </UDashboardNavbar>
@@ -27,13 +25,11 @@ import DashboardHeaderButtonGroup from '../components/DashboardHeaderButtonGroup
     </template>
 
     <template #body>
-      <div class="grid grid-cols-2 gap-4">
-        <div class="p-4 rounded">
-          <LearningMaterialsCardList title="Kaardid" />
+      <div class="grid grid-cols-2 gap-4 h-full">
+        <div class="p-2 rounded flex flex-col h-full">
+          <DocumentsCardList title="Kaardid" />
         </div>
-        <div class="p-4 rounded">
-          Right column content
-        </div>
+        <div class="p-2 rounded">Right column content</div>
       </div>
     </template>
   </UDashboardPanel>

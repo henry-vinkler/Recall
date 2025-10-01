@@ -1,11 +1,16 @@
 <script setup lang="ts">
+import type { Document } from '#imports'
+
 interface Props {
-  document: LearningMaterial
+  document: Document
   isFocused?: boolean
 }
 
 interface Emits {
-  (event: 'document-select' | 'document-delete' | 'document-share', document: LearningMaterial): void
+  (
+    event: 'document-select' | 'document-delete' | 'document-share',
+    document: Document
+  ): void
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -35,7 +40,7 @@ const handleShareClick = (event: Event) => {
     :class="[
       isFocused ? 'ring-primary' : '',
       'hover:cursor-pointer hover:bg-default-500 transition-colors duration-200',
-      'mb-4'
+      'mb-2 m-0.5'
     ]"
     :ui="{ header: 'flex justify-between' }"
     @click="handleCardClick"
@@ -43,9 +48,7 @@ const handleShareClick = (event: Event) => {
     <template #header>
       <span>
         {{ document.title }}
-        <div class="mt-1 text-sm font-normal text-default/70">
-          Aadu 25/09/22
-        </div>
+        <div class="mt-1 text-sm font-normal text-default/70">Aadu 25/09/22</div>
       </span>
       <div class="flex gap-2 self-baseline">
         <span label="Delete" @click="handleDeleteClick">

@@ -9,6 +9,7 @@
         </template>
 
         <template #right>
+          <DocumentsAddModal />
           <DashboardHeaderButtonGroup />
         </template>
       </UDashboardNavbar>
@@ -22,7 +23,7 @@
     </template>
 
     <template #body>
-      body
+      <DocumentsTable />
     </template>
   </UDashboardPanel>
 </template>
