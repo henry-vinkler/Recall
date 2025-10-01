@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { Document } from '#imports'
 import { storeToRefs } from 'pinia'
 
 defineProps<{ title: string }>()
@@ -8,41 +9,48 @@ const { documents } = storeToRefs(useDocumentStore())
 const isDeleteModalOpen = ref(false)
 const isShareModalOpen = ref(false)
 const focusedCardId = ref()
-const selectedDocument = ref<LearningMaterial>()
+const selectedDocument = ref<Document>()
 
-const handleCardClick = (document: LearningMaterial) => {
+const handleCardClick = (document: Document) => {
   focusedCardId.value = document.id
 }
 
-const handleDeleteClick = (document: LearningMaterial) => {
+const handleDeleteClick = (document: Document) => {
   selectedDocument.value = document
   isDeleteModalOpen.value = true
 }
 
-const handleShareClick = (document: LearningMaterial) => {
+const handleShareClick = (document: Document) => {
   selectedDocument.value = document
   isShareModalOpen.value = true
 }
 </script>
 
 <template>
-  <UCard v-if="documents.length === 0" class="p-4" :ui="{ header: 'flex justify-between' }">
-    <template #header>
-      <h2 class="text-lg font-medium">
-        No documents available
-      </h2>
-      <LearningMaterialsAddModal />
-    </template>
-  </UCard>
+  <div class="flex flex-col h-full">
+    <UCard
+      v-if="documents.length === 0"
+      variant="soft"
+      class="flex flex-col justify-center flex-1"
+      :ui="{ body: 'flex flex-col items-center gap-4 justify-center h-full' }"
+    >
+      <template #default>
+        <h2 class="font-medium">No documents available</h2>
+        <DocumentsAddModal />
+      </template>
+    </UCard>
 
-  <div v-for="document in documents" :key="document.id" class="w-full">
-    <LearningMaterialsCard
-      :document="document"
-      :is-focused="document.id === focusedCardId"
-      @document-select="handleCardClick"
-      @document-delete="handleDeleteClick"
-      @document-share="handleShareClick"
-    />
+    <div v-else class="flex flex-col gap-4 h-full overflow-y-auto">
+      <div v-for="document in documents" :key="document.id" class="w-full">
+        <DocumentsCard
+          :document="document"
+          :is-focused="document.id === focusedCardId"
+          @document-select="handleCardClick"
+          @document-delete="handleDeleteClick"
+          @document-share="handleShareClick"
+        />
+      </div>
+    </div>
   </div>
 
   <UModal
@@ -61,8 +69,8 @@ const handleShareClick = (document: LearningMaterial) => {
             size="md"
             @click="
               () => {
-                deleteDocument(selectedDocument!.id);
-                isDeleteModalOpen = false;
+                deleteDocument(selectedDocument!.id)
+                isDeleteModalOpen = false
               }
             "
           />
