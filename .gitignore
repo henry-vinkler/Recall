@@ -1,0 +1,33 @@
+# IDEs / editors 
+.vs/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.fleet/
+.idea/
+*.user
+*.suo
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# .NET
+**/bin/
+**/obj/
+
+# Nuxt
+FrontEnd/node_modules/
+FrontEnd/.nuxt/
+FrontEnd/.output/
+FrontEnd/.nitro/
+FrontEnd/.cache/
+FrontEnd/.data
+FrontEnd/dist/
+FrontEnd/logs
+FrontEnd/*.log
+
+# Env files
+.env
+.env.*
+!.env.example
