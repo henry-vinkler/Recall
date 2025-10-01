@@ -1,34 +1,33 @@
-# Nuxt dev/build outputs
-.output
-.data
-.nuxt
-.nitro
-.cache
-dist
+# IDEs / editors 
+.vs/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.fleet/
+.idea/
+*.user
+*.suo
 
-# Node dependencies
-node_modules
-
-# Logs
-logs
-*.log
-
-# Misc
+# OS junk
 .DS_Store
-.fleet
-.idea
+Thumbs.db
 
-# Local env files
+# .NET
+**/bin/
+**/obj/
+
+# Nuxt
+FrontEnd/node_modules/
+FrontEnd/.nuxt/
+FrontEnd/.output/
+FrontEnd/.nitro/
+FrontEnd/.cache/
+FrontEnd/.data
+FrontEnd/dist/
+FrontEnd/logs
+FrontEnd/*.log
+
+# Env files
 .env
 .env.*
 !.env.example
-
-# IDEs
-.vs/
-.vscode/
-
-
-# .NET
-
-**/bin/
-**/obj/
