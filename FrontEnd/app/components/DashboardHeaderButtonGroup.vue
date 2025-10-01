@@ -4,7 +4,6 @@ const items = [
     label: 'Lisa harjutus',
     icon: 'i-lucide-plus',
     to: '/'
-
   }
 ]
 </script>

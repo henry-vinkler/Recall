@@ -9,53 +9,28 @@ declare module 'pinia' {
 interface ToastConfig {
   title: string
   description?: string
-  color?:
-    | 'primary'
-    | 'secondary'
-    | 'success'
-    | 'info'
-    | 'warning'
-    | 'error'
-    | 'neutral'
+  color?: 'primary' | 'secondary' | 'success' | 'info' | 'warning' | 'error' | 'neutral'
   icon?: string
 }
 
 const defaultToastMessages: Record<string, ToastConfig> = {
-  add: {
-    title: 'Item added',
-    description: 'Successfully added new item',
-    color: 'success',
-    icon: 'i-lucide-check-circle'
-  },
   addDocument: {
     title: 'Document added',
-    description: 'Successfully added new exercise',
+    description: 'Successfully added new document',
     color: 'success',
     icon: 'i-lucide-plus-circle'
   },
-  delete: {
-    title: 'Item deleted',
-    description: 'Successfully deleted item',
-    color: 'error',
-    icon: 'i-lucide-trash-2'
-  },
   deleteDocument: {
     title: 'Document deleted',
-    description: 'Successfully deleted exercise',
+    description: 'Successfully deleted document',
     color: 'error',
     icon: 'i-lucide-trash-2'
   },
-  update: {
+  updateDocument: {
     title: 'Item updated',
-    description: 'Successfully updated item',
+    description: 'Successfully updated document',
     color: 'info',
     icon: 'i-lucide-edit'
-  },
-  increment: {
-    title: 'Counter incremented',
-    description: 'Counter value increased',
-    color: 'info',
-    icon: 'i-lucide-plus'
   }
 }
 
@@ -77,10 +52,9 @@ function createToastPlugin() {
         }
       })
 
-      onError((error) => {
+      onError((error: unknown) => {
         const toast = useToast()
-        const errorMessage
-          = error instanceof Error ? error.message : 'Unknown error'
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error'
 
         toast.add({
           title: 'Action failed',

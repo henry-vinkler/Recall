@@ -1,11 +1,12 @@
-export type LearningMaterial = {
+export type Document = {
   id: number
   title: string
   content: string
+  category: string
   createdAt: Date
   updatedAt?: Date
 }
 
-export type NewLearningMaterial = Omit<LearningMaterial, 'id' | 'createdAt' | 'updatedAt'>
+export type NewDocument = Omit<Document, 'id' | 'createdAt' | 'updatedAt'>
 
-export type UpdateLearningMaterial = Partial<NewLearningMaterial> & { id: number }
+export type UpdateLearningMaterial = Partial<NewDocument> & { id: number }

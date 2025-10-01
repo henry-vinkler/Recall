@@ -10,8 +10,7 @@ onMounted(async () => {
   }
 
   toast.add({
-    title:
-      'We use first-party cookies to enhance your experience on our website.',
+    title: 'We use first-party cookies to enhance your experience on our website.',
     duration: 0,
     close: false,
     actions: [
@@ -45,7 +44,7 @@ onMounted(async () => {
     >
       <template #header="{ collapsed }">
         <div class="flex mx-3 gap-3">
-          <RecallLogo color="#00DC82" />
+          <RecallLogo color="#00DC82" size="size-8" />
           <span v-if="!collapsed" class="font-bold text-lg mt-0.5">Recall App</span>
         </div>
       </template>
