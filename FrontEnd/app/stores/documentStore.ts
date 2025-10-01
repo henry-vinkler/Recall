@@ -4,10 +4,8 @@ import type { Document, NewDocument } from '~/types/learningMaterial'
 export const useDocumentStore = defineStore('learningMaterial', () => {
   const documents = ref<Document[]>([])
   const categories = computed(() => documents.value.map((doc: Document) => doc.category))
-  const document = computed(
-    () =>
-      documents.value.find((doc: Document) => doc.id === Number(useRoute().params.id))
-      || null
+  const document = computed(() =>
+    documents.value.find((doc: Document) => doc.id === Number(useRoute().params.id))
   )
 
   const addDocument = (doc: NewDocument) => {
@@ -35,5 +33,12 @@ export const useDocumentStore = defineStore('learningMaterial', () => {
     documents.value = documents.value.filter((doc: Document) => doc.id !== id)
   }
 
-  return { documents, categories, document, addDocument, updateDocument, deleteDocument }
+  return {
+    documents,
+    categories,
+    document,
+    addDocument,
+    updateDocument,
+    deleteDocument
+  }
 })

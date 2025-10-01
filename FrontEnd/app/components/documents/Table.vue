@@ -36,9 +36,9 @@ const table = useTemplateRef('table')
 
 const rowSelection = ref<Record<string, boolean>>({})
 
-async function onSelect(row: TableRow<Document>, e?: Event) {
+async function onSelect(row: TableRow<Document>) {
   // row.toggleSelected(!row.getIsSelected())
-  await navigateTo('/documents/' + row.id)
+  await navigateTo('/documents/' + row.original.id)
 }
 </script>
 
@@ -53,10 +53,10 @@ async function onSelect(row: TableRow<Document>, e?: Event) {
     :ui="{
       base: 'table-fixed border-separate border-spacing-0',
       thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
-      tbody: '[&>tr]:last:[&>td]:border-b-0',
+      tbody:
+        '[&>tr]:last:[&>td]:border-b-0 [&>tr]:hover:bg-info/10 [&>tr]:hover:cursor-pointer',
       th: 'py-2 first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
-      td: 'border-b border-default',
-      tr: 'hover:bg-primary/10 hover:cursor-pointer'
+      td: 'border-b border-default'
     }"
     @select="onSelect"
   />
