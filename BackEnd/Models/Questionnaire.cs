@@ -1,4 +1,4 @@
-namespace BackEnd.Models;
+namespace RecallApi.Models;
 public class Questionnaire
 {
     public int Id { get; set; }
