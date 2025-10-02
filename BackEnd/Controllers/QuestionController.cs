@@ -2,17 +2,15 @@
 using Microsoft.AspNetCore.Mvc;
 using OpenAI.Chat;
 
-namespace RecallApi.Controllers
-{
-    [Route("api/[controller]")]
-    [ApiController]
-    public class QuestionController : ControllerBase
-    {
-        [HttpGet]
-        public ActionResult<string> Get()
-        {
+namespace RecallApi.Controllers;
 
-            return null;
-        }
+[ApiController]
+[Route("api/[controller]")]
+public class QuestionController : ControllerBase
+{
+    [HttpGet]
+    public IActionResult Get()
+    {
+        return Ok("Hello from QuestionController");
     }
 }

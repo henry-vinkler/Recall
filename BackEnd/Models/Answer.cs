@@ -1,4 +1,5 @@
 namespace RecallApi.Models;
+
 public class Answer
 {
     public int Id { get; set; }
