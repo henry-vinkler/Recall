@@ -9,9 +9,9 @@ namespace RecallApi.Services
     {
         private readonly ChatClient _chatClient;
 
-        public QuestionnaireGenerator()
+        public QuestionnaireGenerator(ChatClient chatClient)
         {
-            _chatClient = new(model: "gpt-5-mini-2025-08-07", apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY"));
+            _chatClient = chatClient;
         }
         public async Task<Questionnaire> GenerateQuestionnaire(string material, string title)
         {

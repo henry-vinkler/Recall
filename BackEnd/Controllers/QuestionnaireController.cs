@@ -13,9 +13,9 @@ public class QuestionnaireController : ControllerBase
 {
     private readonly QuestionnaireGenerator _generator;
 
-    public QuestionnaireController()
+    public QuestionnaireController(QuestionnaireGenerator generator)
     {
-        _generator = new QuestionnaireGenerator();
+        _generator = generator;
     }
 
     [HttpGet("generate")]
