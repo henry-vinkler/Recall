@@ -9,7 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<ChatClient>(serviceProvider =>
 {
     var apiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
-    var model = "gpt-5-mini-2025-08-07";
+    var model = "gpt-5-nano-2025-08-07";
 
     return new ChatClient(model, apiKey);
 });
