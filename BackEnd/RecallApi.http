@@ -1,6 +1,7 @@
 @RecallApi_HostAddress = http://localhost:5205
 
-GET {{RecallApi_HostAddress}}/weatherforecast/
+### Generate questionnaire
+GET {{RecallApi_HostAddress}}/api/questionnaire/generate?title=European+Capitals
 Accept: application/json
 
 ###
