@@ -13,7 +13,7 @@ namespace RecallApi.Services
         {
             _chatClient = chatClient;
         }
-        public async Task<Questionnaire> GenerateQuestionnaire(string material, string title)
+        public async Task<Questionnaire> GenerateQuestionnaire(string material, string title, int questionCnt)
         {
 
             List<ChatMessage> messages =
@@ -22,54 +22,55 @@ namespace RecallApi.Services
                     You are generating a multiple-choice questionnaire.
 
                     Requirements:
-                    - The questionnaire must have exactly 10 questions.
                     - Each question must have exactly 4 answers.
                     - At least one answer must have ""isCorrect"": true.
                     - Other answers must have ""isCorrect"": false.
                     - The correct asnwers must be in a random spot for each question.
+                    - If the material does not contain enough information to answer a question, make up a plausible question and answer.
                     - Base the questions and answers on the following material:
 
                     {material}"
                 ),
             ];
 
-            string schemaJson = @"
-            {
+            string schemaJson = $@"
+            {{
               ""type"": ""object"",
-              ""properties"": {
-                ""Title"": { ""type"": ""string"" },
-                ""Questions"": {
+              ""properties"": {{
+                ""Title"": {{ ""type"": ""string"", ""const"": ""{title}"" }},
+                ""Questions"": {{
                   ""type"": ""array"",
-                  ""items"": {
+                  ""items"": {{
                     ""type"": ""object"",
-                    ""properties"": {
-                      ""Text"": { ""type"": ""string"" },
-                      ""Answers"": {
+                    ""properties"": {{
+                      ""Text"": {{ ""type"": ""string"" }},
+                      ""Answers"": {{
                         ""type"": ""array"",
-                        ""items"": {
+                        ""items"": {{
                           ""type"": ""object"",
-                          ""properties"": {
-                            ""Text"": { ""type"": ""string"" },
-                            ""isCorrect"": { ""type"": ""boolean"" }
-                          },
+                          ""properties"": {{
+                            ""Text"": {{ ""type"": ""string"" }},
+                            ""isCorrect"": {{ ""type"": ""boolean"" }}
+                          }},
                           ""required"": [""Text"", ""isCorrect""],
                           ""additionalProperties"": false
-                        },
+                        }},
                         ""minItems"": 4,
                         ""maxItems"": 4
-                      }
-                    },
+                      }}
+                    }},
                     ""required"": [""Text"", ""Answers""],
                     ""additionalProperties"": false
-                  },
-                  ""minItems"": 10,
-                  ""maxItems"": 10
-                }
-              },
-              ""required"": [""Title"",""Questions""],
+                  }},
+                  ""minItems"": {questionCnt},
+                  ""maxItems"": {questionCnt}
+                }}
+              }},
+              ""required"": [""Title"", ""Questions""],
               ""additionalProperties"": false
-            }
+            }}
             ";
+
 
             ChatCompletionOptions chatOptions = new()
             {
