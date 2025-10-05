@@ -1,5 +1,4 @@
-﻿using OpenAI;
-using OpenAI.Chat;
+﻿using OpenAI.Chat;
 using RecallApi.Models;
 using System.Text.Json;
 

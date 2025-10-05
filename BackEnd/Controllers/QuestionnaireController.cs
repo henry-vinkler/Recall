@@ -1,10 +1,7 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using OpenAI.Chat;
+﻿using Microsoft.AspNetCore.Mvc;
 using RecallApi.Dtos;
 using RecallApi.Models;
 using RecallApi.Services;
-using System.Reflection.Emit;
 
 namespace RecallApi.Controllers;
 
