@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import type { Document, NewDocument } from '~/types/learningMaterial'
+import type { Document, NewDocument } from '~/types/QuizSourceDocument'
 
 export const useDocumentStore = defineStore('learningMaterial', () => {
   const documents = ref<Document[]>([])

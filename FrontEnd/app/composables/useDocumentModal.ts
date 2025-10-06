@@ -1,5 +1,5 @@
 import type { FormError, FormErrorEvent } from '@nuxt/ui'
-import type { NewDocument } from '~/types/learningMaterial'
+import type { NewDocument } from '~/types/QuizSourceDocument'
 
 export function useDocumentModal() {
   const { categories } = storeToRefs(useDocumentStore())
@@ -15,7 +15,7 @@ export function useDocumentModal() {
 
   watch(
     categories,
-    newCategories => {
+    (newCategories) => {
       const uniqueCategories = [
         ...new Set([...availableCategories.value, ...newCategories])
       ]
