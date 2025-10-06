@@ -8,7 +8,8 @@ export function useDocumentModal() {
   const formState: NewDocument = reactive({
     title: '',
     category: '',
-    content: ''
+    content: '',
+    description: ''
   })
 
   const availableCategories = ref([...categories.value])
@@ -52,6 +53,7 @@ export function useDocumentModal() {
     formState.title = ''
     formState.category = ''
     formState.content = ''
+    formState.description = ''
   }
 
   const submitDocument = async (onClose?: () => void) => {

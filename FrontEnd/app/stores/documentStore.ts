@@ -22,13 +22,19 @@ export const useDocumentStore = defineStore('learningMaterial', () => {
     documents.value = data
   }
 
-  const addDocument = (doc: NewDocument) => {
+  const addDocument = async (doc: NewDocument) => {
     const newDocument: Document = {
       ...doc,
       id: documents.value.length + 1,
       createdAt: new Date(),
       updatedAt: undefined
     }
+
+    await api.customFetch<Document>('quizsource', {
+      method: 'POST',
+      body: newDocument
+    })
+
     documents.value.push(newDocument)
   }
 

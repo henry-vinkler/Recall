@@ -80,12 +80,26 @@ async function onError(event: FormErrorEvent) {
             />
           </UFormField>
         </div>
-        <UFormField label="Sisu" name="content" ref="parentElement" class="flex-1">
+        <UFormField ref="parentElement" label="Kirjeldus" name="description">
+          <UTextarea
+            v-model="formState.description"
+            placeholder="Add comprehensive text for generating quoestions"
+            :rows="4"
+            min-rows="4"
+            class="w-full"
+          />
+        </UFormField>
+        <UFormField
+          ref="parentElement"
+          label="Sisu"
+          name="content"
+          class="flex-1"
+        >
           <UTextarea
             v-model="formState.content"
             placeholder="Add comprehensive text for generating quoestions"
             :rows="textareaRows"
-            minRows="8"
+            min-rows="8"
             class="w-full h-full"
           />
         </UFormField>
