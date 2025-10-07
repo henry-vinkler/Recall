@@ -43,10 +43,12 @@ onMounted(async () => {
       :ui="{ footer: '' }"
     >
       <template #header="{ collapsed }">
-        <div class="flex mx-3 gap-3">
-          <RecallLogo color="#00DC82" size="size-8" />
-          <span v-if="!collapsed" class="font-bold text-lg mt-0.5">Recall App</span>
-        </div>
+        <ULink to="/" class="no-underline text-default" :active="false">
+          <div class="flex mx-3 gap-3">
+            <RecallLogo color="#00DC82" size="size-8" />
+            <span v-if="!collapsed" class="font-bold text-lg mt-0.5">Recall App</span>
+          </div>
+        </ULink>
       </template>
 
       <template #default>
