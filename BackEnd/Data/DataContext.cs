@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RecallApi.Models;
+using RecallApi.Utils;
 
 namespace RecallApi.Data;
 
@@ -15,11 +16,16 @@ public class DataContext(DbContextOptions options) : DbContext(options)
             .Property(x => x.Id)
             .ValueGeneratedOnAdd();
 
+        modelBuilder.Entity<QuizSourceDocument>()
+            .HasIndex(x => x.Slug)
+            .IsUnique();
+
         modelBuilder.Entity<QuizSourceDocument>().HasData(
             new QuizSourceDocument
             {
-                Id = 1,
+                Id = Guid.NewGuid(),
                 Title = "Sample Quiz Source 1",
+                Slug = SlugHelper.GenerateSlug("Sample Quiz Source 1"),
                 Content = "This is the content of sample quiz source 1.",
                 Description = "Description for sample quiz source 1",
                 Category = "General Knowledge",
@@ -28,8 +34,9 @@ public class DataContext(DbContextOptions options) : DbContext(options)
             },
             new QuizSourceDocument
             {
-                Id = 2,
+                Id = Guid.NewGuid(),
                 Title = "Sample Quiz Source 2",
+                Slug = SlugHelper.GenerateSlug("Sample Quiz Source 2"),
                 Content = "This is the content of sample quiz source 2.",
                 Description = "Description for sample quiz source 2",
                 Category = "Science",

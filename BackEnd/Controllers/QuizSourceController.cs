@@ -18,7 +18,7 @@ public class QuizSourceController(QuizSourceRepo quizSourceRepo) : ControllerBas
   }
 
   [HttpGet("{id}")]
-  public async Task<ActionResult<QuizSourceDocument>> GetById(int id)
+  public async Task<ActionResult<QuizSourceDocument>> GetById(Guid id)
   {
     var quizSource = await _quizSourceRepo.GetByIdAsync(id);
 
@@ -51,30 +51,25 @@ public class QuizSourceController(QuizSourceRepo quizSourceRepo) : ControllerBas
   }
 
   [HttpPut("{id}")]
-  public async Task<IActionResult> Update(int id, [FromBody] QuizSourceDocument quizSource)
+  public async Task<ActionResult<QuizSourceDocument>> Update(Guid id, [FromBody] UpdateQuizSourceRequest updateRequest)
   {
     if (!ModelState.IsValid)
     {
       return BadRequest(ModelState);
     }
 
-    if (id != quizSource.Id)
-    {
-      return BadRequest("ID in URL does not match ID in request body.");
-    }
+    var updatedQuizSource = await _quizSourceRepo.UpdateAsync(id, updateRequest);
 
-    var success = await _quizSourceRepo.UpdateAsync(id, quizSource);
-
-    if (!success)
+    if (updatedQuizSource == null)
     {
       return NotFound($"Quiz source with ID {id} not found or update failed.");
     }
 
-    return NoContent();
+    return Ok(updatedQuizSource);
   }
 
   [HttpDelete("{id}")]
-  public async Task<IActionResult> Delete(int id)
+  public async Task<IActionResult> Delete(Guid id)
   {
     var success = await _quizSourceRepo.DeleteAsync(id);
 
@@ -87,7 +82,7 @@ public class QuizSourceController(QuizSourceRepo quizSourceRepo) : ControllerBas
   }
 
   [HttpHead("{id}")]
-  public async Task<IActionResult> Exists(int id)
+  public async Task<IActionResult> Exists(Guid id)
   {
     var exists = await _quizSourceRepo.ExistsAsync(id);
 

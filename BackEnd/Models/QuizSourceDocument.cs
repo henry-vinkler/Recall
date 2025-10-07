@@ -5,11 +5,14 @@ namespace RecallApi.Models;
 public class QuizSourceDocument
 {
   [Key]
-  public int Id { get; set; }
+  public Guid Id { get; set; } = Guid.NewGuid();
 
   [Required]
   [MaxLength(255)]
   public string Title { get; set; } = string.Empty;
+
+  [MaxLength(100)]
+  public string Slug { get; set; } = string.Empty;
 
   [Required]
   public string Content { get; set; } = string.Empty;
