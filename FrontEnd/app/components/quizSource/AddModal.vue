@@ -59,17 +59,23 @@ async function onError(event: FormErrorEvent) {
       <UForm
         :validate="validateForm"
         :state="formState"
-        class="space-y-4 mx-auto max-w-5xl h-full flex flex-1 flex-col"
+        class="space-y-4 mx-auto max-w-4xl h-full flex flex-1 flex-col"
         @submit="onSubmit"
         @error="onError"
       >
         <div class="flex gap-8 w-full">
           <UFormField label="Pealkiri" name="title" class="w-full">
-            <UInput v-model="formState.title" placeholder="Add title" class="w-full" />
+            <UInput
+              v-model="formState.title"
+              variant="soft"
+              placeholder="Add title"
+              class="w-full"
+            />
           </UFormField>
           <UFormField label="Valdkond" name="category" class="w-full">
             <USelectMenu
               v-model="formState.category"
+              variant="soft"
               placeholder="Choose or create category"
               create-item
               :items="availableCategories"
@@ -81,10 +87,14 @@ async function onError(event: FormErrorEvent) {
         <UFormField ref="parentElement" label="Kirjeldus" name="description">
           <UTextarea
             v-model="formState.description"
+            variant="soft"
             placeholder="Add short description of the document"
-            :rows="4"
+            :rows="1"
+            :maxrows="2"
+            autoresize
             min-rows="4"
             class="w-full"
+            :ui="{ base: 'resize-none' }"
           />
         </UFormField>
         <UFormField
@@ -95,10 +105,12 @@ async function onError(event: FormErrorEvent) {
         >
           <UTextarea
             v-model="formState.content"
+            variant="soft"
             placeholder="Add comprehensive text for generating quoestions"
             :rows="textareaRows"
             min-rows="8"
             class="w-full h-full"
+            :ui="{ base: 'resize-none' }"
           />
         </UFormField>
         <UButton type="submit" class="w-fit justify-center">
