@@ -4,17 +4,15 @@ import { useElementSize } from '@vueuse/core'
 
 const isModalopen = ref(false)
 
-// Single composable that handles everything except textarea sizing
 const {
   formState,
   availableCategories,
   addCategory,
   validateForm,
   handleFormError,
-  submitDocument
+  submitQuizSourceForm
 } = useDocumentModal()
 
-// Handle textarea sizing locally
 const parentElement = ref<HTMLElement>()
 const { height: parentHeight } = useElementSize(parentElement)
 const textareaRows = ref(10)
@@ -36,7 +34,7 @@ onMounted(() => {
 })
 
 async function onSubmit() {
-  await submitDocument(() => {
+  await submitQuizSourceForm(() => {
     isModalopen.value = false
   })
 }
@@ -49,13 +47,13 @@ async function onError(event: FormErrorEvent) {
 <template>
   <UModal
     v-model:open="isModalopen"
-    :title="formState.title || 'New Document'"
-    description="Add a new document to the database"
+    :title="formState.title || 'New Quiz Source'"
+    description="Add a new quiz source to the database"
     :ui="{ body: 'mx-4 lg:mx-24 mb-9' }"
     fullscreen
   >
     <div>
-      <UButton size="md" label="New document" icon="i-lucide-plus" />
+      <UButton size="md" label="New quiz source" icon="i-lucide-plus" />
     </div>
     <template #body>
       <UForm
@@ -72,7 +70,7 @@ async function onError(event: FormErrorEvent) {
           <UFormField label="Valdkond" name="category" class="w-full">
             <USelectMenu
               v-model="formState.category"
-              placeholder="Choose category or Create new"
+              placeholder="Choose or create category"
               create-item
               :items="availableCategories"
               class="w-full"
@@ -80,12 +78,26 @@ async function onError(event: FormErrorEvent) {
             />
           </UFormField>
         </div>
-        <UFormField label="Sisu" name="content" ref="parentElement" class="flex-1">
+        <UFormField ref="parentElement" label="Kirjeldus" name="description">
+          <UTextarea
+            v-model="formState.description"
+            placeholder="Add short description of the document"
+            :rows="4"
+            min-rows="4"
+            class="w-full"
+          />
+        </UFormField>
+        <UFormField
+          ref="parentElement"
+          label="Sisu"
+          name="content"
+          class="flex-1"
+        >
           <UTextarea
             v-model="formState.content"
             placeholder="Add comprehensive text for generating quoestions"
             :rows="textareaRows"
-            minRows="8"
+            min-rows="8"
             class="w-full h-full"
           />
         </UFormField>

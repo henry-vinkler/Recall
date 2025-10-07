@@ -18,5 +18,5 @@ const IconLightbulb = () =>
 </script>
 
 <template>
-  <UIcon :name="IconLightbulb" :class="[size, '']" />
+  <UIcon :name="IconLightbulb()" :class="[size, '']" />
 </template>

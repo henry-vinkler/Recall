@@ -1,5 +1,8 @@
 <script setup lang="ts">
-const { document } = storeToRefs(useDocumentStore())
+const { getQuizSourceBySlug } = useQuizSourceStore()
+const route = useRoute()
+
+const quizSource = computed(() => getQuizSourceBySlug(route.params.id))
 </script>
 
 <template>
@@ -11,7 +14,7 @@ const { document } = storeToRefs(useDocumentStore())
         </template>
 
         <template #right>
-          <DocumentsAddModal />
+          <QuizSourceAddModal />
           <DashboardHeaderButtonGroup />
         </template>
       </UDashboardNavbar>
@@ -21,10 +24,11 @@ const { document } = storeToRefs(useDocumentStore())
       <div class="grid grid-cols-2 gap-4 h-full">
         <div class="p-2 rounded flex flex-col h-full">
           {{ $route.params.id }}
-          <h1>{{ document?.title }}</h1>
-          <p>{{ document?.category }}</p>
-          <p>{{ document?.content }}</p>
-          <p>{{ document?.createdAt }}</p>
+          <h1>{{ quizSource?.title }}</h1>
+          <p>{{ quizSource?.category }}</p>
+          <p>{{ quizSource?.description }}</p>
+          <p>{{ quizSource?.content }}</p>
+          <p>{{ quizSource?.createdAt }}</p>
         </div>
         <div class="p-2 rounded">Right column content</div>
       </div>

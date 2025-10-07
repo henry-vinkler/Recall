@@ -9,7 +9,7 @@
         </template>
 
         <template #right>
-          <DocumentsAddModal />
+          <QuizSourceAddModal />
           <DashboardHeaderButtonGroup />
         </template>
       </UDashboardNavbar>
@@ -27,7 +27,7 @@
     <template #body>
       <div class="grid grid-cols-2 gap-4 h-full">
         <div class="p-2 rounded flex flex-col h-full">
-          <DocumentsCardList title="Kaardid" />
+          <QuizSourceCardList title="Kaardid" />
         </div>
         <div class="p-2 rounded">Right column content</div>
       </div>

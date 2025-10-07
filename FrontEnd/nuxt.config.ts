@@ -18,6 +18,10 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
+  runtimeConfig: {
+    public: { backendApiUrl: 'https://localhost:7295/api/' }
+  },
+
   routeRules: {
     '/': { prerender: true }
   },
