@@ -1,27 +1,26 @@
 <script setup lang="ts">
-import type { Document } from '#imports'
 import { storeToRefs } from 'pinia'
 
 defineProps<{ title: string }>()
 
-const { deleteDocument } = useDocumentStore()
-const { documents } = storeToRefs(useDocumentStore())
+const { deleteQuizSource } = useQuizSourceStore()
+const { quizSources } = storeToRefs(useQuizSourceStore())
 const isDeleteModalOpen = ref(false)
 const isShareModalOpen = ref(false)
 const focusedCardId = ref()
-const selectedDocument = ref<Document>()
+const selectedQuizSource = ref<QuizSource>()
 
-const handleCardClick = (document: Document) => {
-  focusedCardId.value = document.id
+const handleCardClick = (quizSource: QuizSource) => {
+  focusedCardId.value = quizSource.slug
 }
 
-const handleDeleteClick = (document: Document) => {
-  selectedDocument.value = document
+const handleDeleteClick = (quizSource: QuizSource) => {
+  selectedQuizSource.value = quizSource
   isDeleteModalOpen.value = true
 }
 
-const handleShareClick = (document: Document) => {
-  selectedDocument.value = document
+const handleShareClick = (quizSource: QuizSource) => {
+  selectedQuizSource.value = quizSource
   isShareModalOpen.value = true
 }
 </script>
@@ -29,25 +28,25 @@ const handleShareClick = (document: Document) => {
 <template>
   <div class="flex flex-col h-full">
     <UCard
-      v-if="documents.length === 0"
+      v-if="quizSources.length === 0"
       variant="soft"
       class="flex flex-col justify-center flex-1"
       :ui="{ body: 'flex flex-col items-center gap-4 justify-center h-full' }"
     >
       <template #default>
-        <h2 class="font-medium">No documents available</h2>
-        <DocumentsAddModal />
+        <h2 class="font-medium">No quiz sources available</h2>
+        <QuizSourceAddModal />
       </template>
     </UCard>
 
     <div v-else class="flex flex-col gap-4 h-full overflow-y-auto">
-      <div v-for="document in documents" :key="document.id" class="w-full">
-        <DocumentsCard
-          :document="document"
-          :is-focused="document.id === focusedCardId"
-          @document-select="handleCardClick"
-          @document-delete="handleDeleteClick"
-          @document-share="handleShareClick"
+      <div v-for="quizSource in quizSources" :key="quizSource.id" class="w-full">
+        <QuizSourceCard
+          :quiz-source="quizSource"
+          :is-focused="quizSource.slug === focusedCardId"
+          @quiz-source-select="handleCardClick"
+          @quiz-source-delete="handleDeleteClick"
+          @quiz-source-share="handleShareClick"
         />
       </div>
     </div>
@@ -59,8 +58,8 @@ const handleShareClick = (document: Document) => {
     description="Are you sure you want to delete this exercise?"
   >
     <template #body>
-      <div v-if="selectedDocument">
-        {{ selectedDocument.content }}
+      <div v-if="selectedQuizSource">
+        {{ selectedQuizSource.content }}
         <div class="flex gap-4 mt-4">
           <UButton
             label="Kustuta"
@@ -69,7 +68,7 @@ const handleShareClick = (document: Document) => {
             size="md"
             @click="
               () => {
-                deleteDocument(selectedDocument!.id)
+                deleteQuizSource(selectedQuizSource!.id)
                 isDeleteModalOpen = false
               }
             "
@@ -91,8 +90,8 @@ const handleShareClick = (document: Document) => {
     description="Exercise details"
   >
     <template #body>
-      <div v-if="selectedDocument" class="p-4">
-        {{ selectedDocument.content }}
+      <div v-if="selectedQuizSource" class="p-4">
+        {{ selectedQuizSource.content }}
       </div>
     </template>
   </UModal>

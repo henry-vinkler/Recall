@@ -11,7 +11,7 @@ const items = ref<NavigationMenuItem[][]>([
     {
       label: 'Õppematerjalid',
       icon: 'i-lucide-book-open',
-      to: '/documents'
+      to: '/quiz-sources'
     }
     // {
     //   label: 'Harjutused',

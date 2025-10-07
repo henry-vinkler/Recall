@@ -14,21 +14,21 @@ interface ToastConfig {
 }
 
 const defaultToastMessages: Record<string, ToastConfig> = {
-  addDocument: {
-    title: 'Document added',
-    description: 'Successfully added new document',
+  addQuizSource: {
+    title: 'Quiz source added',
+    description: 'Successfully added new Quiz source',
     color: 'success',
     icon: 'i-lucide-plus-circle'
   },
-  deleteDocument: {
-    title: 'Document deleted',
-    description: 'Successfully deleted document',
+  deleteQuizSource: {
+    title: 'Quiz source deleted',
+    description: 'Successfully deleted Quiz source',
     color: 'error',
     icon: 'i-lucide-trash-2'
   },
-  updateDocument: {
+  updateQuizSource: {
     title: 'Item updated',
-    description: 'Successfully updated document',
+    description: 'Successfully updated Quiz source',
     color: 'info',
     icon: 'i-lucide-edit'
   }

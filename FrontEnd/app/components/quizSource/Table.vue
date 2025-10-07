@@ -1,29 +1,29 @@
 <script setup lang="ts">
-import type { Document } from '#imports'
 import type { TableColumn, TableRow } from '@nuxt/ui'
 
-const { documents } = storeToRefs(useDocumentStore())
-const columnItems: TableColumn<Document>[] = [
+const { quizSources } = storeToRefs(useQuizSourceStore())
+const columnItems: TableColumn<QuizSource>[] = [
   {
     accessorKey: 'id',
-    header: 'ID'
+    header: 'ID',
+    cell: ({ row }) => h('p', { class: 'text-muted' }, row.index + 1)
   },
   {
     accessorKey: 'title',
     header: 'Pealkiri',
-    cell: ({ row }) => {
-      return h('p', { class: 'font-medium text-highlighted' }, row.original.title)
-    }
+    cell: ({ row }) =>
+      h('p', { class: 'font-medium text-highlighted' }, row.original.title)
+  },
+  {
+    accessorKey: 'description',
+    header: 'Kirjeldus',
+    cell: ({ row }) =>
+      row.original.description.slice(0, 50)
+      + (row.original.description.length > 50 ? '...' : '')
   },
   {
     accessorKey: 'category',
     header: 'Kategooria'
-  },
-  {
-    accessorKey: 'content',
-    header: 'Sisu',
-    cell: ({ row }) =>
-      row.original.content.slice(0, 50) + (row.original.content.length > 50 ? '...' : '')
   },
   {
     accessorKey: 'createdAt',
@@ -32,23 +32,20 @@ const columnItems: TableColumn<Document>[] = [
   }
 ]
 
-const table = useTemplateRef('table')
-
 const rowSelection = ref<Record<string, boolean>>({})
 
-async function onSelect(row: TableRow<Document>) {
+async function onSelect(row: TableRow<QuizSource>) {
   // row.toggleSelected(!row.getIsSelected())
-  await navigateTo('/documents/' + row.original.id)
+  await navigateTo('/quiz-sources/' + row.original.slug)
 }
 </script>
 
 <template>
   <UTable
-    ref="table"
     v-model:row-selection="rowSelection"
     :columns="columnItems"
     :rows="[]"
-    :data="documents"
+    :data="quizSources"
     class="h-full"
     :ui="{
       base: 'table-fixed border-separate border-spacing-0',

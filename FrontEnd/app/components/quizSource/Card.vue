@@ -1,36 +1,34 @@
 <script setup lang="ts">
-import type { Document } from '#imports'
-
-interface Props {
-  document: Document
+interface QuizSourceCardProps {
+  quizSource: QuizSource
   isFocused?: boolean
 }
 
 interface Emits {
   (
-    event: 'document-select' | 'document-delete' | 'document-share',
-    document: Document
+    event: 'quizSource-select' | 'quizSource-delete' | 'quizSource-share',
+    quizSource: QuizSource
   ): void
 }
 
-const props = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<QuizSourceCardProps>(), {
   isFocused: false
 })
 
 const emit = defineEmits<Emits>()
 
 const handleCardClick = () => {
-  emit('document-select', props.document)
+  emit('quizSource-select', props.quizSource)
 }
 
 const handleDeleteClick = (event: Event) => {
   event.stopPropagation()
-  emit('document-delete', props.document)
+  emit('quizSource-delete', props.quizSource)
 }
 
 const handleShareClick = (event: Event) => {
   event.stopPropagation()
-  emit('document-share', props.document)
+  emit('quizSource-share', props.quizSource)
 }
 </script>
 
@@ -47,7 +45,7 @@ const handleShareClick = (event: Event) => {
   >
     <template #header>
       <span>
-        {{ document.title }}
+        <h3>{{ quizSource.title }}</h3>
         <div class="mt-1 text-sm font-normal text-default/70">Aadu 25/09/22</div>
       </span>
       <div class="flex gap-2 self-baseline">

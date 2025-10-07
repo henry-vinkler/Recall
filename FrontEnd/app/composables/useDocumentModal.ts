@@ -1,11 +1,10 @@
 import type { FormError, FormErrorEvent } from '@nuxt/ui'
-import type { NewDocument } from '~/types/QuizSourceDocument'
 
 export function useDocumentModal() {
-  const { categories } = storeToRefs(useDocumentStore())
-  const { addDocument } = useDocumentStore()
+  const { categories } = storeToRefs(useQuizSourceStore())
+  const { addQuizSource } = useQuizSourceStore()
 
-  const formState: NewDocument = reactive({
+  const formState: NewQuizSource = reactive({
     title: '',
     category: '',
     content: '',
@@ -25,7 +24,7 @@ export function useDocumentModal() {
     { immediate: true }
   )
 
-  const validateForm = (state: NewDocument): FormError[] => {
+  const validateForm = (state: NewQuizSource): FormError[] => {
     const errors: FormError[] = []
     Object.entries(state).forEach(([key, value]) => {
       if (!value) errors.push({ name: key, message: 'Required' })
@@ -56,8 +55,8 @@ export function useDocumentModal() {
     formState.description = ''
   }
 
-  const submitDocument = async (onClose?: () => void) => {
-    addDocument({ ...formState } as NewDocument)
+  const submitQuizSourceForm = async (onClose?: () => void) => {
+    addQuizSource({ ...formState } as NewQuizSource)
     resetForm()
     if (onClose) onClose()
     await navigateTo('/')
@@ -70,6 +69,6 @@ export function useDocumentModal() {
     validateForm,
     handleFormError,
     resetForm,
-    submitDocument
+    submitQuizSourceForm
   }
 }
