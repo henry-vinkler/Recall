@@ -72,7 +72,7 @@ async function onError(event: FormErrorEvent) {
           <UFormField label="Valdkond" name="category" class="w-full">
             <USelectMenu
               v-model="formState.category"
-              placeholder="Choose category or Create new"
+              placeholder="Choose or create category"
               create-item
               :items="availableCategories"
               class="w-full"
@@ -83,7 +83,7 @@ async function onError(event: FormErrorEvent) {
         <UFormField ref="parentElement" label="Kirjeldus" name="description">
           <UTextarea
             v-model="formState.description"
-            placeholder="Add comprehensive text for generating quoestions"
+            placeholder="Add short description of the document"
             :rows="4"
             min-rows="4"
             class="w-full"
