@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { FormErrorEvent } from '@nuxt/ui'
 import { useElementSize } from '@vueuse/core'
-import { useQuizSourceForm } from '~/composables/useQuizSourceForm'
 
 const isModalopen = ref(false)
 
