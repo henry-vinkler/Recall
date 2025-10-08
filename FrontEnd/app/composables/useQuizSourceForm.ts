@@ -1,14 +1,21 @@
 import type { FormError, FormErrorEvent } from '@nuxt/ui'
 
-export function useDocumentModal() {
+export function useQuizSourceForm(
+  existingQuizSource?: Ref<QuizSource | undefined> | QuizSource
+) {
   const { categories } = storeToRefs(useQuizSourceStore())
-  const { addQuizSource } = useQuizSourceStore()
+  const { addQuizSource, updateQuizSource } = useQuizSourceStore()
+
+  // Handle both ref and direct value
+  const quizSourceRef = isRef(existingQuizSource)
+    ? existingQuizSource
+    : ref(existingQuizSource)
 
   const formState: NewQuizSource = reactive({
-    title: '',
-    category: '',
-    content: '',
-    description: ''
+    title: quizSourceRef.value?.title || '',
+    category: quizSourceRef.value?.category || '',
+    content: quizSourceRef.value?.content || '',
+    description: quizSourceRef.value?.description || ''
   })
 
   const availableCategories = ref([...categories.value])
@@ -49,17 +56,28 @@ export function useDocumentModal() {
   }
 
   const resetForm = () => {
-    formState.title = ''
-    formState.category = ''
-    formState.content = ''
-    formState.description = ''
+    formState.title = quizSourceRef.value?.title || ''
+    formState.category = quizSourceRef.value?.category || ''
+    formState.content = quizSourceRef.value?.content || ''
+    formState.description = quizSourceRef.value?.description || ''
   }
 
   const submitQuizSourceForm = async (onClose?: () => void) => {
-    addQuizSource({ ...formState } as NewQuizSource)
-    resetForm()
-    if (onClose) onClose()
-    await navigateTo('/')
+    try {
+      if (quizSourceRef.value) {
+        await updateQuizSource(quizSourceRef.value.id, {
+          ...formState
+        } as Partial<QuizSource>)
+        if (onClose) onClose()
+      } else {
+        await addQuizSource({ ...formState } as NewQuizSource)
+        resetForm()
+        if (onClose) onClose()
+        await navigateTo('/')
+      }
+    } catch (error) {
+      console.error('Error submitting quiz source:', error)
+    }
   }
 
   return {

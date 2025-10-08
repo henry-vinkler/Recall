@@ -11,7 +11,7 @@ const {
   validateForm,
   handleFormError,
   submitQuizSourceForm
-} = useDocumentModal()
+} = useQuizSourceForm()
 
 const parentElement = ref<HTMLElement>()
 const { height: parentHeight } = useElementSize(parentElement)
@@ -49,27 +49,30 @@ async function onError(event: FormErrorEvent) {
     v-model:open="isModalopen"
     :title="formState.title || 'New Quiz Source'"
     description="Add a new quiz source to the database"
-    :ui="{ body: 'mx-4 lg:mx-24 mb-9' }"
-    fullscreen
+    :ui="{ content: 'h-full xl:min-w-1/2 md:min-w-2/3' }"
   >
-    <div>
-      <UButton size="md" label="New quiz source" icon="i-lucide-plus" />
-    </div>
+    <UButton size="md" label="New quiz source" icon="i-lucide-plus" />
     <template #body>
       <UForm
         :validate="validateForm"
         :state="formState"
-        class="space-y-4 mx-auto max-w-5xl h-full flex flex-1 flex-col"
+        class="flex flex-1 flex-col space-y-4 mx-auto h-full"
         @submit="onSubmit"
         @error="onError"
       >
         <div class="flex gap-8 w-full">
           <UFormField label="Pealkiri" name="title" class="w-full">
-            <UInput v-model="formState.title" placeholder="Add title" class="w-full" />
+            <UInput
+              v-model="formState.title"
+              variant="soft"
+              placeholder="Add title"
+              class="w-full"
+            />
           </UFormField>
           <UFormField label="Valdkond" name="category" class="w-full">
             <USelectMenu
               v-model="formState.category"
+              variant="soft"
               placeholder="Choose or create category"
               create-item
               :items="availableCategories"
@@ -81,24 +84,30 @@ async function onError(event: FormErrorEvent) {
         <UFormField ref="parentElement" label="Kirjeldus" name="description">
           <UTextarea
             v-model="formState.description"
+            variant="soft"
             placeholder="Add short description of the document"
-            :rows="4"
+            :rows="1"
+            :maxrows="3"
+            autoresize
             min-rows="4"
             class="w-full"
+            :ui="{ base: 'resize-none' }"
           />
         </UFormField>
         <UFormField
           ref="parentElement"
           label="Sisu"
           name="content"
-          class="flex-1"
+          class="h-full mb-0"
         >
           <UTextarea
             v-model="formState.content"
+            variant="soft"
             placeholder="Add comprehensive text for generating quoestions"
             :rows="textareaRows"
-            min-rows="8"
+            min-rows="6"
             class="w-full h-full"
+            :ui="{ base: 'resize-none' }"
           />
         </UFormField>
         <UButton type="submit" class="w-fit justify-center">

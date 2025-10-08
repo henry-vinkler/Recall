@@ -2,7 +2,10 @@
 <script setup lang="ts">
 import { h } from 'vue'
 
-const props = defineProps<{ color: string; size: string }>()
+const props = withDefaults(defineProps<{ color?: string; size?: string }>(), {
+  color: '#00DC82',
+  size: 'size-6'
+})
 
 const IconLightbulb = () =>
   h('svg', { xmlns: 'http://www.w3.org/2000/svg', viewBox: '0 0 24 24' }, [
