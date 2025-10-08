@@ -30,33 +30,29 @@ export const useQuizSourceStore = defineStore('learningMaterial', () => {
       ...source
     }
 
-    const response = await api.customFetch<QuizSource>('quizsource', {
+    const savedQuizSource = await api.customFetch<QuizSource>('quizsource', {
       method: 'POST',
       body: newQuizSource
     })
-    quizSources.value.push(response)
+    quizSources.value.push(savedQuizSource)
   }
 
   const updateQuizSource = async (id: string, updatedDoc: Partial<QuizSource>) => {
     const index = quizSources.value.findIndex((source: QuizSource) => source.id === id)
-    if (index === -1) {
-      throw new Error(`QuizSource with id ${id} not found`)
-      // TODO: Emit toast notification
-    }
 
     const updatedSource: Partial<QuizSource> = {
       ...quizSources.value[index],
       ...updatedDoc
     }
 
-    const response = await api.customFetch<QuizSource>(`quizsource/${id}`, {
+    const savedQuizSource = await api.customFetch<QuizSource>(`quizsource/${id}`, {
       method: 'PUT',
       body: updatedSource
     })
 
-    quizSources.value[index] = response
+    quizSources.value[index] = savedQuizSource
 
-    return response
+    return savedQuizSource
   }
 
   const deleteQuizSource = async (id: string) => {
