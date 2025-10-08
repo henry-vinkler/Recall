@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { useDateFormat } from '@vueuse/core'
+import { useQuizSourceForm } from '~/composables/useQuizSourceForm'
 
-const { getQuizSourceBySlug } = useQuizSourceStore()
 const route = useRoute()
-
+const { getQuizSourceBySlug } = useQuizSourceStore()
 const quizSource = computed(() => getQuizSourceBySlug(route.params.id as string))
 
-// Use the enhanced useDocumentModal composable with existing quiz source data
 const {
   formState,
   availableCategories,
@@ -15,21 +14,24 @@ const {
   handleFormError,
   resetForm,
   submitQuizSourceForm
-} = useDocumentModal(quizSource)
+} = useQuizSourceForm(quizSource)
 
-const isFormDisabled = ref<boolean>(true)
+const formRef = ref()
+const isFormEditingDisabled = ref<boolean>(true)
 
-function handleCancelFormEditing() {
-  isFormDisabled.value = !isFormDisabled.value
+function handleormEditing() {
+  isFormEditingDisabled.value = !isFormEditingDisabled.value
   resetForm()
 }
 
 async function handleFormSubmit() {
+  const formErrors = validateForm(formState)
+  if (formErrors.length > 0) return
   await submitQuizSourceForm()
-  isFormDisabled.value = true
+  isFormEditingDisabled.value = true
 }
 
-const createdAtFormatted = useDateFormat(
+const createdAt = useDateFormat(
   new Date(quizSource.value?.createdAt || ''),
   'DD.MM.YYYY HH:mm'
 )
@@ -66,49 +68,52 @@ const createdAtFormatted = useDateFormat(
               to="/"
             />
             <div class="flex self-end gap-2">
-              <UButton
-                label="Kustuta"
-                icon="i-lucide-trash-2"
-                variant="ghost"
-                color="neutral"
-                size="sm"
-                class="rounded-full"
-              />
+              <QuizSourceDeleteModal :quiz-source="quizSource!">
+                <UButton
+                  label="Kustuta"
+                  icon="i-lucide-trash-2"
+                  variant="ghost"
+                  color="neutral"
+                  size="sm"
+                  class="rounded-full"
+                />
+              </QuizSourceDeleteModal>
 
               <UButton
-                :label="isFormDisabled ? 'Muuda' : 'Tühista'"
-                :icon="isFormDisabled ? 'i-lucide-edit-2' : 'i-lucide-x'"
-                :variant="isFormDisabled ? 'ghost' : 'outline'"
-                :color="isFormDisabled ? 'neutral' : 'neutral'"
+                :label="isFormEditingDisabled ? 'Muuda' : 'Tühista'"
+                :icon="isFormEditingDisabled ? 'i-lucide-edit-2' : 'i-lucide-x'"
+                :variant="isFormEditingDisabled ? 'ghost' : 'outline'"
+                :color="isFormEditingDisabled ? 'neutral' : 'neutral'"
                 size="sm"
                 class="rounded-full"
-                @click="handleCancelFormEditing"
+                @click="handleormEditing"
               />
 
               <UButton
                 label="Salvesta"
-                :disabled="isFormDisabled"
-                :variant="isFormDisabled ? 'subtle' : 'solid'"
+                :disabled="isFormEditingDisabled"
+                :variant="isFormEditingDisabled ? 'subtle' : 'solid'"
                 size="sm"
                 icon="i-lucide-save"
-                type="submit"
-                :color="isFormDisabled ? 'neutral' : 'primary'"
+                :color="isFormEditingDisabled ? 'neutral' : 'primary'"
                 class="w-fit justify-center rounded-full"
+                @click="handleFormSubmit"
               />
             </div>
           </div>
           <div class="mb-2 text-sm text-muted">Autor</div>
           <UUser
             name="John Doe"
-            :description="createdAtFormatted"
+            :description="createdAt"
             size="xs"
             class="mb-6 ml-2"
           />
 
           <UForm
+            ref="formRef"
             :state="formState"
             :validate="validateForm"
-            :disabled="isFormDisabled"
+            :disabled="isFormEditingDisabled"
             class="space-y-5 mx-auto max-w-5xl w-full h-full flex flex-1 flex-col"
             @error="handleFormError"
             @submit="handleFormSubmit"
@@ -117,7 +122,7 @@ const createdAtFormatted = useDateFormat(
               <UTextarea
                 v-model="formState.title"
                 placeholder="Add Title"
-                :focus="!isFormDisabled"
+                :focus="!isFormEditingDisabled"
                 class="w-full"
                 :ui="{ base: 'text-xl font-bold' }"
                 variant="ghost"
@@ -152,7 +157,6 @@ const createdAtFormatted = useDateFormat(
                 v-model="formState.description"
                 placeholder="Add short description of the document"
                 class="w-full"
-                :ui="{ base: '' }"
                 variant="ghost"
                 autoresize
                 :rows="1"
@@ -163,7 +167,6 @@ const createdAtFormatted = useDateFormat(
                 v-model="formState.content"
                 placeholder="Add content of the document"
                 class="w-full"
-                :ui="{ base: '' }"
                 variant="ghost"
                 autoresize
                 :rows="1"
