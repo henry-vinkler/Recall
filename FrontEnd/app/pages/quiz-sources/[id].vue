@@ -54,7 +54,7 @@ const createdAt = useDateFormat(
 
     <template #body>
       <div class="grid grid-cols-2 gap-4 h-full">
-        <div class="p-2 pt-0 flex flex-col h-full mb-16">
+        <div class="p-2 pt-0 flex flex-col h-full mb-16 overflow-y-auto">
           <div
             class="sticky top-0 flex justify-between items-center py-3 bg-default z-10"
           >
@@ -175,10 +175,10 @@ const createdAt = useDateFormat(
           </UForm>
         </div>
 
-        <div class="p-2">
+        <div v-if="true" class="pt-3 overflow-y-auto">
           <UCard
             variant="soft"
-            class="flex flex-col justify-center flex-1 h-96"
+            class="flex flex-col justify-center flex-1 h-full"
             :ui="{ body: 'flex flex-col items-center gap-4 justify-center h-full' }"
           >
             <template #default>
