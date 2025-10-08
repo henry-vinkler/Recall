@@ -20,9 +20,8 @@ const textareaRows = ref(10)
 
 const calculateTextareaRows = () => {
   if (!parentElement.value || !parentHeight.value) return
-  const heightBuffer = 32
   const lineHeight = 22
-  const calculatedRows = Math.floor((parentHeight.value - heightBuffer) / lineHeight)
+  const calculatedRows = Math.floor(parentHeight.value / lineHeight)
 
   textareaRows.value = Math.max(8, Math.min(calculatedRows, 30))
 }
@@ -51,15 +50,14 @@ async function onError(event: FormErrorEvent) {
     v-model:open="isModalopen"
     :title="formState.title || 'New Quiz Source'"
     description="Add a new quiz source to the database"
-    :ui="{ body: 'mx-4 lg:mx-24 mb-9' }"
-    fullscreen
+    :ui="{ content: 'h-full xl:min-w-1/2 md:min-w-2/3' }"
   >
     <UButton size="md" label="New quiz source" icon="i-lucide-plus" />
     <template #body>
       <UForm
         :validate="validateForm"
         :state="formState"
-        class="space-y-4 mx-auto md:max-w-2xl lg:max-w-4xl h-full flex flex-1 flex-col"
+        class="flex flex-1 flex-col space-y-4 mx-auto h-full"
         @submit="onSubmit"
         @error="onError"
       >
@@ -90,7 +88,7 @@ async function onError(event: FormErrorEvent) {
             variant="soft"
             placeholder="Add short description of the document"
             :rows="1"
-            :maxrows="2"
+            :maxrows="3"
             autoresize
             min-rows="4"
             class="w-full"
@@ -101,14 +99,14 @@ async function onError(event: FormErrorEvent) {
           ref="parentElement"
           label="Sisu"
           name="content"
-          class="flex-1"
+          class="h-full mb-0"
         >
           <UTextarea
             v-model="formState.content"
             variant="soft"
             placeholder="Add comprehensive text for generating quoestions"
             :rows="textareaRows"
-            min-rows="8"
+            min-rows="6"
             class="w-full h-full"
             :ui="{ base: 'resize-none' }"
           />
