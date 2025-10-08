@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { FormErrorEvent } from '@nuxt/ui'
 import { useElementSize } from '@vueuse/core'
+import { useQuizSourceForm } from '~/composables/useQuizSourceForm'
 
 const isModalopen = ref(false)
 
@@ -11,7 +12,7 @@ const {
   validateForm,
   handleFormError,
   submitQuizSourceForm
-} = useDocumentModal()
+} = useQuizSourceForm()
 
 const parentElement = ref<HTMLElement>()
 const { height: parentHeight } = useElementSize(parentElement)
@@ -19,8 +20,9 @@ const textareaRows = ref(10)
 
 const calculateTextareaRows = () => {
   if (!parentElement.value || !parentHeight.value) return
+  const heightBuffer = 32
   const lineHeight = 22
-  const calculatedRows = Math.floor(parentHeight.value / lineHeight)
+  const calculatedRows = Math.floor((parentHeight.value - heightBuffer) / lineHeight)
 
   textareaRows.value = Math.max(8, Math.min(calculatedRows, 30))
 }
@@ -52,14 +54,12 @@ async function onError(event: FormErrorEvent) {
     :ui="{ body: 'mx-4 lg:mx-24 mb-9' }"
     fullscreen
   >
-    <div>
-      <UButton size="md" label="New quiz source" icon="i-lucide-plus" />
-    </div>
+    <UButton size="md" label="New quiz source" icon="i-lucide-plus" />
     <template #body>
       <UForm
         :validate="validateForm"
         :state="formState"
-        class="space-y-4 mx-auto max-w-4xl h-full flex flex-1 flex-col"
+        class="space-y-4 mx-auto md:max-w-2xl lg:max-w-4xl h-full flex flex-1 flex-col"
         @submit="onSubmit"
         @error="onError"
       >

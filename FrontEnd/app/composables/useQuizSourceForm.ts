@@ -1,6 +1,6 @@
 import type { FormError, FormErrorEvent } from '@nuxt/ui'
 
-export function useDocumentModal(
+export function useQuizSourceForm(
   existingQuizSource?: Ref<QuizSource | undefined> | QuizSource
 ) {
   const { categories } = storeToRefs(useQuizSourceStore())
