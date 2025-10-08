@@ -47,7 +47,7 @@ const createdAt = useDateFormat(
 
         <template #right>
           <QuizSourceAddModal />
-          <DashboardHeaderButtonGroup />
+          <!-- <DashboardHeaderButtonGroup /> -->
         </template>
       </UDashboardNavbar>
     </template>

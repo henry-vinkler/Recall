@@ -9,7 +9,7 @@
         </template>
 
         <template #right>
-          <DashboardHeaderButtonGroup />
+          <!-- <DashboardHeaderButtonGroup /> -->
         </template>
       </UDashboardNavbar>
 
