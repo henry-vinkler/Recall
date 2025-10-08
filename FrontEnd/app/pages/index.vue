@@ -9,7 +9,7 @@
         </template>
 
         <template #right>
-          <QuizSourceAddModal />
+          <!-- <QuizSourceAddModal /> -->
           <DashboardHeaderButtonGroup />
         </template>
       </UDashboardNavbar>
