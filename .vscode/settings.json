@@ -2,5 +2,13 @@
   "[csharp]": {
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "ms-dotnettools.csharp",
-  }
+    "editor.insertSpaces": true,
+    "editor.tabSize": 4,
+    "editor.detectIndentation": false,
+    "editor.autoIndentOnPaste": true,
+    "editor.trimAutoWhitespace": true,
+  },
+  "dotnet.formatting.organizeImportsOnFormat": true,
+  // Enable linked editing for HTML, XML, and other files with nested structures
+  "editor.linkedEditing": true,
 }
