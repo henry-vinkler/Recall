@@ -8,7 +8,7 @@ Full stack quiz generator: .NET & PostgreSQL backend, Nuxt 4 frontend.
 **Run each command in a separate terminal:**
 1. Start database:
 	```sh
-	docker compose up
+	cd BackEnd && docker compose up
 	```
 2. Run backend:
 	```sh
