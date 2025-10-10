@@ -3,7 +3,9 @@
     public class GenerateRequestModel
     {
         public string Material { get; set; }
+
         public string Title { get; set; } = "Custom Questionnaire";
+
         public int QuestionCnt { get; set; } = 3;
     }
 }

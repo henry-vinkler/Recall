@@ -7,11 +7,11 @@ namespace RecallApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class QuestionnaireController : ControllerBase
+public class QuizController : ControllerBase
 {
-    private readonly QuestionnaireGenerator _generator;
+    private readonly QuizGenerator _generator;
 
-    public QuestionnaireController(QuestionnaireGenerator generator)
+    public QuizController(QuizGenerator generator)
     {
         _generator = generator;
     }
@@ -21,9 +21,9 @@ public class QuestionnaireController : ControllerBase
     {
         string material = "The capital of France is Paris. The capital of Germany is Berlin. The capital of Italy is Rome. The capital of Spain is Madrid. The capital of Portugal is Lisbon. The capital of Netherlands is Amsterdam. The capital of Belgium is Brussels. The capital of Switzerland is Bern. The capital of Austria is Vienna. The capital of Poland is Warsaw.";
 
-        Questionnaire questionnaire = await _generator.GenerateQuestionnaire(material, title, 3);
+        Quiz quiz = await _generator.GenerateQuiz(material, title, 3);
 
-        return Ok(questionnaire);
+        return Ok(quiz);
     }
 
     [HttpPost("generate_from")]
@@ -33,12 +33,12 @@ public class QuestionnaireController : ControllerBase
         {
             return BadRequest("Material cannot be empty.");
         }
-        Questionnaire questionnaire = await _generator.GenerateQuestionnaire(
+        Quiz quiz = await _generator.GenerateQuiz(
             request.Material,
             request.Title,
             request.QuestionCnt
         );
 
-        return Ok(questionnaire);
+        return Ok(quiz);
     }
 }

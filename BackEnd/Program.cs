@@ -14,7 +14,7 @@ builder.Services.AddSingleton<ChatClient>(serviceProvider =>
     return new ChatClient(model, apiKey);
 });
 
-builder.Services.AddTransient<QuestionnaireGenerator>();
+builder.Services.AddTransient<QuizGenerator>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

@@ -1,18 +1,18 @@
-﻿using OpenAI.Chat;
+﻿using System.Text.Json;
+using OpenAI.Chat;
 using RecallApi.Models;
-using System.Text.Json;
 
 namespace RecallApi.Services
 {
-    public class QuestionnaireGenerator
+    public class QuizGenerator
     {
         private readonly ChatClient _chatClient;
 
-        public QuestionnaireGenerator(ChatClient chatClient)
+        public QuizGenerator(ChatClient chatClient)
         {
             _chatClient = chatClient;
         }
-        public async Task<Questionnaire> GenerateQuestionnaire(string material, string title, int questionCnt)
+        public async Task<Quiz> GenerateQuiz(string material, string title, int questionCnt)
         {
 
             List<ChatMessage> messages =
@@ -87,9 +87,9 @@ namespace RecallApi.Services
                 PropertyNameCaseInsensitive = true
             };
 
-            Questionnaire questionnaire = JsonSerializer.Deserialize<Questionnaire>((completion.Content[0].Text), jsonOptions);
+            Quiz quiz = JsonSerializer.Deserialize<Quiz>(completion.Content[0].Text, jsonOptions);
 
-            return questionnaire;
+            return quiz;
         }
     }
 }
