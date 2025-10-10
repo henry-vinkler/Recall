@@ -16,5 +16,5 @@ Full stack quiz generator: .NET & PostgreSQL backend, Nuxt 4 frontend.
 	```
 3. Run frontend:
 	```sh
-	cd FrontEnd && pnpm dev
+	cd FrontEnd && pnpm i && pnpm dev
 	```
