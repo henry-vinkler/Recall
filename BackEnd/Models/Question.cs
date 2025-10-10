@@ -10,10 +10,13 @@ public class Question
 
     public string Text { get; set; }
 
+    [Required]
+    [JsonIgnore]
     public ICollection<Answer> Answers { get; set; }
 
     public int QuizId { get; set; }
 
+    [Required]
     [JsonIgnore]
     public Quiz Quiz { get; set; }
 }

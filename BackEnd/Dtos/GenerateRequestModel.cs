@@ -1,7 +1,10 @@
-﻿namespace RecallApi.Dtos
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace RecallApi.Dtos
 {
     public class GenerateRequestModel
     {
+        [Required]
         public string Material { get; set; }
 
         public string Title { get; set; } = "Custom Questionnaire";
