@@ -8,89 +8,89 @@ namespace RecallApi.Controllers;
 [Route("api/[controller]")]
 public class QuizSourceController(QuizSourceRepo quizSourceRepo) : ControllerBase
 {
-  private readonly QuizSourceRepo _quizSourceRepo = quizSourceRepo;
+    private readonly QuizSourceRepo _quizSourceRepo = quizSourceRepo;
 
-  [HttpGet]
-  public async Task<ActionResult<IEnumerable<QuizSourceDocument>>> GetAll()
-  {
-    var quizSources = await _quizSourceRepo.GetAllAsync();
-    return Ok(quizSources);
-  }
-
-  [HttpGet("{id}")]
-  public async Task<ActionResult<QuizSourceDocument>> GetById(Guid id)
-  {
-    var quizSource = await _quizSourceRepo.GetByIdAsync(id);
-
-    if (quizSource == null)
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<QuizSourceDocument>>> GetAll()
     {
-      return NotFound($"Quiz source with ID {id} not found.");
+        var quizSources = await _quizSourceRepo.GetAllAsync();
+        return Ok(quizSources);
     }
 
-    return Ok(quizSource);
-  }
-
-  [HttpPost]
-  public async Task<ActionResult<QuizSourceDocument>> Create([FromBody] QuizSourceDocument quizSource)
-  {
-    if (!ModelState.IsValid)
+    [HttpGet("{id}")]
+    public async Task<ActionResult<QuizSourceDocument>> GetById(Guid id)
     {
-      return BadRequest(ModelState);
+        var quizSource = await _quizSourceRepo.GetByIdAsync(id);
+
+        if (quizSource == null)
+        {
+            return NotFound($"Quiz source with ID {id} not found.");
+        }
+
+        return Ok(quizSource);
     }
 
-    quizSource.CreatedAt = DateTime.UtcNow;
-    quizSource.UpdatedAt = null;
-
-    var createdQuizSource = await _quizSourceRepo.CreateAsync(quizSource);
-
-    return CreatedAtAction(
-      nameof(GetById),
-      new { id = createdQuizSource.Id },
-      createdQuizSource
-    );
-  }
-
-  [HttpPut("{id}")]
-  public async Task<ActionResult<QuizSourceDocument>> Update(Guid id, [FromBody] UpdateQuizSourceRequest updateRequest)
-  {
-    if (!ModelState.IsValid)
+    [HttpPost]
+    public async Task<ActionResult<QuizSourceDocument>> Create([FromBody] QuizSourceDocument quizSource)
     {
-      return BadRequest(ModelState);
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        quizSource.CreatedAt = DateTime.UtcNow;
+        quizSource.UpdatedAt = null;
+
+        var createdQuizSource = await _quizSourceRepo.CreateAsync(quizSource);
+
+        return CreatedAtAction(
+          nameof(GetById),
+          new { id = createdQuizSource.Id },
+          createdQuizSource
+        );
     }
 
-    var updatedQuizSource = await _quizSourceRepo.UpdateAsync(id, updateRequest);
-
-    if (updatedQuizSource == null)
+    [HttpPut("{id}")]
+    public async Task<ActionResult<QuizSourceDocument>> Update(Guid id, [FromBody] UpdateQuizSourceRequest updateRequest)
     {
-      return NotFound($"Quiz source with ID {id} not found or update failed.");
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var updatedQuizSource = await _quizSourceRepo.UpdateAsync(id, updateRequest);
+
+        if (updatedQuizSource == null)
+        {
+            return NotFound($"Quiz source with ID {id} not found or update failed.");
+        }
+
+        return Ok(updatedQuizSource);
     }
 
-    return Ok(updatedQuizSource);
-  }
-
-  [HttpDelete("{id}")]
-  public async Task<IActionResult> Delete(Guid id)
-  {
-    var success = await _quizSourceRepo.DeleteAsync(id);
-
-    if (!success)
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(Guid id)
     {
-      return NotFound($"Quiz source with ID {id} not found.");
+        var success = await _quizSourceRepo.DeleteAsync(id);
+
+        if (!success)
+        {
+            return NotFound($"Quiz source with ID {id} not found.");
+        }
+
+        return NoContent();
     }
 
-    return NoContent();
-  }
-
-  [HttpHead("{id}")]
-  public async Task<IActionResult> Exists(Guid id)
-  {
-    var exists = await _quizSourceRepo.ExistsAsync(id);
-
-    if (!exists)
+    [HttpHead("{id}")]
+    public async Task<IActionResult> Exists(Guid id)
     {
-      return NotFound();
-    }
+        var exists = await _quizSourceRepo.ExistsAsync(id);
 
-    return Ok();
-  }
+        if (!exists)
+        {
+            return NotFound();
+        }
+
+        return Ok();
+    }
 }
