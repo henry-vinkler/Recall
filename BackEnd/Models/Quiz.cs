@@ -9,6 +9,9 @@ public class Quiz
 
     public string Title { get; set; }
 
+    public string Slug { get; set; }
+
+    [Required]
     public ICollection<Question> Questions { get; set; }
 
     [Required]
