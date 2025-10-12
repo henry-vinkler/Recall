@@ -14,6 +14,7 @@ public class Answer
 
     public int QuestionId { get; set; }
 
+    [Required]
     [JsonIgnore]
     public Question Question { get; set; }
 }
