@@ -5,6 +5,7 @@ import { useQuizSourceForm } from '~/composables/useQuizSourceForm'
 const route = useRoute()
 const { getQuizSourceBySlug } = useQuizSourceStore()
 const quizSource = computed(() => getQuizSourceBySlug(route.params.id as string))
+const { currentQuiz, isGenerating, generateQuiz } = useQuizStore()
 
 const {
   formState,
@@ -35,6 +36,11 @@ const createdAt = useDateFormat(
   new Date(quizSource.value?.createdAt || ''),
   'DD.MM.YYYY HH:mm'
 )
+
+const handleGenerateQuiz = async () => {
+  if (!quizSource.value?.title) return
+  await generateQuiz(quizSource.value.title)
+}
 </script>
 
 <template>
@@ -175,20 +181,48 @@ const createdAt = useDateFormat(
           </UForm>
         </div>
 
-        <div v-if="true" class="pt-3 overflow-y-auto">
-          <UCard
-            variant="soft"
-            class="flex flex-col justify-center flex-1 h-full"
-            :ui="{ body: 'flex flex-col items-center gap-4 justify-center h-full' }"
-          >
-            <template #default>
-              <h2 class="font-medium">No quizes available</h2>
-              <UButton type="submit" class="w-fit justify-center">
+        <div class="pt-3 overflow-hidden flex flex-col">
+          <!-- No Quiz State -->
+          <div v-if="!currentQuiz && !isGenerating" class="h-full">
+            <UCard
+              variant="soft"
+              class="flex flex-col justify-center h-full"
+              :ui="{ body: 'flex flex-col items-center gap-4 justify-center h-full' }"
+            >
+              <UIcon name="i-lucide-brain" class="text-4xl text-gray-400" />
+              <h3 class="text-lg font-medium text-gray-700">Küsimused puuduvad</h3>
+              <p class="text-sm text-gray-500 text-center max-w-sm">
+                Kliki nupule, et genereerida küsimused selle õppematerjali põhjal
+              </p>
+              <UButton
+                size="lg"
+                class="mt-2"
+                @click="handleGenerateQuiz"
+              >
                 <RecallLogo color="default" size="size-6" />
-                <span> Genereeri küsimused </span>
+                <span>Genereeri küsimused</span>
               </UButton>
-            </template>
-          </UCard>
+            </UCard>
+          </div>
+
+          <!-- Loading State -->
+          <div v-else-if="isGenerating" class="h-full">
+            <UCard
+              variant="soft"
+              class="flex flex-col justify-center h-full"
+              :ui="{ body: 'flex flex-col items-center gap-4 justify-center h-full' }"
+            >
+              <UIcon name="i-lucide-loader-2" class="text-4xl text-primary animate-spin" />
+              <h3 class="text-lg font-medium">Küsimuste genereerimine...</h3>
+              <p class="text-sm text-gray-500 text-center max-w-sm">
+                AI genereerib küsimused...
+              </p>
+            </UCard>
+          </div>
+
+          <div v-else-if="currentQuiz" class="h-full">
+            <QuizView :quiz="currentQuiz" />
+          </div>
         </div>
       </div>
     </template>
