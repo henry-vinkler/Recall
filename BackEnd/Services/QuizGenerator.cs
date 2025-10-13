@@ -1,22 +1,23 @@
 ﻿using System.Text.Json;
 using OpenAI.Chat;
 using RecallApi.Models;
+using RecallApi.Utils;
 
 namespace RecallApi.Services
 {
-    public class QuizGenerator
+    public class QuizGenerator(ChatClient chatClient)
     {
-        private readonly ChatClient _chatClient;
+        private readonly ChatClient _chatClient = chatClient;
 
-        public QuizGenerator(ChatClient chatClient)
+        private record AiGeneratedData(ICollection<Question> Questions);
+
+        public async Task<Quiz> GenerateQuiz(QuizSourceDocument source, int questionCnt)
         {
-            _chatClient = chatClient;
-        }
-        public async Task<Quiz> GenerateQuiz(string material, string title, int questionCnt)
-        {
+            string title = $"{source.Title} -  Küsimustik";
+            string material = source.Content;
 
             List<ChatMessage> messages =
-[
+            [
                 new UserChatMessage($@"
                     You are generating a multiple-choice questionnaire.
 
@@ -34,42 +35,40 @@ namespace RecallApi.Services
 
             string schemaJson = $@"
             {{
-              ""type"": ""object"",
-              ""properties"": {{
-                ""Title"": {{ ""type"": ""string"", ""const"": ""{title}"" }},
+            ""type"": ""object"",
+            ""properties"": {{
                 ""Questions"": {{
-                  ""type"": ""array"",
-                  ""items"": {{
+                ""type"": ""array"",
+                ""items"": {{
                     ""type"": ""object"",
                     ""properties"": {{
-                      ""Text"": {{ ""type"": ""string"" }},
-                      ""Answers"": {{
+                    ""Text"": {{ ""type"": ""string"" }},
+                    ""Answers"": {{
                         ""type"": ""array"",
                         ""items"": {{
-                          ""type"": ""object"",
-                          ""properties"": {{
+                        ""type"": ""object"",
+                        ""properties"": {{
                             ""Text"": {{ ""type"": ""string"" }},
                             ""isCorrect"": {{ ""type"": ""boolean"" }}
-                          }},
-                          ""required"": [""Text"", ""isCorrect""],
-                          ""additionalProperties"": false
+                        }},
+                        ""required"": [""Text"", ""isCorrect""],
+                        ""additionalProperties"": false
                         }},
                         ""minItems"": 4,
                         ""maxItems"": 4
-                      }}
+                    }}
                     }},
                     ""required"": [""Text"", ""Answers""],
                     ""additionalProperties"": false
-                  }},
-                  ""minItems"": {questionCnt},
-                  ""maxItems"": {questionCnt}
+                }},
+                ""minItems"": {questionCnt},
+                ""maxItems"": {questionCnt}
                 }}
-              }},
-              ""required"": [""Title"", ""Questions""],
-              ""additionalProperties"": false
+            }},
+            ""required"": [""Questions""],
+            ""additionalProperties"": false
             }}
             ";
-
 
             ChatCompletionOptions chatOptions = new()
             {
@@ -87,9 +86,18 @@ namespace RecallApi.Services
                 PropertyNameCaseInsensitive = true
             };
 
-            Quiz quiz = JsonSerializer.Deserialize<Quiz>(completion.Content[0].Text, jsonOptions);
+            var generatedData = JsonSerializer.Deserialize<AiGeneratedData>(completion.Content[0].Text, jsonOptions);
 
-            return quiz;
+            var newQuiz = new Quiz
+            {
+                Title = title,
+                Slug = SlugHelper.GenerateSlug(title),
+                Questions = generatedData.Questions,
+                QuizSourceId = source.Id,
+                QuizSource = source
+            };
+
+            return newQuiz;
         }
     }
 }

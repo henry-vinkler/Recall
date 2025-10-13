@@ -1,73 +1,68 @@
 import type { Quiz } from '~/types/Quiz'
 
 export const useQuizStore = defineStore('quiz', () => {
-    //const api = useApi()
-
+    const api = useApi()
     const currentQuiz = ref<Quiz | null>(null)
     const isGenerating = ref(false)
+    const isSaving = ref(false)
 
-    const dummyQuiz: Quiz = {
-    id: 1,
-    title: "JavaScript Basics Quiz",
-    slug: "javascript-basics-quiz",
-    createdAt: "2024-10-12T10:30:00Z",
-    updatedAt: null,
-    questions: [
-      {
-        id: 1,
-        text: "What is the correct way to declare a variable in JavaScript?",
-        quizId: 1,
-        answers: [
-          { id: 1, text: "var myVar = 5;", isCorrect: true, questionId: 1 },
-          { id: 2, text: "variable myVar = 5;", isCorrect: false, questionId: 1 },
-          { id: 3, text: "v myVar = 5;", isCorrect: false, questionId: 1 },
-          { id: 4, text: "declare myVar = 5;", isCorrect: false, questionId: 1 }
-        ]
-      },
-      {
-        id: 2,
-        text: "Which of the following is NOT a JavaScript data type?",
-        quizId: 1,
-        answers: [
-          { id: 5, text: "String", isCorrect: false, questionId: 2 },
-          { id: 6, text: "Boolean", isCorrect: false, questionId: 2 },
-          { id: 7, text: "Float", isCorrect: true, questionId: 2 },
-          { id: 8, text: "Number", isCorrect: false, questionId: 2 }
-        ]
-      },
-      {
-        id: 3,
-        text: "What does '===' operator do in JavaScript?",
-        quizId: 1,
-        answers: [
-          { id: 9, text: "Assigns a value", isCorrect: false, questionId: 3 },
-          { id: 10, text: "Compares values only", isCorrect: false, questionId: 3 },
-          { id: 11, text: "Compares values and types", isCorrect: true, questionId: 3 },
-          { id: 12, text: "Creates a new variable", isCorrect: false, questionId: 3 }
-        ]
-      }
-    ]
+    async function loadQuizBySource(quizSourceId: string) {
+    try {
+      const data = await api.customFetch<Quiz>(`/quiz/by-source/${quizSourceId}`)
+      currentQuiz.value = data
+    }
+    catch (error) {
+      console.log('No saved quiz found for this source.')
+      currentQuiz.value = null
+    }
   }
 
-  const generateQuiz = async (quizSourceTitle: string) => {
+  async function generateQuiz(quizSourceId: string, questionCount: number = 5) {
     isGenerating.value = true
-    
-    await new Promise(resolve => setTimeout(resolve, 2000))
-    
-    currentQuiz.value = { ...dummyQuiz, title: `${quizSourceTitle} - Küsimused` }
-
-    isGenerating.value = false
-    return currentQuiz.value
+    try {
+      const data = await api.customFetch<Quiz>('/quiz/generate', {
+        method: 'POST',
+        body: { quizSourceId, questionCount }
+      })
+      currentQuiz.value = data
+    }
+    finally {
+      isGenerating.value = false
+    }
   }
 
-  const clearCurrentQuiz = () => {
+  async function saveQuiz() {
+    if (!currentQuiz.value) {
+      console.error('No quiz to save.')
+      return
+    }
+
+    isSaving.value = true
+    try {
+      const savedQuiz = await api.customFetch<Quiz>('/quiz/save', {
+        method: 'POST',
+        body: currentQuiz.value
+      })
+      currentQuiz.value = savedQuiz
+    } catch (error) {
+      console.error('Failed to save quiz:', error)
+    } finally {
+      isSaving.value = false
+    }
+  }
+
+  function clearCurrentQuiz() {
     currentQuiz.value = null
   }
 
-    return {
-      currentQuiz,
-      isGenerating,
-      generateQuiz,
-      clearCurrentQuiz
-    }
+  return {
+    currentQuiz,
+    isGenerating,
+    isSaving,
+    loadQuizBySource,
+    generateQuiz,
+    saveQuiz,
+    clearCurrentQuiz
+  }
+
 })

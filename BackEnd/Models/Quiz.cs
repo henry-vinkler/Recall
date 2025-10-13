@@ -1,11 +1,12 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace RecallApi.Models;
 
 public class Quiz
 {
     [Key]
-    public int Id { get; set; }
+    public Guid Id { get; set; } = Guid.NewGuid();
 
     public string Title { get; set; }
 
@@ -14,8 +15,14 @@ public class Quiz
     [Required]
     public ICollection<Question> Questions { get; set; }
 
+    public Guid QuizSourceId { get; set; }
+
     [Required]
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    [JsonIgnore]
+    public QuizSourceDocument? QuizSource { get; set; }
+
+    [Required]
+    public DateTime? CreatedAt { get; set; } = DateTime.UtcNow;
 
     public DateTime? UpdatedAt { get; set; }
 }

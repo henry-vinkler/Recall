@@ -22,7 +22,8 @@ builder.Services.AddSwaggerGen();
 
 builder.Services
     .AddDbContext<DataContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("Default")))
-    .AddScoped<QuizSourceRepo>();
+    .AddScoped<QuizSourceRepo>()
+    .AddScoped<QuizRepo>();
 
 builder.Services.AddCors(o => o.AddPolicy("Development", builder =>
     {
