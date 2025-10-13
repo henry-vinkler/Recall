@@ -1,10 +1,13 @@
 <script setup lang="ts">
 const toast = useToast()
+
 const open = ref(false)
 
 onMounted(async () => {
   const cookie = useCookie('cookie-consent')
-  if (cookie.value === 'accepted') return
+  if (cookie.value === 'accepted') {
+    return
+  }
 
   toast.add({
     title: 'We use first-party cookies to enhance your experience on our website.',
@@ -15,9 +18,15 @@ onMounted(async () => {
         label: 'Accept',
         color: 'neutral',
         variant: 'outline',
-        onClick: () => { cookie.value = 'accepted' }
+        onClick: () => {
+          cookie.value = 'accepted'
+        }
       },
-      { label: 'Opt out', color: 'neutral', variant: 'ghost' }
+      {
+        label: 'Opt out',
+        color: 'neutral',
+        variant: 'ghost'
+      }
     ]
   })
 })

@@ -7,7 +7,6 @@ namespace RecallApi.Data;
 public class DataContext(DbContextOptions options) : DbContext(options)
 {
     public DbSet<QuizSourceDocument> QuizSource { get; set; }
-    public DbSet<Questionnaire> Questionnaires { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -45,20 +44,5 @@ public class DataContext(DbContextOptions options) : DbContext(options)
                 IsActive = true
             }
         );
-        
-    // //    modelBuilder.Entity<Questionnaire>().HasData(
-    //         new Questionnaire
-    //         {
-    //             Id = 1,
-    //             Title = "Küsimustik 1",
-    //             Description = "Kirjeldus 1"
-    //         },
-    //         new Questionnaire
-    //         {
-    //             Id = 2,
-    //             Title = "Küsimustik 2",
-    //             Description = "Kirjeldus 2"
-    //         }
-    //     );
     }
 }
