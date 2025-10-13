@@ -46,19 +46,19 @@ public class DataContext(DbContextOptions options) : DbContext(options)
             }
         );
         
-        modelBuilder.Entity<Questionnaire>().HasData(
-            new Questionnaire
-            {
-                Id = 1,
-                Title = "Küsimustik 1",
-                Description = "Kirjeldus 1"
-            },
-            new Questionnaire
-            {
-                Id = 2,
-                Title = "Küsimustik 2",
-                Description = "Kirjeldus 2"
-            }
-        );
+    // //    modelBuilder.Entity<Questionnaire>().HasData(
+    //         new Questionnaire
+    //         {
+    //             Id = 1,
+    //             Title = "Küsimustik 1",
+    //             Description = "Kirjeldus 1"
+    //         },
+    //         new Questionnaire
+    //         {
+    //             Id = 2,
+    //             Title = "Küsimustik 2",
+    //             Description = "Kirjeldus 2"
+    //         }
+    //     );
     }
 }
