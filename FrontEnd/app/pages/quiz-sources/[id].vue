@@ -239,7 +239,7 @@ const handleSaveQuiz = async () => {
           </div>
 
           <div v-else-if="currentQuiz" class="h-full flex flex-col">
-            <div class="flex justify-between items-center p-4 border-b border-gray-200 dark:border-gray-700">
+            <div class="flex justify-between items-center px-4">
               <UButton
                 icon="i-lucide-refresh-cw"
                 size="sm"
