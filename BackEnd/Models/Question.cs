@@ -8,14 +8,13 @@ public class Question
     [Key]
     public Guid Id { get; set; } = Guid.NewGuid();
 
-    public string Text { get; set; }
+    public string Text { get; set; } = string.Empty;
 
     [Required]
-    public ICollection<Answer> Answers { get; set; }
+    public ICollection<Answer> Answers { get; set; } = new List<Answer>();
 
     public Guid QuizId { get; set; }
 
-    [Required]
     [JsonIgnore]
-    public Quiz Quiz { get; set; }
+    public Quiz? Quiz { get; set; }
 }

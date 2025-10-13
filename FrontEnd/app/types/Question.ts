@@ -1,8 +1,8 @@
 import type { Answer } from './Answer'
 
 export type Question = {
-    id: number
+    id?: string
     text: string
     answers: Answer[]
-    quizId: number
+    quizId?: string
 }

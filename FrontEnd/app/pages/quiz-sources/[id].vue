@@ -19,7 +19,7 @@ const {
   submitQuizSourceForm
 } = useQuizSourceForm(quizSource)
 
-const { currentQuiz, isGenerating, isSaving } = storeToRefs(quizStore)
+const { currentQuiz, isGenerating, isSaving, isSaved } = storeToRefs(quizStore)
 
 const formRef = ref()
 const isFormEditingDisabled = ref<boolean>(true)
@@ -239,15 +239,26 @@ const handleSaveQuiz = async () => {
           </div>
 
           <div v-else-if="currentQuiz" class="h-full flex flex-col">
-            <div class="flex justify-end p-4 border-b border-gray-200 dark:border-gray-700">
+            <div class="flex justify-between items-center p-4 border-b border-gray-200 dark:border-gray-700">
               <UButton
-                icon="i-lucide-save"
+                icon="i-lucide-refresh-cw"
                 size="sm"
-                color="primary"
+                color="neutral"
+                variant="ghost"
+                :loading="isGenerating"
+                @click="handleGenerateQuiz"
+              >
+                Genereeri uuesti
+              </UButton>
+              <UButton
+                :icon="isSaved ? 'i-lucide-check' : 'i-lucide-save'"
+                size="sm"
+                :color="isSaved ? 'success' : 'primary'"
                 :loading="isSaving"
+                :disabled="isSaved"
                 @click="handleSaveQuiz"
               >
-                Salvesta küsimused
+                {{ isSaved ? 'Salvestatud' : 'Salvesta küsimused' }}
               </UButton>
             </div>
             <QuizView
