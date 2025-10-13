@@ -6,13 +6,13 @@ namespace RecallApi.Models;
 public class Answer
 {
     [Key]
-    public int Id { get; set; }
+    public Guid Id { get; set; } = Guid.NewGuid();
 
     public string Text { get; set; }
 
     public bool IsCorrect { get; set; }
 
-    public int QuestionId { get; set; }
+    public Guid QuestionId { get; set; }
 
     [Required]
     [JsonIgnore]

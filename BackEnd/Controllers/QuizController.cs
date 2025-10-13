@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using RecallApi.Data.Repos;
 using RecallApi.Dtos;
 using RecallApi.Models;
 using RecallApi.Services;
@@ -7,38 +8,68 @@ namespace RecallApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class QuizController : ControllerBase
+public class QuizController(
+    QuizGenerator generator,
+    QuizRepo quizRepo,
+    QuizSourceRepo quizSourceRepo) : ControllerBase // Inject QuizSourceRepo
 {
-    private readonly QuizGenerator _generator;
+    private readonly QuizGenerator _generator = generator;
+    private readonly QuizRepo _quizRepo = quizRepo;
+    private readonly QuizSourceRepo _quizSourceRepo = quizSourceRepo;
 
-    public QuizController(QuizGenerator generator)
+    [HttpGet("by-source/{quizSourceId}")]
+    public async Task<ActionResult<Quiz>> GetByQuizSourceId(Guid quizSourceId)
     {
-        _generator = generator;
-    }
-
-    [HttpGet("generate")]
-    public async Task<IActionResult> Generate([FromQuery] string title = "European Capitals")
-    {
-        string material = "The capital of France is Paris. The capital of Germany is Berlin. The capital of Italy is Rome. The capital of Spain is Madrid. The capital of Portugal is Lisbon. The capital of Netherlands is Amsterdam. The capital of Belgium is Brussels. The capital of Switzerland is Bern. The capital of Austria is Vienna. The capital of Poland is Warsaw.";
-
-        Quiz quiz = await _generator.GenerateQuiz(material, title, 3);
-
+        var quiz = await _quizRepo.GetByQuizSourceIdAsync(quizSourceId);
+        if (quiz == null)
+        {
+            return NotFound($"No quiz found for QuizSourceId {quizSourceId}");
+        }
         return Ok(quiz);
     }
 
-    [HttpPost("generate_from")]
-    public async Task<IActionResult> GenerateFrom([FromBody] GenerateRequestModel request)
+    [HttpPost("generate")]
+    public async Task<ActionResult<Quiz>> Generate([FromBody] GenerateQuizRequest request)
     {
-        if (string.IsNullOrWhiteSpace(request.Material))
+        if (!ModelState.IsValid)
         {
-            return BadRequest("Material cannot be empty.");
+            return BadRequest(ModelState);
         }
-        Quiz quiz = await _generator.GenerateQuiz(
-            request.Material,
-            request.Title,
-            request.QuestionCnt
-        );
 
+        var quizSource = await _quizSourceRepo.GetByIdAsync(request.QuizSourceId);
+        if (quizSource == null)
+        {
+            return NotFound($"Quiz source with ID {request.QuizSourceId} not found.");
+        }
+
+        var generatedQuiz = await _generator.GenerateQuiz(quizSource, request.QuestionCount);
+
+        return Ok(generatedQuiz);
+    }
+
+    [HttpPost("save")]
+    public async Task<IActionResult> SaveQuiz([FromBody] Quiz quiz)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        quiz.CreatedAt = DateTime.UtcNow;
+        quiz.UpdatedAt = null;
+
+        var savedQuiz = await _quizRepo.CreateAsync(quiz);
+        return CreatedAtAction(nameof(GetQuizById), new { id = savedQuiz.Id }, savedQuiz);
+    }
+
+    [HttpGet("{id:guid}", Name = "GetQuizById")]
+    public async Task<ActionResult<Quiz>> GetQuizById(Guid id)
+    {
+        var quiz = await _quizRepo.GetByIdAsync(id);
+        if (quiz == null)
+        {
+            return NotFound();
+        }
         return Ok(quiz);
     }
 }
