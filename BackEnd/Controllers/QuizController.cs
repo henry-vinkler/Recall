@@ -3,6 +3,7 @@ using RecallApi.Data.Repos;
 using RecallApi.Dtos;
 using RecallApi.Models;
 using RecallApi.Services;
+using RecallApi.Utils;
 
 namespace RecallApi.Controllers;
 
@@ -50,16 +51,28 @@ public class QuizController(
     [HttpPost("save")]
     public async Task<IActionResult> SaveQuiz([FromBody] Quiz quiz)
     {
+        if (quiz == null)
+        {
+            return BadRequest("Quiz data is required");
+        }
+
         if (!ModelState.IsValid)
         {
             return BadRequest(ModelState);
         }
 
-        quiz.CreatedAt = DateTime.UtcNow;
-        quiz.UpdatedAt = null;
+        var existingQuiz = await _quizRepo.GetByQuizSourceIdAsync(quiz.QuizSourceId);
 
-        var savedQuiz = await _quizRepo.CreateAsync(quiz);
-        return CreatedAtAction(nameof(GetQuizById), new { id = savedQuiz.Id }, savedQuiz);
+        if (existingQuiz != null)
+        {
+            var savedQuiz = await _quizRepo.UpdateWithNewQuestionsAsync(existingQuiz.Id, quiz);
+            return Ok(savedQuiz);
+        }
+        else
+        {
+            var savedQuiz = await _quizRepo.CreateAsync(quiz);
+            return Ok(savedQuiz);
+        }
     }
 
     [HttpGet("{id:guid}", Name = "GetQuizById")]

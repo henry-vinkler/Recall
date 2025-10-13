@@ -5,15 +5,18 @@ export const useQuizStore = defineStore('quiz', () => {
     const currentQuiz = ref<Quiz | null>(null)
     const isGenerating = ref(false)
     const isSaving = ref(false)
+    const isSaved = ref(false)
 
     async function loadQuizBySource(quizSourceId: string) {
     try {
       const data = await api.customFetch<Quiz>(`/quiz/by-source/${quizSourceId}`)
       currentQuiz.value = data
+      isSaved.value = true
     }
     catch (error) {
       console.log('No saved quiz found for this source.')
       currentQuiz.value = null
+      isSaved.value = false
     }
   }
 
@@ -25,6 +28,15 @@ export const useQuizStore = defineStore('quiz', () => {
         body: { quizSourceId, questionCount }
       })
       currentQuiz.value = data
+      isSaved.value = false
+
+      const toast = useToast()
+      toast.add({
+        title: 'Küsimused genereeritud',
+        description: 'Küsimused on genereeritud! Kliki "Salvesta" nende salvestamiseks.',
+        color: 'success',
+        icon: 'i-lucide-check-circle'
+      })
     }
     finally {
       isGenerating.value = false
@@ -32,10 +44,7 @@ export const useQuizStore = defineStore('quiz', () => {
   }
 
   async function saveQuiz() {
-    if (!currentQuiz.value) {
-      console.error('No quiz to save.')
-      return
-    }
+    if (!currentQuiz.value) return
 
     isSaving.value = true
     try {
@@ -43,9 +52,25 @@ export const useQuizStore = defineStore('quiz', () => {
         method: 'POST',
         body: currentQuiz.value
       })
+      
       currentQuiz.value = savedQuiz
-    } catch (error) {
-      console.error('Failed to save quiz:', error)
+      isSaved.value = true
+      
+      const toast = useToast()
+      toast.add({
+        title: 'Küsimused salvestatud',
+        description: 'Küsimused on edukalt andmebaasi salvestatud!',
+        color: 'success',
+        icon: 'i-lucide-check-circle'
+      })
+    } catch (error: any) {
+      const toast = useToast()
+      toast.add({
+        title: 'Salvestamine ebaõnnestus',
+        description: 'Viga küsimuste salvestamisel andmebaasi!',
+        color: 'error',
+        icon: 'i-lucide-alert-circle'
+      })
     } finally {
       isSaving.value = false
     }
@@ -53,12 +78,14 @@ export const useQuizStore = defineStore('quiz', () => {
 
   function clearCurrentQuiz() {
     currentQuiz.value = null
+    isSaved.value = false
   }
 
   return {
     currentQuiz,
     isGenerating,
     isSaving,
+    isSaved,
     loadQuizBySource,
     generateQuiz,
     saveQuiz,

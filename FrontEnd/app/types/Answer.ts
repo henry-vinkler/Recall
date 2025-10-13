@@ -1,6 +1,6 @@
 export type Answer = {
-    id: number
+    id?: string
     text: string
     isCorrect: boolean
-    questionId: number
+    questionId?: string
 }
