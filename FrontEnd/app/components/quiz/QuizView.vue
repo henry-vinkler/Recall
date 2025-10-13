@@ -10,8 +10,8 @@ const props = defineProps<Props>()
 </script>
 
 <template>
-  <div class="h-full flex flex-col">
-    <div class="mb-4 p-4 border-b border-gray-200 dark:border-gray-700">
+  <div class="h-full flex flex-col pb-12">
+    <div class="p-4">
       <div class="flex justify-between items-start mb-2">
         <h2 class="text-xl font-semibold">
           {{ quiz.title }}
@@ -22,7 +22,7 @@ const props = defineProps<Props>()
       </span>
     </div>
 
-    <div class="flex-1 overflow-y-auto px-4">
+    <div class="flex-1 overflow-y-auto px-4 p-2">
       <QuizQuestionCard
         v-for="(question, index) in quiz.questions"
         :key="question.id"
