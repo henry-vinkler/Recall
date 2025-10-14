@@ -1,8 +1,20 @@
 using Microsoft.EntityFrameworkCore;
+using OpenAI.Chat;
 using RecallApi.Data;
 using RecallApi.Data.Repos;
+using RecallApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddSingleton<ChatClient>(serviceProvider =>
+{
+    var apiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
+    var model = "gpt-5-nano-2025-08-07";
+
+    return new ChatClient(model, apiKey);
+});
+
+builder.Services.AddTransient<QuizGenerator>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -10,7 +22,8 @@ builder.Services.AddSwaggerGen();
 
 builder.Services
     .AddDbContext<DataContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("Default")))
-    .AddScoped<QuizSourceRepo>();
+    .AddScoped<QuizSourceRepo>()
+    .AddScoped<QuizRepo>();
 
 builder.Services.AddCors(o => o.AddPolicy("Development", builder =>
     {

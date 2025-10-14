@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { useDateFormat } from '@vueuse/core'
 import { useQuizSourceForm } from '~/composables/useQuizSourceForm'
+import { useQuizStore } from '~/stores/quizStore'
 
 const route = useRoute()
+const quizStore = useQuizStore()
 const { getQuizSourceBySlug } = useQuizSourceStore()
+
 const quizSource = computed(() => getQuizSourceBySlug(route.params.id as string))
 
 const {
@@ -16,10 +19,22 @@ const {
   submitQuizSourceForm
 } = useQuizSourceForm(quizSource)
 
+const { currentQuiz, isGenerating, isSaving, isSaved } = storeToRefs(quizStore)
+
 const formRef = ref()
 const isFormEditingDisabled = ref<boolean>(true)
 
-function handleormEditing() {
+onMounted(async () => {
+  if (quizSource.value?.id) {
+    await quizStore.loadQuizBySource(quizSource.value.id)
+  }
+})
+
+onUnmounted(() => {
+  quizStore.clearCurrentQuiz()
+})
+
+function handleFormEditing() {
   isFormEditingDisabled.value = !isFormEditingDisabled.value
   resetForm()
 }
@@ -35,6 +50,15 @@ const createdAt = useDateFormat(
   new Date(quizSource.value?.createdAt || ''),
   'DD.MM.YYYY HH:mm'
 )
+
+const handleGenerateQuiz = async () => {
+  if (!quizSource.value?.id) return
+  await quizStore.generateQuiz(quizSource.value.id)
+}
+
+const handleSaveQuiz = async () => {
+  await quizStore.saveQuiz()
+}
 </script>
 
 <template>
@@ -86,7 +110,7 @@ const createdAt = useDateFormat(
                 :color="isFormEditingDisabled ? 'neutral' : 'neutral'"
                 size="sm"
                 class="rounded-full"
-                @click="handleormEditing"
+                @click="handleFormEditing"
               />
 
               <UButton
@@ -175,20 +199,72 @@ const createdAt = useDateFormat(
           </UForm>
         </div>
 
-        <div v-if="true" class="pt-3 overflow-y-auto">
-          <UCard
-            variant="soft"
-            class="flex flex-col justify-center flex-1 h-full"
-            :ui="{ body: 'flex flex-col items-center gap-4 justify-center h-full' }"
-          >
-            <template #default>
-              <h2 class="font-medium">No quizes available</h2>
-              <UButton type="submit" class="w-fit justify-center">
-                <RecallLogo color="default" size="size-6" />
-                <span> Genereeri küsimused </span>
+        <div class="pt-3 overflow-hidden flex flex-col">
+          <!-- No Quiz -->
+          <div v-if="!currentQuiz && !isGenerating" class="h-full">
+            <UCard
+              variant="soft"
+              class="flex flex-col justify-center h-full"
+              :ui="{ body: 'flex flex-col items-center gap-4 justify-center h-full' }"
+            >
+              <UIcon name="i-lucide-brain-circuit" class="text-4xl text-gray-400" />
+              <h3 class="text-lg font-medium text-gray-700">Küsimused puuduvad</h3>
+              <p class="text-sm text-gray-500 text-center max-w-sm">
+                Kliki nupule, et genereerida küsimused selle õppematerjali põhjal.
+              </p>
+              <UButton
+                size="lg"
+                class="mt-2"
+                icon="i-lucide-sparkles"
+                @click="handleGenerateQuiz"
+              >
+                Genereeri küsimused
               </UButton>
-            </template>
-          </UCard>
+            </UCard>
+          </div>
+
+          <!-- Generating Quiz-->
+          <div v-else-if="isGenerating" class="h-full">
+            <UCard
+              variant="soft"
+              class="flex flex-col justify-center h-full"
+              :ui="{ body: 'flex flex-col items-center gap-4 justify-center h-full' }"
+            >
+              <UIcon name="i-lucide-loader-2" class="text-4xl text-primary animate-spin" />
+              <h3 class="text-lg font-medium">Küsimuste genereerimine...</h3>
+              <p class="text-sm text-gray-500 text-center max-w-sm">
+                Palun oota, AI analüüsib materjali ja koostab küsimusi.
+              </p>
+            </UCard>
+          </div>
+
+          <div v-else-if="currentQuiz" class="h-full flex flex-col">
+            <div class="flex justify-between items-center px-4">
+              <UButton
+                icon="i-lucide-refresh-cw"
+                size="sm"
+                color="neutral"
+                variant="ghost"
+                :loading="isGenerating"
+                @click="handleGenerateQuiz"
+              >
+                Genereeri uuesti
+              </UButton>
+              <UButton
+                :icon="isSaved ? 'i-lucide-check' : 'i-lucide-save'"
+                size="sm"
+                :color="isSaved ? 'success' : 'primary'"
+                :loading="isSaving"
+                :disabled="isSaved"
+                @click="handleSaveQuiz"
+              >
+                {{ isSaved ? 'Salvestatud' : 'Salvesta küsimused' }}
+              </UButton>
+            </div>
+            <QuizView
+              :quiz="currentQuiz"
+            />
+          </div>
         </div>
       </div>
     </template>
