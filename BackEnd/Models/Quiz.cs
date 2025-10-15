@@ -20,6 +20,10 @@ public class Quiz
     [JsonIgnore]
     public QuizSourceDocument? QuizSource { get; set; }
 
+    public Guid? TeacherId { get; set; }
+
+    public Teacher? Teacher { get; set; }
+
     [Required]
     public DateTime? CreatedAt { get; set; } = DateTime.UtcNow;
 
