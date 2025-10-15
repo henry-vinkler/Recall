@@ -7,7 +7,9 @@ const route = useRoute()
 const quizStore = useQuizStore()
 const { getQuizSourceBySlug } = useQuizSourceStore()
 
-const quizSource = computed(() => getQuizSourceBySlug(route.params.id as string))
+const quizSource = computed(() =>
+  getQuizSourceBySlug(route.params.id as string)
+)
 
 const {
   formState,
@@ -19,7 +21,7 @@ const {
   submitQuizSourceForm
 } = useQuizSourceForm(quizSource)
 
-const { currentQuiz, isGenerating, isSaving, isSaved } = storeToRefs(quizStore)
+const { currentQuiz, isGenerating } = storeToRefs(quizStore)
 
 const formRef = ref()
 const isFormEditingDisabled = ref<boolean>(true)
@@ -142,7 +144,11 @@ const handleSaveQuiz = async () => {
             @error="handleFormError"
             @submit="handleFormSubmit"
           >
-            <UFormField label="Pealkiri" name="title" :ui="{ label: 'text-muted' }">
+            <UFormField
+              label="Pealkiri"
+              name="title"
+              :ui="{ label: 'text-muted' }"
+            >
               <UTextarea
                 v-model="formState.title"
                 placeholder="Add Title"
@@ -186,7 +192,11 @@ const handleSaveQuiz = async () => {
                 :rows="1"
               />
             </UFormField>
-            <UFormField label="Sisu" name="content" :ui="{ label: 'text-muted' }">
+            <UFormField
+              label="Sisu"
+              name="content"
+              :ui="{ label: 'text-muted' }"
+            >
               <UTextarea
                 v-model="formState.content"
                 placeholder="Add content of the document"
@@ -205,13 +215,17 @@ const handleSaveQuiz = async () => {
             <UCard
               variant="soft"
               class="flex flex-col justify-center h-full"
-              :ui="{ body: 'flex flex-col items-center gap-4 justify-center h-full' }"
+              :ui="{
+                body: 'flex flex-col items-center gap-4 justify-center h-full'
+              }"
             >
-              <UIcon name="i-lucide-brain-circuit" class="text-4xl text-gray-400" />
-              <h3 class="text-lg font-medium text-gray-700">Küsimused puuduvad</h3>
-              <p class="text-sm text-gray-500 text-center max-w-sm">
-                Kliki nupule, et genereerida küsimused selle õppematerjali põhjal.
-              </p>
+              <UIcon
+                name="i-lucide-brain-circuit"
+                class="text-4xl text-gray-400"
+              />
+              <h3 class="text-lg font-medium text-gray-700">
+                Küsimused puuduvad
+              </h3>
               <UButton
                 size="lg"
                 class="mt-2"
@@ -223,14 +237,19 @@ const handleSaveQuiz = async () => {
             </UCard>
           </div>
 
-          <!-- Generating Quiz-->
+          <!-- Generating Quiz -->
           <div v-else-if="isGenerating" class="h-full">
             <UCard
               variant="soft"
               class="flex flex-col justify-center h-full"
-              :ui="{ body: 'flex flex-col items-center gap-4 justify-center h-full' }"
+              :ui="{
+                body: 'flex flex-col items-center gap-4 justify-center h-full'
+              }"
             >
-              <UIcon name="i-lucide-loader-2" class="text-4xl text-primary animate-spin" />
+              <UIcon
+                name="i-lucide-loader-2"
+                class="text-4xl text-primary animate-spin"
+              />
               <h3 class="text-lg font-medium">Küsimuste genereerimine...</h3>
               <p class="text-sm text-gray-500 text-center max-w-sm">
                 Palun oota, AI analüüsib materjali ja koostab küsimusi.
@@ -239,30 +258,10 @@ const handleSaveQuiz = async () => {
           </div>
 
           <div v-else-if="currentQuiz" class="h-full flex flex-col">
-            <div class="flex justify-between items-center px-4">
-              <UButton
-                icon="i-lucide-refresh-cw"
-                size="sm"
-                color="neutral"
-                variant="ghost"
-                :loading="isGenerating"
-                @click="handleGenerateQuiz"
-              >
-                Genereeri uuesti
-              </UButton>
-              <UButton
-                :icon="isSaved ? 'i-lucide-check' : 'i-lucide-save'"
-                size="sm"
-                :color="isSaved ? 'success' : 'primary'"
-                :loading="isSaving"
-                :disabled="isSaved"
-                @click="handleSaveQuiz"
-              >
-                {{ isSaved ? 'Salvestatud' : 'Salvesta küsimused' }}
-              </UButton>
-            </div>
             <QuizView
               :quiz="currentQuiz"
+              @save-quiz="handleSaveQuiz"
+              @generate-quiz="handleGenerateQuiz"
             />
           </div>
         </div>
