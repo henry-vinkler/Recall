@@ -26,7 +26,7 @@ const handleGenerateQuiz = () => emitQuizUpdate('generateQuiz')
     {{ quiz.title }}
   </h2>
 
-  <div class="flex items-center px-4 gap-6 mb-6">
+  <div class="flex items-center px-4 gap-6">
     <span class="text-sm text-gray-600 dark:text-gray-400">
       {{ quiz.questions.length }} küsimust
     </span>
