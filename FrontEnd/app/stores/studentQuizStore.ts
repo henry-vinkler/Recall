@@ -1,20 +1,19 @@
 import { defineStore } from 'pinia'
 import { useApi } from '~/composables/useApi'
-import type {
-  QuestionnaireDto,
-  QuestionDto,
-  CheckAnswerRequest,
-  CheckAnswerResponse
-} from '~/types/StudentQuiz'
+import type { Quiz } from '~/types/Quiz'
+import type { Question } from '~/types/Question'
+import type { Answer } from '~/types/Answer'
+
+type CheckAnswerRequest = { questionId: string; answerId: string }
+type CheckAnswerResponse = { correct: boolean }
 
 export const useStudentQuizStore = defineStore('studentQuiz', () => {
   const { customFetch } = useApi()
 
-  const questionnaireTitle = ref('Küsimustik')
-  const questions = ref<QuestionDto[]>([])
-  const index = ref(0)
+  const quiz = ref<Quiz | null>(null)
 
-  const selectedId = ref<number | null>(null)
+  const index = ref(0)
+  const selectedId = ref<string | null>(null)
   const submitted = ref(false)
   const wasCorrect = ref<boolean | null>(null)
   const score = ref(0)
@@ -22,18 +21,25 @@ export const useStudentQuizStore = defineStore('studentQuiz', () => {
   const loading = ref(false)
   const error = ref<string | null>(null)
 
-  const current = computed<QuestionDto | null>(() => questions.value[index.value] ?? null)
-  const progressLabel = computed(
-    () => `${Math.min(index.value + 1, questions.value.length)}/${questions.value.length}`
-  )
+  const questions = computed<Question[]>(() => quiz.value?.questions ?? [])
+  const current = computed<Question | null>(() => questions.value[index.value] ?? null)
+
+  const progressLabel = computed(() =>
+    `${Math.min(index.value + 1, questions.value.length)}/${questions.value.length}`)
+
   const canSubmit = computed(() => selectedId.value !== null && !submitted.value)
   const canGoNext = computed(() => submitted.value)
 
-  type PageColor = 'primary' | 'secondary' | 'success' | 'info' | 'warning' | 'error' | 'neutral' | undefined
-  function highlightColor(id: number): PageColor {
-    if (!submitted.value) return selectedId.value === id ? 'primary' : undefined
-    if (selectedId.value === id && wasCorrect.value === true) return 'success'
-    if (selectedId.value === id && wasCorrect.value === false) return 'error'
+  function labelFor(idx: number) {
+    return ['A', 'B', 'C', 'D'][idx] ?? ''
+  }
+
+  type PageColor = | 'primary' | 'secondary' | 'success' | 'info' | 'warning' | 'error' | 'neutral' | undefined
+
+  function highlightColor(answerId: string): PageColor {
+    if (!submitted.value) return selectedId.value === answerId ? 'primary' : undefined
+    if (selectedId.value === answerId && wasCorrect.value === true) return 'success'
+    if (selectedId.value === answerId && wasCorrect.value === false) return 'error'
     return undefined
   }
 
@@ -45,13 +51,12 @@ export const useStudentQuizStore = defineStore('studentQuiz', () => {
         : 'Lõpeta'
   )
 
-  async function loadQuestionnaire(id: number) {
+  async function loadByQuizSourceId(quizSourceId: string) {
     loading.value = true
     error.value = null
     try {
-      const data = await customFetch<QuestionnaireDto>(`/Question/questionnaire/${id}`)
-      questionnaireTitle.value = data.title || 'Küsimustik'
-      questions.value = data.questions ?? []
+      quiz.value = await customFetch<Quiz>(`/Quiz/by-source/${quizSourceId}`)
+
       index.value = 0
       selectedId.value = null
       submitted.value = false
@@ -64,20 +69,23 @@ export const useStudentQuizStore = defineStore('studentQuiz', () => {
     }
   }
 
-  function selectAnswer(id: number) {
+  function selectAnswer(id: string) {
     if (submitted.value) return
     selectedId.value = id
   }
 
   async function submitOrNext() {
     const q = current.value
-    if (!q) return
+    if (!q?.id) return
 
     if (!submitted.value) {
-      if (selectedId.value === null) return
+      if (!selectedId.value) return
       try {
         const body: CheckAnswerRequest = { questionId: q.id, answerId: selectedId.value }
-        const res = await customFetch<CheckAnswerResponse>('/Question/check', { method: 'POST', body })
+        const res = await customFetch<CheckAnswerResponse>('/Quiz/student/check', {
+          method: 'POST',
+          body
+        })
         wasCorrect.value = res.correct
         if (res.correct) score.value++
         submitted.value = true
@@ -97,10 +105,15 @@ export const useStudentQuizStore = defineStore('studentQuiz', () => {
   }
 
   return {
-    questionnaireTitle, questions, index,
-    selectedId, submitted, wasCorrect, score,
-    loading, error,
-    current, progressLabel, canSubmit, canGoNext, highlightColor, primaryLabel,
-    loadQuestionnaire, selectAnswer, submitOrNext
+    // data
+    quiz,
+    // ui state
+    index, selectedId, submitted, wasCorrect, score, loading, error,
+    // derived
+    questions, current, progressLabel, canSubmit, canGoNext, primaryLabel,
+    // helpers
+    labelFor, highlightColor,
+    // actions
+    loadByQuizSourceId, selectAnswer, submitOrNext
   }
 })

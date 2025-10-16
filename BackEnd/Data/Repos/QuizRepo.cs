@@ -153,4 +153,12 @@ public class QuizRepo(DataContext context)
 
         return questions;
     }
+
+
+    public async Task<Answer?> GetAnswerAsync(Guid answerId) =>
+    await _context.Answers.AsNoTracking().SingleOrDefaultAsync(a => a.Id == answerId);
+
+    public async Task<bool> AnswerBelongsToQuestionAsync(Guid answerId, Guid questionId) =>
+    await _context.Answers.AsNoTracking().AnyAsync(a => a.Id == answerId && a.QuestionId == questionId);
+
 }
