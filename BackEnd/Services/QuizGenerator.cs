@@ -1,6 +1,6 @@
 ﻿using System.Text.Json;
 using OpenAI.Chat;
-using RecallApi.Models;
+using RecallApi.Models.Classes;
 using RecallApi.Utils;
 
 namespace RecallApi.Services;

@@ -1,7 +1,6 @@
 using System.ComponentModel.DataAnnotations;
-using System.Text.Json.Serialization;
 
-namespace RecallApi.Models;
+namespace RecallApi.Models.Classes;
 
 public class QuizSourceDocument
 {
@@ -23,9 +22,9 @@ public class QuizSourceDocument
 
     public string Category { get; set; } = string.Empty;
 
-    public Guid? TeacherId { get; set; }
+    public Guid? UserId { get; set; }
 
-    public Teacher? Teacher { get; set; }
+    public User? User { get; set; }
 
     [Required]
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

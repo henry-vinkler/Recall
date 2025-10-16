@@ -1,20 +1,19 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
-namespace RecallApi.Models;
+namespace RecallApi.Models.Classes;
 
-public class Question
+public class Answer
 {
     [Key]
     public Guid Id { get; set; } = Guid.NewGuid();
 
     public string Text { get; set; } = string.Empty;
 
-    [Required]
-    public ICollection<Answer> Answers { get; set; } = new List<Answer>();
+    public bool IsCorrect { get; set; }
 
-    public Guid QuizId { get; set; }
+    public Guid QuestionId { get; set; }
 
     [JsonIgnore]
-    public Quiz? Quiz { get; set; }
+    public Question? Question { get; set; }
 }

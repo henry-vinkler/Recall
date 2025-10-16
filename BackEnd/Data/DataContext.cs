@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using RecallApi.Models;
+using RecallApi.Models.Classes;
 using RecallApi.Utils;
 
 namespace RecallApi.Data;
@@ -32,7 +32,6 @@ public class DataContext(DbContextOptions options) : DbContext(options)
             entity.HasOne(d => d.QuizSource)
                   .WithMany()
                   .HasForeignKey(d => d.QuizSourceId);
-            //.OnDelete(DeleteBehavior.Cascade); maybe?
         });
 
         modelBuilder.Entity<Question>(entity =>
