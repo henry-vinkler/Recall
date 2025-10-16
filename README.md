@@ -12,7 +12,7 @@ Full stack quiz generator: .NET & PostgreSQL backend, Nuxt 4 frontend.
 	```
 2. Run backend:
 	```sh
-	cd BackEnd && dotnet watch run
+	cd BackEnd && export OPENAI_API_KEY="<OPENAI_API_KEY>" && dotnet watch run
 	```
 3. Run frontend:
 	```sh
