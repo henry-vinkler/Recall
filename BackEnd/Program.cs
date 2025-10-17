@@ -6,11 +6,16 @@ using RecallApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddSingleton<ChatClient>(serviceProvider =>
+builder.Services.AddSingleton(serviceProvider =>
 {
     var apiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
     var model = "gpt-5-nano-2025-08-07";
 
+    if (string.IsNullOrWhiteSpace(apiKey))
+    {
+        throw new InvalidOperationException(
+            "OPENAI_API_KEY environment variable is not set. Please set the OPENAI_API_KEY environment variable with your OpenAI API key.");
+    }
     return new ChatClient(model, apiKey);
 });
 
