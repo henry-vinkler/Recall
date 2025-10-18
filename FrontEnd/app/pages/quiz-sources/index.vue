@@ -1,4 +1,7 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+const store = useQuizSourceStore()
+onMounted(() => { store.getAll() })
+</script>
 
 <template>
   <UDashboardPanel id="Õppematerjalid">
