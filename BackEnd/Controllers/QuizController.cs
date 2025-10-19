@@ -104,7 +104,10 @@ public class QuizController(
         [FromServices] StudentQuizService student)
     {
         var dto = await student.BuildStudentQuizDtoAsync(quizSourceId);
-        return dto is null ? NotFound() : Ok(dto);
+        if (dto is null)
+            return NotFound($"No quiz found for quiz source ID {quizSourceId}");
+
+        return Ok(dto);
     }
 
     [HttpPost("student/check")]
@@ -112,6 +115,8 @@ public class QuizController(
         [FromBody] CheckAnswerRequest body,
         [FromServices] StudentQuizService student)
     {
+        if (body is null) return BadRequest();
+
         var correct = await student.CheckAnswerAsync(body.QuestionId, body.AnswerId);
         if (correct is null) return NotFound();
 

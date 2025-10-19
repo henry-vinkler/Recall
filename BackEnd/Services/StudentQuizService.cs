@@ -50,10 +50,6 @@ public class StudentQuizService(QuizRepo quizRepo)
 
     public async Task<bool?> CheckAnswerAsync(Guid questionId, Guid answerId)
     {
-        var belongs = await _quizRepo.AnswerBelongsToQuestionAsync(answerId, questionId);
-        if (!belongs) return null;
-
-        var answer = await _quizRepo.GetAnswerAsync(answerId);
-        return answer?.IsCorrect;
+        return await _quizRepo.IsAnswerCorrectAsync(questionId, answerId);
     }
 }

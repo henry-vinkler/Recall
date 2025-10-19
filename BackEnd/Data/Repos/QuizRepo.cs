@@ -160,5 +160,15 @@ public class QuizRepo(DataContext context)
 
     public async Task<bool> AnswerBelongsToQuestionAsync(Guid answerId, Guid questionId) =>
     await _context.Answers.AsNoTracking().AnyAsync(a => a.Id == answerId && a.QuestionId == questionId);
+    public async Task<bool?> IsAnswerCorrectAsync(Guid questionId, Guid answerId)
+    {
+        var row = await _context.Answers
+            .AsNoTracking()
+            .Where(a => a.Id == answerId && a.QuestionId == questionId)
+            .Select(a => (bool?)a.IsCorrect)
+            .SingleOrDefaultAsync();
+
+        return row;
+    }
 
 }
