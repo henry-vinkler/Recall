@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useQuizStore } from '~/stores/quizStore'
 import type { Quiz } from '~/types/Quiz'
+import type { Question } from '~/types/Question'
 
 const quizStore = useQuizStore()
 const { isGenerating, isSaving, isSaved } = storeToRefs(quizStore)
@@ -62,6 +63,10 @@ const handleGenerateQuiz = () => emitQuizUpdate('generateQuiz')
         :key="question.id"
         :question="question"
         :question-number="index + 1"
+        @update:question="(updated) => {
+          quiz.questions.splice(index, 1, updated!)
+          quizStore.isSaved = false
+        }"
       />
     </div>
   </div>

@@ -1,7 +1,7 @@
 import type { Question } from './Question'
 
 export type Quiz = {
-    id?: string
+    id: string
     title: string
     slug: string
     questions: Question[]
