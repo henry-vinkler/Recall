@@ -1,6 +1,7 @@
 {
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
   "[csharp]": {
-    "editor.formatOnSave": true,
     "editor.defaultFormatter": "ms-dotnettools.csharp",
     "editor.insertSpaces": true,
     "editor.tabSize": 4,
