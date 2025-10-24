@@ -98,28 +98,18 @@ public class QuizController(
         return quiz == null ? NotFound() : Ok(quiz);
     }
 
-    [HttpGet("student/by-source/{quizSourceId:guid}")]
-    public async Task<ActionResult<QuizDto>> GetStudentQuizBySource(
-        Guid quizSourceId,
-        [FromServices] StudentQuizService student)
+    [HttpGet("{id:guid}/take")]
+    public async Task<ActionResult<QuizDto>> Take(Guid id)
     {
-        var dto = await student.BuildStudentQuizDtoAsync(quizSourceId);
-        if (dto is null)
-            return NotFound($"No quiz found for quiz source ID {quizSourceId}");
-
-        return Ok(dto);
+        var dto = await _quizRepo.GetStudentQuizDtoByIdAsync(id);
+        return dto is null ? NotFound() : Ok(dto);
     }
 
-    [HttpPost("student/check")]
-    public async Task<ActionResult<CheckAnswerResponse>> CheckStudentAnswer(
-        [FromBody] CheckAnswerRequest body,
-        [FromServices] StudentQuizService student)
+    [HttpPost("{id:guid}/check")]
+    public async Task<ActionResult<CheckAnswerResponse>> Check(Guid id, [FromBody] CheckAnswerRequest body)
     {
-        if (body is null) return BadRequest();
-
-        var correct = await student.CheckAnswerAsync(body.QuestionId, body.AnswerId);
+        var correct = await _quizRepo.IsAnswerCorrectAsync(body.QuestionId, body.AnswerId);
         if (correct is null) return NotFound();
-
         return Ok(new CheckAnswerResponse(correct.Value));
     }
 }

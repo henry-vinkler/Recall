@@ -4,13 +4,18 @@ import type { Quiz } from '~/types/Quiz'
 import type { Question } from '~/types/Question'
 import type { Answer } from '~/types/Answer'
 
-type CheckAnswerRequest = { questionId: string; answerId: string }
+type AnswerOptionDto = { answerId: string, label: string, text: string }
+type QuestionDto = { questionId: string, text: string, options: AnswerOptionDto[] }
+type QuizDto = { quizId: string, title: string, questions: QuestionDto[] }
+
+type CheckAnswerRequest = { questionId: string, answerId: string }
 type CheckAnswerResponse = { correct: boolean }
 
-export const useStudentQuizStore = defineStore('studentQuiz', () => {
+export const useQuizSessionsStore = defineStore('quizSessions', () => {
   const { customFetch } = useApi()
 
   const quiz = ref<Quiz | null>(null)
+  const quizId = ref<string | null>(null)
 
   const index = ref(0)
   const selectedId = ref<string | null>(null)
@@ -23,9 +28,9 @@ export const useStudentQuizStore = defineStore('studentQuiz', () => {
 
   const questions = computed<Question[]>(() => quiz.value?.questions ?? [])
   const current = computed<Question | null>(() => questions.value[index.value] ?? null)
-
-  const progressLabel = computed(() =>
-    `${Math.min(index.value + 1, questions.value.length)}/${questions.value.length}`)
+  const progressLabel = computed(
+    () => `${Math.min(index.value + 1, questions.value.length)}/${questions.value.length}`
+  )
 
   const canSubmit = computed(() => selectedId.value !== null && !submitted.value)
   const canGoNext = computed(() => submitted.value)
@@ -51,19 +56,41 @@ export const useStudentQuizStore = defineStore('studentQuiz', () => {
         : 'Lõpeta'
   )
 
-  async function loadByQuizSourceId(quizSourceId: string) {
+  async function loadByQuizId(id: string) {
     loading.value = true
     error.value = null
     try {
-      quiz.value = await customFetch<Quiz>(`/Quiz/by-source/${quizSourceId}`)
+      const dto = await customFetch<QuizDto>(`/Quiz/${id}/take`)
+
+      const mapped: Quiz = {
+        id: dto.quizId,
+        title: dto.title,
+        slug: '',
+        quizSourceId: '',
+        createdAt: undefined,
+        updatedAt: undefined,
+        questions: dto.questions.map<Question>(q => ({
+          id: q.questionId,
+          text: q.text,
+          answers: q.options.map<Answer>(opt => ({
+            id: opt.answerId,
+            text: opt.text,
+            isCorrect: false,
+            questionId: q.questionId
+          }))
+        }))
+      }
+
+      quiz.value = mapped
+      quizId.value = id
 
       index.value = 0
       selectedId.value = null
       submitted.value = false
       wasCorrect.value = null
       score.value = 0
-    } catch (e: any) {
-      error.value = e?.message ?? 'Viga küsimuste laadimisel'
+    } catch (e: unknown) {
+      error.value = e instanceof Error ? e.message : 'Viga küsimuste laadimisel'
     } finally {
       loading.value = false
     }
@@ -76,21 +103,22 @@ export const useStudentQuizStore = defineStore('studentQuiz', () => {
 
   async function submitOrNext() {
     const q = current.value
-    if (!q?.id) return
+    const id = quizId.value
+    if (!q?.id || !id) return
 
     if (!submitted.value) {
       if (!selectedId.value) return
       try {
         const body: CheckAnswerRequest = { questionId: q.id, answerId: selectedId.value }
-        const res = await customFetch<CheckAnswerResponse>('/Quiz/student/check', {
+        const res = await customFetch<CheckAnswerResponse>(`/Quiz/${id}/check`, {
           method: 'POST',
           body
         })
         wasCorrect.value = res.correct
         if (res.correct) score.value++
         submitted.value = true
-      } catch (e: any) {
-        error.value = e?.message ?? 'Serveri viga vastuse kontrollimisel'
+      } catch (e: unknown) {
+        error.value = e instanceof Error ? e.message : 'Serveri viga vastuse kontrollimisel'
       }
     } else {
       if (index.value < questions.value.length - 1) {
@@ -114,6 +142,6 @@ export const useStudentQuizStore = defineStore('studentQuiz', () => {
     // helpers
     labelFor, highlightColor,
     // actions
-    loadByQuizSourceId, selectAnswer, submitOrNext
+    loadByQuizId, selectAnswer, submitOrNext
   }
 })

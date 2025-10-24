@@ -30,8 +30,6 @@ builder.Services
     .AddScoped<QuizSourceRepo>()
     .AddScoped<QuizRepo>();
 
-builder.Services.AddScoped<StudentQuizService>();
-
 builder.Services.AddCors(o => o.AddPolicy("Development", builder =>
     {
         builder
