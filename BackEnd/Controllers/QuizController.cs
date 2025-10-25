@@ -17,6 +17,13 @@ public class QuizController(
     private readonly QuizRepo _quizRepo = quizRepo;
     private readonly QuizSourceRepo _quizSourceRepo = quizSourceRepo;
 
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<Quiz>>> GetAll()
+    {
+        var quizzes = await _quizRepo.GetAllAsync();
+        return Ok(quizzes);
+    }
+    
     [HttpGet("by-source/{quizSourceId}")]
     public async Task<ActionResult<Quiz>> GetByQuizSourceId(Guid quizSourceId)
     {

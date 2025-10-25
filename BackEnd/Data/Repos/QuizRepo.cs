@@ -114,4 +114,14 @@ public class QuizRepo(DataContext context)
             .Include(q => q.Questions)
                 .ThenInclude(q => q.Answers)
             .FirstOrDefaultAsync(q => q.Id == id);
+            
+    public async Task<IEnumerable<Quiz>> GetAllAsync()
+    {
+        return await _context.Quizzes
+            .Include(q => q.Questions)
+                .ThenInclude(q => q.Answers)
+            .AsNoTracking()
+            .ToListAsync();
+    }
+
 }

@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import type { Questionnaire } from '~/types/Questionnaire'
+import type { Quiz } from '~/types/Quiz'
 
 const props = defineProps<{
-  questionnaire: Questionnaire
+  quiz: Quiz
 }>()
 
 const emit = defineEmits<{
-  (e: 'select', questionnaire: Questionnaire): void
+  (e: 'select', quiz: Quiz): void
 }>()
 
 function handleClick() {
-  emit('select', props.questionnaire)
+  emit('select', props.quiz)
 }
 </script>
 
@@ -23,14 +23,14 @@ function handleClick() {
   >
     <template #header>
       <span>
-        <h3 class="font-medium">{{ questionnaire.title }}</h3>
+        <h3 class="font-medium">{{ quiz.title }}</h3>
         <div class="mt-1 text-sm text-default/70">
-          {{ questionnaire.description }}
+          Küsimusi: {{ quiz.questions?.length || 0 }}
         </div>
       </span>
 
       <ULink
-        :to="`/questionnaires/${questionnaire.id}`"
+        :to="`/quizzes/${quiz.id}`"
         class="text-primary no-underline flex items-center gap-1"
       >
         <span>View</span>

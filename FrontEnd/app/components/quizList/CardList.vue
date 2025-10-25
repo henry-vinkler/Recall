@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import type { Questionnaire } from '~/types/Questionnaire'
+import type { Quiz } from '~/types/Quiz'
+import { useQuizStore } from '~/stores/quizStore'
+import Card from '~/components/quizList/Card.vue'
 
-const store = useQuestionnaireStore()
+const store = useQuizStore()
 const { items } = storeToRefs(store)
 
-function onSelect(q: Questionnaire) {
-  navigateTo(`/questionnaires/${q.id}`)
+function onSelect(q: Quiz) {
+  navigateTo(`/quizzes/${q.id}`)
 }
 </script>
 
@@ -18,14 +20,14 @@ function onSelect(q: Questionnaire) {
       class="flex-1"
       :ui="{ body: 'flex items-center justify-center h-full' }"
     >
-      <h2 class="font-medium">No questionnaires available</h2>
+      <h2 class="font-medium">No quizzes available</h2>
     </UCard>
 
     <div v-else class="flex flex-col">
-      <QuestionnairesCard
+      <Card
         v-for="q in items"
         :key="q.id"
-        :questionnaire="q"
+        :quiz="q"
         @select="onSelect"
       />
     </div>
