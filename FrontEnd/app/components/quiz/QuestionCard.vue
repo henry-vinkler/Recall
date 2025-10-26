@@ -35,15 +35,21 @@ function toggleAnswerCorrect(answerId: string) {
 </script>
 
 <template>
-  <UCard class="mb-4">
+  <UCard 
+  class="outline-none mb-4"
+  variant="soft"
+  >
     <template #header>
       <h3 class="text-lg font-medium flex items-center gap-1">
         {{ questionNumber }}. 
-          <input 
-          type="text" 
-          :value="question.text"
-          class ="flex-1 outline-none"
-          @input = "setQuestionText(($event.target as HTMLInputElement).value)"
+          <UTextarea
+          :model-value="question.text"
+          @update:model-value="setQuestionText($event)"
+          autoresize
+          :rows="1"
+          variant="none"
+          :ui="{ base: 'text-lg font-medium p-0' }"
+          class="flex-1 p-0 resize-none outline-none"
         />
       </h3>
     </template>
@@ -55,31 +61,30 @@ function toggleAnswerCorrect(answerId: string) {
         :class="{
           'bg-green-50 dark:bg-green-900/30 ring-1 ring-green-400': answer.isCorrect,
         }"
+        :ui="{ body: 'py-3 sm:py-3' }"
       >
         <div class="flex items-center justify-between gap-2">
-          <input 
-            type="text" 
-            :value="answer.text"
-            class ="border-none flex-1 outline-none"
-            @input="setAnswerText(answer.id, ($event.target as HTMLInputElement).value)"
+          <UTextarea
+            :model-value="answer.text"
+            @update:model-value="setAnswerText(answer.id, $event)"
+            autoresize
+            :rows="1"
+            variant="none"
+            :ui="{ base: 'text-m p-1' }"
+            class="flex-1 p-0 resize-none outline-none"
           />
-          <button
-            type="button"
-            class=""
+          <UButton
+            class="group rounded-full p-0"
+            variant="link"
+            :color="answer.isCorrect ? 'success' : 'neutral'"
             :aria-pressed="answer.isCorrect"
             @click="toggleAnswerCorrect(answer.id)"
           >
             <UIcon
-              v-if=" answer.isCorrect"
-              name="i-lucide-check-circle-2"
-              class="text-green-500"
+              :name="answer.isCorrect ? 'i-lucide-check-circle-2' : 'i-lucide-circle'"
+              class="size-6 transition-transform group-hover:scale-110"
             />
-            <UIcon
-              v-else
-              name="i-lucide-circle"
-              class="text-gray-400"
-            />
-          </button>
+          </UButton>
         </div>
       </UCard>
     </div>
