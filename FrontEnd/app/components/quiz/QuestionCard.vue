@@ -38,18 +38,19 @@ function toggleAnswerCorrect(answerId: string) {
   <UCard 
   class="outline-none mb-4"
   variant="soft"
+  :ui="{ header: 'border-b-0 pb-0' }"
   >
     <template #header>
-      <h3 class="text-lg font-medium flex items-center gap-1">
+      <h3 class="text-lg font-medium flex items-start gap-1 group">
         {{ questionNumber }}. 
-          <UTextarea
+        <UTextarea
           :model-value="question.text"
           @update:model-value="setQuestionText($event)"
           autoresize
           :rows="1"
           variant="none"
           :ui="{ base: 'text-lg font-medium p-0' }"
-          class="flex-1 p-0 resize-none outline-none"
+          class="flex-1 p-0 resize-none outline-none group-hover:border-gray-200"
         />
       </h3>
     </template>
@@ -58,6 +59,7 @@ function toggleAnswerCorrect(answerId: string) {
       <UCard
         v-for="answer in question.answers"
         :key="answer.id"
+        class="transition-transform hover:scale-101"
         :class="{
           'bg-green-50 dark:bg-green-900/30 ring-1 ring-green-400': answer.isCorrect,
         }"
@@ -82,7 +84,7 @@ function toggleAnswerCorrect(answerId: string) {
           >
             <UIcon
               :name="answer.isCorrect ? 'i-lucide-check-circle-2' : 'i-lucide-circle'"
-              class="size-6 transition-transform group-hover:scale-110"
+              class="size-6 transition-transform"
             />
           </UButton>
         </div>
