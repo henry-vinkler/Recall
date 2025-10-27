@@ -1,4 +1,3 @@
-<!-- pages/quizzes/[id].vue -->
 <script setup lang="ts">
 import { useDateFormat } from '@vueuse/core'
 import { storeToRefs } from 'pinia'
@@ -30,21 +29,31 @@ const createdAt = computed(() => {
 })
 
 async function loadDescription() {
-  // ждём пока квиз появится в реактивности
   await nextTick()
   const q = quiz.value
   if (!q) return
 
-  try {
-    // минимальный тип, чтобы взять только kirjeldus
-    type QuizSource = { description?: string }
-    // эндпоинт может называться /quizsource или /quiz-source — в проекте обычно второй вариант.
-    // если у вас другой, просто поменяй строку ниже.
-    const res = await api.customFetch<QuizSource>(`/quiz-source/${q.quizSourceId}`)
-    sourceDescription.value = res?.description ?? ''
-  } catch {
-    sourceDescription.value = ''
+  type QuizSource = { description?: string }
+
+  const candidates = [
+    `/QuizSource/${q.quizSourceId}`,
+    `/quiz-source/${q.quizSourceId}`,
+    `/quiz-sources/${q.quizSourceId}`,
+    `/QuizSource/by-id/${q.quizSourceId}`
+  ]
+
+  for (const url of candidates) {
+    try {
+      const res = await api.customFetch<QuizSource>(url)
+      if (res && typeof res.description === 'string') {
+        sourceDescription.value = res.description
+        return
+      }
+    } catch {
+      //
+    }
   }
+  sourceDescription.value = ''
 }
 
 function start() {
@@ -78,7 +87,6 @@ function generate() {
 
     <template #body>
       <div v-if="quiz" class="space-y-4">
-        <!-- Превью карточка: заголовок, дата, kirjeldus и Start -->
         <UCard variant="subtle">
           <template #header>
             <h3 class="font-medium">{{ quiz.title }}</h3>
@@ -98,7 +106,6 @@ function generate() {
           </div>
         </UCard>
 
-        <!-- После старта показываем вопросы; если их нет — пустой стейт -->
         <UCard v-if="started" variant="subtle">
           <template v-if="quiz.questions?.length">
             <div
@@ -135,4 +142,3 @@ function generate() {
     </template>
   </UDashboardPanel>
 </template>
-
