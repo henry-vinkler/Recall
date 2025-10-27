@@ -6,6 +6,7 @@ namespace RecallApi.Data;
 
 public class DataContext(DbContextOptions options) : DbContext(options)
 {
+    public DbSet<User> Users { get; set; }
     public DbSet<QuizSourceDocument> QuizSource { get; set; }
     public DbSet<Quiz> Quizzes { get; set; }
     public DbSet<Question> Questions { get; set; }
@@ -14,6 +15,23 @@ public class DataContext(DbContextOptions options) : DbContext(options)
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<User>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
+            entity.HasIndex(e => e.Email).IsUnique();
+
+            entity.HasMany(e => e.QuizSources)
+                .WithOne(q => q.User)
+                .HasForeignKey(q => q.UserId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasMany(e => e.Quizzes)
+                .WithOne(q => q.User)
+                .HasForeignKey(q => q.UserId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
 
         modelBuilder.Entity<QuizSourceDocument>()
             .Property(x => x.Id)
@@ -55,6 +73,8 @@ public class DataContext(DbContextOptions options) : DbContext(options)
                   .HasForeignKey(d => d.QuestionId)
                   .OnDelete(DeleteBehavior.Cascade);
         });
+
+
 
         var quizSource1Id = Guid.Parse("11111111-1111-1111-1111-111111111111");
         var quizSource2Id = Guid.Parse("22222222-2222-2222-2222-222222222222");

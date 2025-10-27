@@ -5,6 +5,7 @@ namespace RecallApi.Models.Classes;
 
 public class User
 {
+    [Required]
     [Key]
     public Guid Id { get; set; } = Guid.NewGuid();
 
@@ -28,7 +29,7 @@ public class User
 
     public ICollection<Quiz> Quizzes { get; set; } = [];
 
-    public UserRole Role { get; set; }
+    public UserRole Role { get; set; } = UserRole.Basic;
 
     //TBA
     //public ICollection<Group> Groups { get; set; } = [];
