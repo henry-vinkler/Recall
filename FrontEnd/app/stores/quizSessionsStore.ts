@@ -4,11 +4,28 @@ import type { Quiz } from '~/types/Quiz'
 import type { Question } from '~/types/Question'
 import type { Answer } from '~/types/Answer'
 
-type AnswerOptionDto = { answerId: string, label: string, text: string }
-type QuestionDto = { questionId: string, text: string, options: AnswerOptionDto[] }
-type QuizDto = { quizId: string, title: string, questions: QuestionDto[] }
+type AnswerOptionDto = {
+  answerId: string
+  label: string
+  text: string
+}
 
-type CheckAnswerRequest = { questionId: string, answerId: string }
+type QuestionDto = {
+  questionId: string
+  text: string
+  options: AnswerOptionDto[]
+}
+
+type QuizDto = {
+  quizId: string
+  title: string
+  questions: QuestionDto[]
+}
+
+type CheckAnswerRequest = {
+  questionId: string
+  answerId: string
+}
 type CheckAnswerResponse = { correct: boolean }
 
 export const useQuizSessionsStore = defineStore('quizSessions', () => {
@@ -29,7 +46,7 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
   const questions = computed<Question[]>(() => quiz.value?.questions ?? [])
   const current = computed<Question | null>(() => questions.value[index.value] ?? null)
   const progressLabel = computed(
-    () => `${Math.min(index.value + 1, questions.value.length)}/${questions.value.length}`
+    () => `${Math.min(index.value, questions.value.length)}/${questions.value.length}`
   )
 
   const canSubmit = computed(() => selectedId.value !== null && !submitted.value)
@@ -39,7 +56,15 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
     return ['A', 'B', 'C', 'D'][idx] ?? ''
   }
 
-  type PageColor = | 'primary' | 'secondary' | 'success' | 'info' | 'warning' | 'error' | 'neutral' | undefined
+  type PageColor =
+    | 'primary'
+    | 'secondary'
+    | 'success'
+    | 'info'
+    | 'warning'
+    | 'error'
+    | 'neutral'
+    | undefined
 
   function highlightColor(answerId: string): PageColor {
     if (!submitted.value) return selectedId.value === answerId ? 'primary' : undefined
@@ -118,7 +143,8 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
         if (res.correct) score.value++
         submitted.value = true
       } catch (e: unknown) {
-        error.value = e instanceof Error ? e.message : 'Serveri viga vastuse kontrollimisel'
+        error.value =
+          e instanceof Error ? e.message : 'Serveri viga vastuse kontrollimisel'
       }
     } else {
       if (index.value < questions.value.length - 1) {
@@ -136,12 +162,26 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
     // data
     quiz,
     // ui state
-    index, selectedId, submitted, wasCorrect, score, loading, error,
+    index,
+    selectedId,
+    submitted,
+    wasCorrect,
+    score,
+    loading,
+    error,
     // derived
-    questions, current, progressLabel, canSubmit, canGoNext, primaryLabel,
+    questions,
+    current,
+    progressLabel,
+    canSubmit,
+    canGoNext,
+    primaryLabel,
     // helpers
-    labelFor, highlightColor,
+    labelFor,
+    highlightColor,
     // actions
-    loadByQuizId, selectAnswer, submitOrNext
+    loadByQuizId,
+    selectAnswer,
+    submitOrNext
   }
 })

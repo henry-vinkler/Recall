@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { container } from '#build/ui'
 import { useQuizSessionsStore } from '~/stores/quizSessionsStore'
 
 const quiz = useQuizSessionsStore()
@@ -13,111 +14,104 @@ onMounted(() => {
 </script>
 
 <template>
-  <UPage class="mx-auto max-w-3xl px-4 sm:px-6">
-    <UPageHeader
-      :ui="{
-        container: 'grid grid-cols-1 justify-items-center gap-y-1',
-        title: 'text-base md:text-xl font-semibold',
-        description: 'w-full max-w-3xl'
-      }"
-      :title="quiz.quiz?.title ?? 'Küsimustik'"
-    >
-      <template #description>
-        <div class="w-full space-y-1">
+  <UDashboardPanel
+    id="Küsimustik"
+    :ui="{ body: 'items-center justify-center' }"
+  >
+    <template #header>
+      <UDashboardNavbar
+        :title="quiz.quiz?.title ?? 'Küsimustik'"
+        :ui="{ right: 'gap-3' }"
+      >
+        <template #leading>
+          <UDashboardSidebarCollapse />
+        </template>
+
+        <template #right>
+          <!-- <DashboardHeaderButtonGroup /> -->
+        </template>
+      </UDashboardNavbar>
+
+      <UDashboardToolbar :ui="{ root: 'border-none min-h-fit' }">
+        <div class="w-full">
           <UProgress
-            :model-value="quiz.index + 1"
+            :model-value="quiz.index"
             :max="quiz.questions.length || 1"
-            size="md"
+            size="sm"
+            :ui="{ status: 'self-end' }"
           />
-          <div class="text-center text-xs md:text-sm text-neutral-500">
-            Progress: {{ quiz.progressLabel }}
+          <div class="flex flex-row-reverse text-xs md:text-sm">
+            {{ quiz.progressLabel }}
           </div>
         </div>
-      </template>
-    </UPageHeader>
+      </UDashboardToolbar>
+    </template>
 
-    <UPageBody>
-      <!-- Loading -->
-      <div v-if="quiz.loading" class="max-w-3xl mx-auto">
-        <UPageCard variant="soft">
-          <template #body>
-            <p>Laen küsimusi…</p>
-          </template>
-        </UPageCard>
-      </div>
-
-      <!-- Error -->
-      <div v-else-if="quiz.error" class="max-w-3xl mx-auto">
-        <UPageCard variant="soft">
-          <template #body>
-            <p class="text-red-500">Viga: {{ quiz.error }}</p>
-          </template>
-        </UPageCard>
-      </div>
-
-      <!-- No quiz selected (no id in route) -->
-      <div v-else-if="!quiz.quiz" class="max-w-3xl mx-auto">
-        <UPageCard variant="soft">
-          <template #body>
-            <p>Palun ava küsimustik sobiva lingi kaudu (puudub <code>quizId</code>).</p>
-          </template>
-        </UPageCard>
-      </div>
-
-      <!-- Content -->
-      <template v-else>
-        <div v-if="quiz.current" class="max-w-3xl mx-auto space-y-6">
+    <template #body>
+      <div class="w-full md:w-1/2 xl:w-1/3 2xl:w-1/4 overflow-auto">
+        <template v-if="quiz.current">
           <!-- Question card -->
-          <UPageCard
-            variant="soft"
-            class="rounded-2xl border border-white/10 hover:border-white/20 transition-colors"
+          <UCard
+            variant="outline"
+            :ui="{
+              root: '',
+              header: 'flex items-baseline gap-4',
+              body: 'py-6 pb-12 md:py-8 md:pb-16',
+              footer: ''
+            }"
           >
-            <template #body>
-              <div class="flex items-start gap-4">
-                <UAvatar :text="String(quiz.index + 1)" size="lg" class="shrink-0" />
-                <p class="text-lg leading-relaxed font-medium">
-                  {{ quiz.current.text }}
-                </p>
-              </div>
+            <template #header>
+              <UAvatar
+                :text="String(quiz.index + 1)"
+                size="lg"
+              />
+              <p class="text-lg font-medium">
+                {{ quiz.current.text }}
+              </p>
             </template>
-          </UPageCard>
 
-          <!-- Answers -->
-          <UPageList class="space-y-2">
-            <UPageCard
-              v-for="(opt, i) in quiz.current.answers"
-              :key="opt.id"
-              variant="soft"
-              class="cursor-pointer rounded-2xl border border-white/10 hover:border-white/20 transition-colors"
-              :highlight="quiz.selectedId === opt.id || (quiz.submitted && quiz.selectedId === opt.id)"
-              :highlight-color="quiz.highlightColor(opt.id!)"
-              @click="quiz.selectAnswer(opt.id!)"
-            >
-              <template #body>
-                <div class="flex items-start gap-4">
+            <!-- Answers -->
+            <UPageList class="gap-3">
+              <UPageCard
+                v-for="(opt, i) in quiz.current.answers"
+                :key="opt.id"
+                variant="soft"
+                :ui="{ body: 'flex items-center gap-4' }"
+                class="cursor-pointer"
+                :highlight="
+                  quiz.selectedId === opt.id
+                    || (quiz.submitted && quiz.selectedId === opt.id)
+                "
+                :highlight-color="quiz.highlightColor(opt.id!)"
+                @click="quiz.selectAnswer(opt.id!)"
+              >
+                <template #body>
                   <UAvatar :text="quiz.labelFor(i)" />
-                  <p class="leading-relaxed">
+                  <span>
                     {{ opt.text }}
-                  </p>
-                </div>
-              </template>
-            </UPageCard>
-          </UPageList>
+                  </span>
+                </template>
+              </UPageCard>
+            </UPageList>
 
-          <!-- Submit / Next -->
-          <div class="pt-4">
-            <UButton
-              size="xl"
-              block
-              :color="!quiz.submitted ? 'primary' : 'success'"
-              :disabled="(!quiz.submitted && !quiz.canSubmit) || (quiz.submitted && !quiz.canGoNext)"
-              @click="quiz.submitOrNext"
-            >
-              {{ quiz.primaryLabel }}
-            </UButton>
-          </div>
-        </div>
-      </template>
-    </UPageBody>
-  </UPage>
+            <!-- Submit / Next -->
+            <template #footer>
+              <UButton
+                size="xl"
+                block
+                :color="quiz.submitted ? 'success' : 'primary'"
+                :disabled="
+                  (!quiz.submitted && !quiz.canSubmit)
+                    || (quiz.submitted && !quiz.canGoNext)
+                "
+                @click="quiz.submitOrNext"
+              >
+                {{ quiz.primaryLabel }}
+              </UButton>
+            </template>
+          </UCard>
+        </template>
+      </div>
+    </template>
+  </UDashboardPanel>
 </template>
