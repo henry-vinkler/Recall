@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useQuizStore } from '~/stores/quizStore'
 import type { Quiz } from '~/types/Quiz'
-import type { Question } from '~/types/Question'
 
 const quizStore = useQuizStore()
 const { isGenerating, isSaving, isSaved } = storeToRefs(quizStore)

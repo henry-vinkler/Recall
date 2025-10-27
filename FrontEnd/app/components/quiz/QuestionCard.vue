@@ -7,7 +7,7 @@ interface Props {
   showCorrectAnswer?: boolean
 }
 
-const props = withDefaults(defineProps<Props>(), {})
+const _props = withDefaults(defineProps<Props>(), {})
 
 const questionModel = defineModel<Question>('question')
 
@@ -31,26 +31,25 @@ function toggleAnswerCorrect(answerId: string) {
   )
   questionModel.value = { ...questionModel.value, answers: updatedAnswers }
 }
-
 </script>
 
 <template>
-  <UCard 
-  class="outline-none mb-4"
-  variant="soft"
-  :ui="{ header: 'border-b-0 pb-0' }"
+  <UCard
+    class="outline-none mb-4"
+    variant="soft"
+    :ui="{ header: 'border-b-0 pb-0' }"
   >
     <template #header>
       <h3 class="text-lg font-medium flex items-start gap-1 group">
-        {{ questionNumber }}. 
+        {{ questionNumber }}.
         <UTextarea
           :model-value="question.text"
-          @update:model-value="setQuestionText($event)"
           autoresize
           :rows="1"
           variant="none"
           :ui="{ base: 'text-lg font-medium p-0' }"
           class="flex-1 p-0 resize-none outline-none group-hover:border-gray-200"
+          @update:model-value="setQuestionText($event)"
         />
       </h3>
     </template>
@@ -61,19 +60,19 @@ function toggleAnswerCorrect(answerId: string) {
         :key="answer.id"
         class="transition-transform hover:scale-101"
         :class="{
-          'bg-green-50 dark:bg-green-900/30 ring-1 ring-green-400': answer.isCorrect,
+          'bg-green-50 dark:bg-green-900/30 ring-1 ring-green-400': answer.isCorrect
         }"
         :ui="{ body: 'py-3 sm:py-3' }"
       >
         <div class="flex items-center justify-between gap-2">
           <UTextarea
             :model-value="answer.text"
-            @update:model-value="setAnswerText(answer.id, $event)"
             autoresize
             :rows="1"
             variant="none"
             :ui="{ base: 'text-m p-1' }"
             class="flex-1 p-0 resize-none outline-none"
+            @update:model-value="setAnswerText(answer.id, $event)"
           />
           <UButton
             class="group rounded-full p-0"
