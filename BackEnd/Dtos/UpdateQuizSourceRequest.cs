@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace RecallApi.Models;
+namespace RecallApi.Dtos;
 
 public class UpdateQuizSourceRequest
 {

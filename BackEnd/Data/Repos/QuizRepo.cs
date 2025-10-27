@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using RecallApi.Models;
+using RecallApi.Models.Classes;
 using RecallApi.Utils;
 
 namespace RecallApi.Data.Repos;

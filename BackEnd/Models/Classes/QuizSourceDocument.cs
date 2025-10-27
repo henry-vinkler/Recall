@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace RecallApi.Models;
+namespace RecallApi.Models.Classes;
 
 public class QuizSourceDocument
 {
@@ -21,6 +21,10 @@ public class QuizSourceDocument
     public string? Description { get; set; }
 
     public string Category { get; set; } = string.Empty;
+
+    public Guid? UserId { get; set; }
+
+    public User? User { get; set; }
 
     [Required]
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
