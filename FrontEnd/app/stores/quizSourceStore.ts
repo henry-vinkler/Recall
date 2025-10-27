@@ -1,15 +1,11 @@
 import { defineStore } from 'pinia'
 import { useApi } from '~/composables/useApi'
-import type { QuizSource, NewQuizSource } from '~/types/QuizSource'
 
-export const useQuizSourceStore = defineStore('learningMaterial', () => {
+export const useQuizSourceStore = defineStore('quizSource', () => {
   const api = useApi()
-
-  onMounted(() => {
-    loaddQuizSourcees()
-  })
-
   const quizSources = ref<QuizSource[]>([])
+  const isLoading = ref(false)
+
   const categories = computed(() =>
     quizSources.value.map((source: QuizSource) => source.category)
   )
@@ -17,29 +13,33 @@ export const useQuizSourceStore = defineStore('learningMaterial', () => {
   const getQuizSourceBySlug = (slug: string) =>
     quizSources.value.find((source: QuizSource) => source.slug === slug)
 
-  const loaddQuizSourcees = async () => {
-    const config = useRuntimeConfig()
-    const data = await api.customFetch<QuizSource[]>(
-      config.public.backendApiUrl + 'quizsource'
-    )
-    quizSources.value = data
+  const loadQuizSources = async (): Promise<void> => {
+    if (isLoading.value) return
+    isLoading.value = true
+
+    try {
+      const data = await api.customFetch<QuizSource[]>('quizsource')
+      quizSources.value = data
+    } catch (error) {
+      console.log(error instanceof Error ? error.message : 'Error loading quiz sources')
+      throw error
+    } finally {
+      isLoading.value = false
+    }
   }
 
   const addQuizSource = async (source: NewQuizSource) => {
-    const newQuizSource: NewQuizSource = {
-      ...source
-    }
-
     const savedQuizSource = await api.customFetch<QuizSource>('quizsource', {
       method: 'POST',
-      body: newQuizSource
+      body: source
     })
+
     quizSources.value.push(savedQuizSource)
+    return savedQuizSource
   }
 
   const updateQuizSource = async (id: string, updatedDoc: Partial<QuizSource>) => {
     const index = quizSources.value.findIndex((source: QuizSource) => source.id === id)
-
     const updatedSource: Partial<QuizSource> = {
       ...quizSources.value[index],
       ...updatedDoc
@@ -51,7 +51,6 @@ export const useQuizSourceStore = defineStore('learningMaterial', () => {
     })
 
     quizSources.value[index] = savedQuizSource
-
     return savedQuizSource
   }
 
@@ -65,8 +64,9 @@ export const useQuizSourceStore = defineStore('learningMaterial', () => {
 
   return {
     quizSources,
-    getQuizSourceBySlug,
     categories,
+    loadQuizSources,
+    getQuizSourceBySlug,
     addQuizSource,
     updateQuizSource,
     deleteQuizSource

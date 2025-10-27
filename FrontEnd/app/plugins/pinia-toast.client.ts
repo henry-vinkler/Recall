@@ -13,32 +13,81 @@ interface ToastConfig {
   icon?: string
 }
 
-const defaultToastMessages: Record<string, ToastConfig> = {
+const successMessage: ToastConfig = {
+  title: '',
+  description: '',
+  color: 'success',
+  icon: 'i-lucide-check-circle'
+}
+
+const errorMessage: ToastConfig = {
+  title: 'Midagi läks valesti',
+  description: 'Tegevus ebaõnnestus.',
+  color: 'error',
+  icon: 'i-lucide-alert-circle'
+}
+
+const quizMessages: Record<string, ToastConfig> = {
+  generateQuiz: {
+    ...successMessage,
+    title: 'Küsimused genereeritud',
+    description: 'Küsimused on edukalt genereeritud!'
+  },
+  generateQuizError: {
+    ...errorMessage,
+    description: 'Küsimuste genereerimine ebaõnnestus.'
+  },
+  saveQuiz: {
+    ...successMessage,
+    title: 'Küsimused salvestatud',
+    description: 'Küsimused on edukalt andmebaasi salvestatud!'
+  },
+  saveQuizError: {
+    ...errorMessage,
+    description: 'Küsimuste salvestamine ebaõnnestus.'
+  }
+}
+
+const quizSourceMessages: Record<string, ToastConfig> = {
   addQuizSource: {
-    title: 'Quiz source added',
-    description: 'Successfully added new Quiz source',
+    title: 'Allikas lisatud',
+    description: 'Küsimuste allikas on edukalt lisatud!',
     color: 'success',
     icon: 'i-lucide-plus-circle'
   },
+  addQuizSourceError: {
+    ...errorMessage,
+    description: 'Allika lisamine ebaõnnestus.'
+  },
   deleteQuizSource: {
-    title: 'Quiz source deleted',
-    description: 'Successfully deleted Quiz source',
-    color: 'error',
+    title: 'Allikas kustutatud',
+    description: 'Küsimuste alusdokument on edukalt kustutatud!',
+    color: 'warning',
     icon: 'i-lucide-trash-2'
   },
+  deleteQuizSourceError: {
+    ...errorMessage,
+    description: 'Allika kustutamine ebaõnnestus.'
+  },
   updateQuizSource: {
-    title: 'Item updated',
-    description: 'Successfully updated Quiz source',
+    title: 'Allikas uuendatud',
+    description: 'Allika andmed on edukalt uuendatud!',
     color: 'info',
     icon: 'i-lucide-edit'
+  },
+  updateQuizSourceError: {
+    ...errorMessage,
+    description: 'Allika uuendamine ebaõnnestus.'
   }
 }
+
+const allMessages = { ...quizSourceMessages, ...quizMessages }
 
 function createToastPlugin() {
   return ({ store }: PiniaPluginContext) => {
     store.$onAction(({ name, after, onError }) => {
       after(() => {
-        const toastConfig = defaultToastMessages[name]
+        const toastConfig = allMessages[name]
 
         if (toastConfig) {
           const toast = useToast()
@@ -53,12 +102,15 @@ function createToastPlugin() {
       })
 
       onError((error: unknown) => {
+        const toastConfig = allMessages[`${name}Error`]
+
         const toast = useToast()
         const errorMessage = error instanceof Error ? error.message : 'Unknown error'
 
         toast.add({
-          title: 'Action failed',
-          description: `Failed to execute ${name}: ${errorMessage}`,
+          title: toastConfig?.title || 'Action failed',
+          description:
+            toastConfig?.description || `Failed to execute ${name}: ${errorMessage}`,
           color: 'error',
           icon: 'i-lucide-alert-circle'
         })
