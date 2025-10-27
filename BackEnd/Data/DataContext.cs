@@ -32,7 +32,6 @@ public class DataContext(DbContextOptions options) : DbContext(options)
             entity.HasOne(d => d.QuizSource)
                   .WithMany()
                   .HasForeignKey(d => d.QuizSourceId);
-            //.OnDelete(DeleteBehavior.Cascade); maybe?
         });
 
         modelBuilder.Entity<Question>(entity =>
