@@ -18,12 +18,23 @@ public class User
     public string LastName { get; set; } = string.Empty;
 
     [Required]
+    [MaxLength(50)]
+    public string Username { get; set; } = string.Empty;
+
+    [Required]
     [MaxLength(255)]
     [EmailAddress]
     public string Email { get; set; } = string.Empty;
 
     [Required]
     public string PasswordHash { get; set; } = string.Empty;
+
+    [MaxLength(20)]
+    public string AuthProvider { get; set; } = "Email";
+
+    public bool IsEmailVerified { get; set; } = false;
+
+    public string? ProviderUserId { get; set; }
 
     public ICollection<QuizSourceDocument> QuizSources { get; set; } = [];
 

@@ -8,6 +8,11 @@ export default withNuxt({
     'vue/singleline-html-element-content-newline': 'off',
     '@stylistic/arrow-parens': ['warn', 'as-needed'],
     '@stylistic/operator-linebreak': ['error', 'before', { overrides: { '=': 'after' } }],
+    '@stylistic/operator-linebreak': [
+      'error',
+      'before',
+      { overrides: { '=': 'after', '&&': 'after', '||': 'after' } }
+    ],
     '@typescript-eslint/no-unused-vars': ['warn', { varsIgnorePattern: 'props' }]
   }
 })

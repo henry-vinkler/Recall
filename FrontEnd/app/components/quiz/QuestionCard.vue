@@ -70,7 +70,8 @@ function toggleAnswerCorrect(answerId: string) {
         :key="answer.id"
         class="transition-transform hover:outline-1 hover:outline-gray-300"
         :class="{
-          'bg-green-50 dark:bg-green-900/30 ring-1 ring-green-400': answer.isCorrect
+          'bg-green-50 dark:bg-green-900/30 ring-1 ring-green-400':
+            showCorrectAnswer && answer.isCorrect
         }"
         :ui="{ body: 'py-3 sm:py-3' }"
       >
