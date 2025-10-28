@@ -10,7 +10,6 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   showCorrectAnswer: true
 })
-
 </script>
 
 <template>
@@ -26,7 +25,7 @@ const props = withDefaults(defineProps<Props>(), {
         v-for="answer in question.answers"
         :key="answer.id"
         :class="{
-          'bg-green-50 dark:bg-green-900/30 ring-1 ring-green-400': showCorrectAnswer && answer.isCorrect,
+          'bg-green-50 dark:bg-green-900/30 ring-1 ring-green-400': showCorrectAnswer && answer.isCorrect
         }"
       >
         <div class="flex items-center justify-between">

@@ -21,6 +21,7 @@ public class DataContext(DbContextOptions options) : DbContext(options)
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Id).ValueGeneratedOnAdd();
             entity.HasIndex(e => e.Email).IsUnique();
+            entity.HasIndex(e => e.Username).IsUnique();
 
             entity.HasMany(e => e.QuizSources)
                 .WithOne(q => q.User)

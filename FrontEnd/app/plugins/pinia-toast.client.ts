@@ -27,6 +27,39 @@ const errorMessage: ToastConfig = {
   icon: 'i-lucide-alert-circle'
 }
 
+const userMessages: Record<string, ToastConfig> = {
+  register: {
+    ...successMessage,
+    title: 'Registreerimine',
+    description: 'Konto on edukalt loodud!'
+  },
+  registerError: {
+    ...errorMessage,
+    title: 'Registreerimine',
+    description: 'Registreerimine ebaõnnestus.'
+  },
+  login: {
+    ...successMessage,
+    title: 'Sisselogimine õnnestus',
+    description: 'Oled edukalt sisse logitud!'
+  },
+  loginError: {
+    ...errorMessage,
+    title: 'Sisselogimine ebaõnnestus',
+    description: 'Palun kontrolli oma kasutajanime ja parooli.'
+  },
+  logout: {
+    ...successMessage,
+    title: 'Logi välja',
+    description: 'Oled  edukalt välja logitud!'
+  },
+  logoutError: {
+    ...errorMessage,
+    title: 'Viga',
+    description: 'Väljalogimine ebaõnnestus.'
+  }
+}
+
 const quizMessages: Record<string, ToastConfig> = {
   generateQuiz: {
     ...successMessage,
@@ -81,7 +114,7 @@ const quizSourceMessages: Record<string, ToastConfig> = {
   }
 }
 
-const allMessages = { ...quizSourceMessages, ...quizMessages }
+const allMessages = { ...quizSourceMessages, ...quizMessages, ...userMessages }
 
 function createToastPlugin() {
   return ({ store }: PiniaPluginContext) => {

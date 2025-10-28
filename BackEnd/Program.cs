@@ -1,4 +1,8 @@
+using System.Text;
+using AspNetCoreRateLimit;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using OpenAI.Chat;
 using RecallApi.Data;
 using RecallApi.Data.Repos;
@@ -21,6 +25,43 @@ builder.Services.AddSingleton(serviceProvider =>
 
 builder.Services.AddTransient<QuizGenerator>();
 
+// Authentication services
+builder.Services.AddScoped<IPasswordService, PasswordHashingService>();
+builder.Services.AddScoped<IJwtService, JwtService>();
+builder.Services.AddScoped<AuthService>();
+
+// JWT Authentication
+var jwtSecret = builder.Configuration["Jwt:Secret"]!;
+var key = Encoding.UTF8.GetBytes(jwtSecret);
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = builder.Configuration["Jwt:Issuer"],
+        ValidAudience = builder.Configuration["Jwt:Audience"],
+        IssuerSigningKey = new SymmetricSecurityKey(key),
+        ClockSkew = TimeSpan.Zero
+    };
+});
+
+builder.Services.AddAuthorization();
+
+// Rate Limiting
+builder.Services.AddMemoryCache();
+builder.Services.Configure<IpRateLimitOptions>(builder.Configuration.GetSection("IpRateLimiting"));
+builder.Services.AddInMemoryRateLimiting();
+builder.Services.AddSingleton<IRateLimitConfiguration, RateLimitConfiguration>();
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -28,7 +69,8 @@ builder.Services.AddSwaggerGen();
 builder.Services
     .AddDbContext<DataContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("Default")))
     .AddScoped<QuizSourceRepo>()
-    .AddScoped<QuizRepo>();
+    .AddScoped<QuizRepo>()
+    .AddScoped<UserRepo>();
 
 builder.Services.AddCors(o => o.AddPolicy("Development", builder =>
     {
@@ -36,7 +78,8 @@ builder.Services.AddCors(o => o.AddPolicy("Development", builder =>
         .SetIsOriginAllowed(_ => true)
         .AllowCredentials()
         .AllowAnyMethod()
-        .AllowAnyHeader();
+        .AllowAnyHeader()
+        .WithExposedHeaders("X-Rate-Limit-Limit", "X-Rate-Limit-Remaining", "X-Rate-Limit-Reset");
     }));
 
 var app = builder.Build();
@@ -55,6 +98,13 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Rate limiting middleware
+app.UseIpRateLimiting();
+
+// Authentication & Authorization
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers();
 
