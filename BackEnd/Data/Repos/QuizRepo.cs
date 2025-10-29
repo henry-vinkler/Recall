@@ -16,23 +16,19 @@ public class QuizRepo(DataContext context)
 
     public async Task<Quiz> CreateAsync(Quiz quiz)
     {
-        // Set proper IDs and metadata
         quiz.Id = Guid.NewGuid();
 
-        // Generate title if not provided
         if (string.IsNullOrEmpty(quiz.Title))
         {
             quiz.Title = $"Quiz for {DateTime.UtcNow:yyyy-MM-dd HH:mm}";
         }
 
-        // Generate unique slug
         var baseSlug = SlugHelper.GenerateSlug(quiz.Title);
         quiz.Slug = $"{baseSlug}-{quiz.Id.ToString()[..8]}";
 
         quiz.CreatedAt = DateTime.UtcNow;
         quiz.UpdatedAt = null;
 
-        // Set IDs for questions and answers
         foreach (var question in quiz.Questions)
         {
             question.Id = Guid.NewGuid();
@@ -77,12 +73,7 @@ public class QuizRepo(DataContext context)
 
     public async Task<Quiz> UpdateWithNewQuestionsAsync(Guid existingQuizId, Quiz newQuizData)
     {
-        var existingQuiz = await GetByIdAsync(existingQuizId);
-        if (existingQuiz == null)
-        {
-            throw new ArgumentException($"Quiz with ID {existingQuizId} not found");
-        }
-
+        var existingQuiz = await GetByIdAsync(existingQuizId) ?? throw new ArgumentException($"Quiz with ID {existingQuizId} not found");
         var updatedQuiz = new Quiz
         {
             Id = existingQuiz.Id,
@@ -114,7 +105,7 @@ public class QuizRepo(DataContext context)
             .Include(q => q.Questions)
                 .ThenInclude(q => q.Answers)
             .FirstOrDefaultAsync(q => q.Id == id);
-            
+
     public async Task<IEnumerable<Quiz>> GetAllAsync()
     {
         return await _context.Quizzes

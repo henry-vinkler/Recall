@@ -5,7 +5,7 @@ import { useQuizStore } from '~/stores/quizStore'
 import Card from '~/components/quizList/Card.vue'
 
 const store = useQuizStore()
-const { items } = storeToRefs(store)
+const { quizzes } = storeToRefs(store)
 
 function onSelect(q: Quiz) {
   navigateTo(`/quizzes/${q.id}`)
@@ -15,7 +15,7 @@ function onSelect(q: Quiz) {
 <template>
   <div class="flex flex-col h-full overflow-y-auto">
     <UCard
-      v-if="items.length === 0"
+      v-if="quizzes.length === 0"
       variant="soft"
       class="flex-1"
       :ui="{ body: 'flex items-center justify-center h-full' }"
@@ -23,9 +23,12 @@ function onSelect(q: Quiz) {
       <h2 class="font-medium">No quizzes available</h2>
     </UCard>
 
-    <div v-else class="flex flex-col">
+    <div
+      v-else
+      class="flex flex-col"
+    >
       <Card
-        v-for="q in items"
+        v-for="q in quizzes"
         :key="q.id"
         :quiz="q"
         @select="onSelect"

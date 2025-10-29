@@ -3,25 +3,23 @@ import { storeToRefs } from 'pinia'
 import { useQuizStore } from '~/stores/quizStore'
 
 const store = useQuizStore()
-const { items, isLoaded } = storeToRefs(store)
+const { getQuizById } = store
+const { currentQuiz, isLoading } = storeToRefs(store)
 const route = useRoute()
-const id = computed(() => String(route.params.id))
 
 onMounted(async () => {
-  if (!isLoaded.value) await store.getAll()
+  await getQuizById(route.params.id as string)
 })
 
-const quiz = computed(() => items.value.find(q => String(q.id) === id.value))
-
-function start() {
-  navigateTo(`/quiz-attempt/${id.value}`)
+function startQuizAttempt() {
+  navigateTo(`/quiz-attempt/${currentQuiz.value?.id}`)
 }
 </script>
 
 <template>
   <UDashboardPanel :ui="{ body: 'sm:pt-0' }">
     <template #header>
-      <UDashboardNavbar :title="quiz?.title || 'Küsimustikud'">
+      <UDashboardNavbar :title="currentQuiz?.title || 'Küsimustikud'">
         <template #leading><UDashboardSidebarCollapse /></template>
         <template #right>
           <UButton
@@ -38,26 +36,41 @@ function start() {
     </template>
 
     <template #body>
-      <div v-if="quiz" class="space-y-4">
+      <div
+        v-if="currentQuiz"
+        class="space-y-4"
+      >
         <UCard variant="subtle">
           <template #header>
-            <h3 class="font-medium">{{ quiz.title }}</h3>
-            <div class="text-sm text-muted">{{ quiz.createdAt }}</div>
+            <h3 class="font-medium">{{ currentQuiz.title }}</h3>
+            <div class="text-sm text-muted">{{ currentQuiz.createdAt }}</div>
           </template>
 
-          <div class="text-sm text-muted">
-            {{ quiz.description || 'Kirjeldus puudub' }}
-          </div>
+          <div class="text-sm text-muted">Kirjeldus puudub</div>
 
           <div class="flex justify-end mt-4">
-            <UButton color="primary" icon="i-lucide-play" @click="start">
+            <UButton
+              color="primary"
+              icon="i-lucide-play"
+              @click="startQuizAttempt"
+            >
               Start
             </UButton>
           </div>
         </UCard>
       </div>
 
-      <UAlert v-else color="warning" title="Ei leitud" description="Sellist küsimustikku ei ole olemas." />
+      <ULoadingSpinner
+        v-else-if="isLoading"
+        class="my-10"
+      />
+
+      <UAlert
+        v-else
+        color="warning"
+        title="Ei leitud"
+        description="Küsimustikku ei õnnestunud leida."
+      />
     </template>
   </UDashboardPanel>
 </template>

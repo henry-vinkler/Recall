@@ -3,10 +3,10 @@ import { storeToRefs } from 'pinia'
 import { useQuizStore } from '~/stores/quizStore'
 
 const store = useQuizStore()
-const { items, isLoaded } = storeToRefs(store)
+const { quizzes } = storeToRefs(store)
 
 onMounted(async () => {
-  if (!isLoaded.value) await store.getAll()
+  if (quizzes.value.length === 0) await store.getAllQuizzes()
 })
 
 function open(qId: string) {
@@ -28,7 +28,7 @@ function open(qId: string) {
     <template #body>
       <div class="space-y-3">
         <UCard
-          v-if="!items.length"
+          v-if="!quizzes.length"
           variant="subtle"
           :ui="{
             body: 'h-72 flex flex-col items-center justify-center text-center gap-3'
@@ -45,7 +45,7 @@ function open(qId: string) {
 
         <template v-else>
           <UCard
-            v-for="q in items"
+            v-for="q in quizzes"
             :key="q.id"
             variant="soft"
             class="w-full"
@@ -63,8 +63,9 @@ function open(qId: string) {
                 size="sm"
                 variant="ghost"
                 icon="i-lucide-chevron-right"
-                >Vaata</UButton
               >
+                Vaata
+              </UButton>
             </template>
           </UCard>
         </template>

@@ -71,7 +71,6 @@ export const useQuizSourceStore = defineStore('quizSource', () => {
   return {
     quizSources,
     isLoaded,
-    getQuizSourceBySlug,
     getAll,
     categories,
     loadQuizSources,
