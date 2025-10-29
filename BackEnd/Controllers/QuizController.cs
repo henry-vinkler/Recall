@@ -7,7 +7,7 @@ using RecallApi.Services;
 namespace RecallApi.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/quiz")]
 public class QuizController(
     QuizGenerator generator,
     QuizRepo quizRepo,
@@ -16,24 +16,6 @@ public class QuizController(
     private readonly QuizGenerator _generator = generator;
     private readonly QuizRepo _quizRepo = quizRepo;
     private readonly QuizSourceRepo _quizSourceRepo = quizSourceRepo;
-
-    [HttpGet]
-    public async Task<ActionResult<IEnumerable<Quiz>>> GetAllQuizzes()
-    {
-        var quizzes = await _quizRepo.GetAllAsync();
-        return Ok(quizzes);
-    }
-
-    [HttpGet("by-source/{quizSourceId}")]
-    public async Task<ActionResult<Quiz>> GetByQuizSourceId(Guid quizSourceId)
-    {
-        var quiz = await _quizRepo.GetByQuizSourceIdAsync(quizSourceId);
-        if (quiz == null)
-        {
-            return NotFound($"No quiz found for QuizSourceId {quizSourceId}");
-        }
-        return Ok(quiz);
-    }
 
     [HttpPost("generate")]
     public async Task<ActionResult<Quiz>> GenerateQuiz([FromBody] GenerateQuizRequest request)
@@ -75,8 +57,26 @@ public class QuizController(
         }
     }
 
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<Quiz>>> GetAllQuizzes()
+    {
+        var quizzes = await _quizRepo.GetAllAsync();
+        return Ok(quizzes);
+    }
+
+    [HttpGet("by-source/{quizSourceId}")]
+    public async Task<ActionResult<Quiz>> GetByQuizSourceId(Guid quizSourceId)
+    {
+        var quiz = await _quizRepo.GetByQuizSourceIdAsync(quizSourceId);
+        if (quiz == null)
+        {
+            return NotFound($"No quiz found for QuizSourceId {quizSourceId}");
+        }
+        return Ok(quiz);
+    }
+
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<Quiz>> GetQuizById(Guid id)
+    public async Task<ActionResult<Quiz>> GetQuizById([FromRoute] Guid id)
     {
         var quiz = await _quizRepo.GetByIdAsync(id);
         return quiz == null ? NotFound() : Ok(quiz);
