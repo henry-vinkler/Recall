@@ -13,9 +13,7 @@ const items = ref<NavigationMenuItem[][]>([
       icon: 'i-lucide-book-open',
       to: '/quiz-sources'
     },
-    { label: 'Küsimustikud',
-      icon: 'i-lucide-list',
-      to: '/quizzes' }
+    { label: 'Küsimustikud', icon: 'i-lucide-square-check-big', to: '/quizzes' }
     // {
     //   label: 'Harjutused',
     //   icon: 'i-lucide-list',

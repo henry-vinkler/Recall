@@ -17,22 +17,26 @@ function startQuizAttempt() {
 </script>
 
 <template>
-  <UDashboardPanel :ui="{ body: 'sm:pt-0' }">
+  <UDashboardPanel :ui="{ body: '' }">
     <template #header>
       <UDashboardNavbar :title="currentQuiz?.title || 'Küsimustikud'">
         <template #leading><UDashboardSidebarCollapse /></template>
-        <template #right>
+        <template #right />
+      </UDashboardNavbar>
+
+      <UDashboardToolbar>
+        <template #left>
           <UButton
-            to="/quizzes"
-            size="sm"
+            label="Tagasi"
             variant="ghost"
+            size="sm"
+            to="/quizzes"
             color="neutral"
             icon="i-lucide-arrow-left"
-            label="Tagasi"
             class="rounded-full"
           />
         </template>
-      </UDashboardNavbar>
+      </UDashboardToolbar>
     </template>
 
     <template #body>

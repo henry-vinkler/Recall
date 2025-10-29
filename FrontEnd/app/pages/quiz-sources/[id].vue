@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useDateFormat } from '@vueuse/core'
 import { useQuizSourceForm } from '~/composables/useQuizSourceForm'
 import { useQuizStore } from '~/stores/quizStore'
 
@@ -46,10 +45,7 @@ async function handleFormSubmit() {
   isFormEditingDisabled.value = true
 }
 
-const createdAt = useDateFormat(
-  new Date(quizSource.value?.createdAt || ''),
-  'DD.MM.YYYY HH:mm'
-)
+const createdAt = useDate(quizSource.value?.createdAt)
 
 const handleGenerateQuiz = async () => {
   if (!quizSource.value?.id) return
@@ -64,7 +60,7 @@ const handleSaveQuiz = async () => {
 <template>
   <UDashboardPanel
     id="Õppematerjalid"
-    :ui="{ body: 'sm:pt-0 pt-0' }"
+    :ui="{ body: 'sm:py-0 py-0' }"
   >
     <template #header>
       <UDashboardNavbar
@@ -84,7 +80,7 @@ const handleSaveQuiz = async () => {
 
     <template #body>
       <div class="grid grid-cols-1 md:grid-cols-2 md:gap-4 md:min-h-full">
-        <div class="p-2 pt-0 flex flex-col h-full mb-6 sm:mb-12 overflow-y-auto">
+        <div class="flex flex-col h-full p-2 pt-0 mb-6 sm:mb-12 overflow-y-auto">
           <div
             class="sticky top-0 flex justify-between items-center py-3 bg-default z-10"
           >
@@ -213,7 +209,7 @@ const handleSaveQuiz = async () => {
           </UForm>
         </div>
 
-        <div class="pt-3 overflow-hidden flex flex-col">
+        <div class="flex flex-col pt-3 overflow-hidden">
           <!-- No Quiz -->
           <div
             v-if="!currentQuiz && !isGenerating"

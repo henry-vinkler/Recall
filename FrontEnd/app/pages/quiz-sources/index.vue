@@ -1,12 +1,17 @@
 <script setup lang="ts">
 const store = useQuizSourceStore()
-onMounted(() => { store.getAll() })
+onMounted(() => {
+  store.getAll()
+})
 </script>
 
 <template>
   <UDashboardPanel id="Õppematerjalid">
     <template #header>
-      <UDashboardNavbar title="Õppematerjalid" :ui="{ right: 'gap-3' }">
+      <UDashboardNavbar
+        title="Õppematerjalid"
+        :ui="{ right: 'gap-3' }"
+      >
         <template #leading>
           <UDashboardSidebarCollapse />
         </template>
