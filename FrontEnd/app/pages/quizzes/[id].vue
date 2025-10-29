@@ -60,9 +60,10 @@ function startQuizAttempt() {
         </UCard>
       </div>
 
-      <ULoadingSpinner
+      <UIcon
         v-else-if="isLoading"
-        class="my-10"
+        name="i-lucide-loader-2"
+        class="my-16 text-4xl text-primary animate-spin"
       />
 
       <UAlert
