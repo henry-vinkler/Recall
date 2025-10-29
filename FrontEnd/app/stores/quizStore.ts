@@ -76,7 +76,7 @@ export const useQuizStore = defineStore('quiz', () => {
         color: 'error',
         icon: 'i-lucide-alert-circle'
       })
-    } catch (error) {
+
       console.log(error instanceof Error ? error.message : 'Error saving quiz')
       throw error
     } finally {

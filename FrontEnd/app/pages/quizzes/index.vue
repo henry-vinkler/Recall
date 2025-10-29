@@ -38,7 +38,9 @@ function open(qId: string) {
             name="i-lucide-brain-circuit"
             class="w-10 h-10 opacity-60 -scale-x-100"
           />
-          <p class="text-sm text-muted">Midagi ei ole veel siin.</p>
+          <p class="text-sm text-muted">
+            Ühtegi küsimustikku ei ole saadaval. Loo uus küsimustik.
+          </p>
         </UCard>
 
         <template v-else>
