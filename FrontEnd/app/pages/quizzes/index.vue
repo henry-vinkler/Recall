@@ -6,12 +6,41 @@ const store = useQuizStore()
 const { quizzes, currentQuiz } = storeToRefs(store)
 const { getQuizById } = store
 
+const isMobile = ref(false)
+let resizeTimeout: ReturnType<typeof setTimeout>
+
 onMounted(async () => {
   if (quizzes.value.length === 0) await store.getAllQuizzes()
+
+  checkMobile()
+  window.addEventListener('resize', handleResize)
 })
 
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', handleResize)
+})
+
+function handleResize() {
+  clearTimeout(resizeTimeout)
+  resizeTimeout = setTimeout(checkMobile, 200)
+}
+
+function checkMobile() {
+  isMobile.value = window.innerWidth < 768
+}
+
 async function selectQuiz(qId: string) {
-  await getQuizById(qId)
+  if (isMobile.value) {
+    await navigateTo(`/quizzes/${qId}`)
+  } else {
+    await getQuizById(qId)
+  }
+}
+
+function startQuiz() {
+  if (currentQuiz.value?.id) {
+    navigateTo(`/quiz-attempt/${currentQuiz.value.id}`)
+  }
 }
 </script>
 
@@ -32,7 +61,8 @@ async function selectQuiz(qId: string) {
 
     <template #body>
       <div class="grid grid-cols-1 md:grid-cols-2 md:gap-4 md:min-h-full">
-        <div class="flex flex-col h-full p-2 pt-0 mb-6 sm:mb-12 overflow-y-auto">
+        <!-- Quiz List (always visible) -->
+        <div class="flex flex-col h-full p-1 pt-0 mb-6 sm:mb-12 overflow-y-auto">
           <div class="space-y-3">
             <UCard
               v-if="!quizzes.length"
@@ -60,18 +90,30 @@ async function selectQuiz(qId: string) {
                   :key="quiz.id"
                   variant="soft"
                   :highlight="quiz.id === currentQuiz?.id"
+                  :ui="{
+                    container: 'md:p-6',
+                    header: 'mb-2 font-medium',
+                    footer: 'flex space-x-2 pt-0 text-muted'
+                  }"
                   @click="selectQuiz(String(quiz.id))"
                 >
-                  <template #body>
-                    <h3>
-                      {{ quiz.title }}
-                    </h3>
-                    <div class="space-x-2 text-sm text-muted">
-                      <span>
-                        {{ new Date(quiz.createdAt!).toLocaleDateString() }}
-                      </span>
-                      <span>Küsimuste arv: {{ quiz.questions?.length || 0 }}</span>
-                    </div>
+                  <template #header>
+                    {{ quiz.title }}
+                  </template>
+
+                  <template #footer>
+                    <UBadge
+                      variant="outline"
+                      color="neutral"
+                    >
+                      Kategooria nimi
+                    </UBadge>
+                    <UBadge
+                      variant="outline"
+                      color="neutral"
+                    >
+                      {{ quiz.questions?.length || 0 }}
+                    </UBadge>
                   </template>
                 </UPageCard>
               </UPageList>
@@ -79,7 +121,8 @@ async function selectQuiz(qId: string) {
           </div>
         </div>
 
-        <div class="h-full mt-1 p-2 pt-0">
+        <!-- Quiz Detail (hidden on mobile, shown as separate page) -->
+        <div class="hidden md:block h-full mt-1 p-1 pt-0">
           <!-- No Quiz Selected -->
           <UPageCard
             v-if="!currentQuiz"
@@ -96,36 +139,10 @@ async function selectQuiz(qId: string) {
           </UPageCard>
 
           <!-- Quiz Selected -->
-          <UPageCard
-            v-if="currentQuiz"
-            variant="soft"
-            class=""
-            :ui="{ body: 'h-full mb-4' }"
-          >
-            <template #header>
-              <h3 class="font-bold">{{ currentQuiz.title }}</h3>
-            </template>
-            <template #body>
-              <div class="text-sm text-muted mb-1">Kirjeldus</div>
-              <p class="">Kirjeldus puudub</p>
-              <div class="text-sm text-muted mb-1">Küsimused</div>
-              <div
-                v-for="(question, index) in currentQuiz.questions"
-                :key="question.id"
-              >
-                <span class="text-sm font-medium">{{ index + 1 }}. </span>
-                <span>{{ question.text }}</span>
-              </div>
-            </template>
-            <template #footer>
-              <UButton
-                label=" Alusta"
-                color="primary"
-                icon="i-lucide-play"
-                @click="navigateTo(`/quiz-attempt/${currentQuiz.id}`)"
-              />
-            </template>
-          </UPageCard>
+          <QuizDetailCard
+            :quiz="currentQuiz"
+            @start-quiz-attempt="startQuiz"
+          />
         </div>
       </div>
     </template>

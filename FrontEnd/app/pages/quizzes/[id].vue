@@ -17,7 +17,7 @@ function startQuizAttempt() {
 </script>
 
 <template>
-  <UDashboardPanel :ui="{ body: '' }">
+  <UDashboardPanel>
     <template #header>
       <UDashboardNavbar :title="currentQuiz?.title || 'Küsimustikud'">
         <template #leading><UDashboardSidebarCollapse /></template>
@@ -42,40 +42,34 @@ function startQuizAttempt() {
     <template #body>
       <div
         v-if="currentQuiz"
-        class="space-y-4"
+        class="p-2"
       >
-        <UCard variant="subtle">
-          <template #header>
-            <h3 class="font-medium">{{ currentQuiz.title }}</h3>
-            <div class="text-sm text-muted">{{ currentQuiz.createdAt }}</div>
-          </template>
-
-          <div class="text-sm text-muted">Kirjeldus puudub</div>
-
-          <div class="flex justify-end mt-4">
-            <UButton
-              color="primary"
-              icon="i-lucide-play"
-              @click="startQuizAttempt"
-            >
-              Start
-            </UButton>
-          </div>
-        </UCard>
+        <QuizDetailCard
+          :quiz="currentQuiz"
+          @start-quiz-attempt="startQuizAttempt"
+        />
       </div>
 
-      <UIcon
+      <div
         v-else-if="isLoading"
-        name="i-lucide-loader-2"
-        class="my-16 text-4xl text-primary animate-spin"
-      />
+        class="flex items-center justify-center py-16"
+      >
+        <UIcon
+          name="i-lucide-loader-2"
+          class="text-4xl text-primary animate-spin"
+        />
+      </div>
 
-      <UAlert
+      <div
         v-else
-        color="warning"
-        title="Ei leitud"
-        description="Küsimustikku ei õnnestunud leida."
-      />
+        class="p-2"
+      >
+        <UAlert
+          color="warning"
+          title="Ei leitud"
+          description="Küsimustikku ei õnnestunud leida."
+        />
+      </div>
     </template>
   </UDashboardPanel>
 </template>
