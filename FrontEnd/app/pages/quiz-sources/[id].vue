@@ -265,7 +265,7 @@ const handleSaveQuiz = async () => {
             v-else-if="currentQuiz"
             class="h-full flex flex-col"
           >
-            <QuizView
+            <QuizEditingView
               :quiz="currentQuiz"
               @save-quiz="handleSaveQuiz"
               @generate-quiz="handleGenerateQuiz"
