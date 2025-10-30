@@ -4,6 +4,7 @@ import type { Quiz } from '~/types/Quiz'
 import type { Question } from '~/types/Question'
 import type { Answer } from '~/types/Answer'
 
+<<<<<<< HEAD
 type AnswerOptionDto = {
   answerId: string
   label: string
@@ -26,6 +27,13 @@ type CheckAnswerRequest = {
   questionId: string
   answerId: string
 }
+=======
+type AnswerOptionDto = { id: string; label: string; text: string }
+type QuestionDto = { id: string; text: string; options: AnswerOptionDto[] }
+type QuizDto = { id: string; title: string; questions: QuestionDto[] }
+
+type CheckAnswerRequest = { id: string; answerId: string }
+>>>>>>> a2fef75 (fix: Issue-related code adjusted to the merge request comments)
 type CheckAnswerResponse = { correct: boolean }
 
 export const useQuizSessionsStore = defineStore('quizSessions', () => {
@@ -88,20 +96,20 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
       const dto = await customFetch<QuizDto>(`/Quiz/${id}/take`)
 
       const mapped: Quiz = {
-        id: dto.quizId,
+        id: dto.id,
         title: dto.title,
         slug: '',
         quizSourceId: '',
         createdAt: undefined,
         updatedAt: undefined,
         questions: dto.questions.map<Question>(q => ({
-          id: q.questionId,
+          id: q.id,
           text: q.text,
           answers: q.options.map<Answer>(opt => ({
-            id: opt.answerId,
+            id: opt.id,
             text: opt.text,
             isCorrect: false,
-            questionId: q.questionId
+            questionId: q.id
           }))
         }))
       }
@@ -134,7 +142,7 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
     if (!submitted.value) {
       if (!selectedId.value) return
       try {
-        const body: CheckAnswerRequest = { questionId: q.id, answerId: selectedId.value }
+        const body: CheckAnswerRequest = { id: q.id, answerId: selectedId.value }
         const res = await customFetch<CheckAnswerResponse>(`/Quiz/${id}/check`, {
           method: 'POST',
           body

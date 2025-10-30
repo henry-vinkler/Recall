@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using RecallApi.Models.Classes;
+using RecallApi.Dtos;
+using RecallApi.Mappers;
+using RecallApi.Models;
 using RecallApi.Utils;
 
 namespace RecallApi.Data.Repos;
@@ -166,9 +168,21 @@ public class QuizRepo(DataContext context)
             .AsNoTracking()
             .Where(a => a.Id == answerId && a.QuestionId == questionId)
             .Select(a => (bool?)a.IsCorrect)
-            .SingleOrDefaultAsync();
+            .FirstOrDefaultAsync();
 
         return row;
+    }
+    public async Task<QuizDto?> GetStudentQuizDtoByIdAsync(Guid quizId)
+    {
+        var quiz = await _context.Quizzes
+            .AsNoTracking()
+            .Include(q => q.Questions)
+                .ThenInclude(q => q.Answers)
+            .FirstOrDefaultAsync(q => q.Id == quizId);
+
+        if (quiz is null) return null;
+
+        return quiz.ToQuizDto();
     }
 
 }

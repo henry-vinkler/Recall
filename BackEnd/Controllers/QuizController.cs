@@ -108,7 +108,7 @@ public class QuizController(
     [HttpPost("{id:guid}/check")]
     public async Task<ActionResult<CheckAnswerResponse>> Check(Guid id, [FromBody] CheckAnswerRequest body)
     {
-        var correct = await _quizRepo.IsAnswerCorrectAsync(body.QuestionId, body.AnswerId);
+        var correct = await _quizRepo.IsAnswerCorrectAsync(body.Id, body.AnswerId);
         if (correct is null) return NotFound();
         return Ok(new CheckAnswerResponse(correct.Value));
     }
