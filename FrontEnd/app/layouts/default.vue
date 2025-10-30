@@ -53,7 +53,7 @@ onMounted(async () => {
           <div class="flex mx-3 gap-3">
             <RecallLogo
               color="#00DC82"
-              size="size-8"
+              size="size-7"
             />
             <span
               v-if="!collapsed"

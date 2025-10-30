@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import type { TableColumn, TableRow } from '@nuxt/ui'
-import useFormatting from '~/composables/useFormatting'
 
-const { trimText } = useFormatting()
+const { trimText } = useTextTrimming()
 
 const { quizSources } = storeToRefs(useQuizSourceStore())
 
@@ -10,13 +9,13 @@ const columnItems: TableColumn<QuizSource>[] = [
   {
     accessorKey: 'id',
     header: 'ID',
-    cell: ({ row }) => h('p', { class: 'text-muted' }, row.index + 1)
+    cell: ({ row }) => h('span', { class: 'text-muted' }, row.index + 1)
   },
   {
     accessorKey: 'title',
     header: 'Pealkiri',
     cell: ({ row }) =>
-      h('p', { class: 'font-medium text-highlighted' }, row.original.title)
+      h('span', { class: 'font-medium text-highlighted' }, row.original.title)
   },
   {
     accessorKey: 'description',

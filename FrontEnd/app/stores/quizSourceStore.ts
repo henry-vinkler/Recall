@@ -5,7 +5,7 @@ export const useQuizSourceStore = defineStore('quizSource', () => {
   const api = useApi()
   const quizSources = ref<QuizSource[]>([])
   const isLoading = ref(false)
-
+  const isLoaded = ref(false)
   const categories = computed(() =>
     quizSources.value.map((source: QuizSource) => source.category)
   )
@@ -26,6 +26,12 @@ export const useQuizSourceStore = defineStore('quizSource', () => {
     } finally {
       isLoading.value = false
     }
+  }
+  const getAll = async (force = false) => {
+    if (isLoaded.value && !force) return
+    const data = await api.customFetch<QuizSource[]>('quizsource')
+    quizSources.value = data ?? []
+    isLoaded.value = true
   }
 
   const addQuizSource = async (source: NewQuizSource) => {
@@ -64,6 +70,8 @@ export const useQuizSourceStore = defineStore('quizSource', () => {
 
   return {
     quizSources,
+    isLoaded,
+    getAll,
     categories,
     loadQuizSources,
     getQuizSourceBySlug,
