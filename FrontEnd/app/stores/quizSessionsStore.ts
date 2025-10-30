@@ -4,36 +4,28 @@ import type { Quiz } from '~/types/Quiz'
 import type { Question } from '~/types/Question'
 import type { Answer } from '~/types/Answer'
 
-<<<<<<< HEAD
 type AnswerOptionDto = {
-  answerId: string
+  id: string
   label: string
   text: string
 }
 
 type QuestionDto = {
-  questionId: string
+  id: string
   text: string
   options: AnswerOptionDto[]
 }
 
 type QuizDto = {
-  quizId: string
+  id: string
   title: string
   questions: QuestionDto[]
 }
 
 type CheckAnswerRequest = {
-  questionId: string
+  id: string
   answerId: string
 }
-=======
-type AnswerOptionDto = { id: string; label: string; text: string }
-type QuestionDto = { id: string; text: string; options: AnswerOptionDto[] }
-type QuizDto = { id: string; title: string; questions: QuestionDto[] }
-
-type CheckAnswerRequest = { id: string; answerId: string }
->>>>>>> a2fef75 (fix: Issue-related code adjusted to the merge request comments)
 type CheckAnswerResponse = { correct: boolean }
 
 export const useQuizSessionsStore = defineStore('quizSessions', () => {

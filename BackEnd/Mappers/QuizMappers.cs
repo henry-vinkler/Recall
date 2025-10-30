@@ -1,5 +1,5 @@
 using RecallApi.Dtos;
-using RecallApi.Models;
+using RecallApi.Models.Classes;
 
 namespace RecallApi.Mappers;
 
