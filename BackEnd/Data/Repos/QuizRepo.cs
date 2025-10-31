@@ -8,6 +8,21 @@ public class QuizRepo(DataContext context)
 {
     private readonly DataContext _context = context;
 
+    public async Task<Quiz?> GetByIdAsync(Guid id) =>
+        await _context.Quizzes
+            .Include(q => q.Questions)
+                .ThenInclude(q => q.Answers)
+            .FirstOrDefaultAsync(q => q.Id == id);
+
+    public async Task<IEnumerable<Quiz>> GetAllAsync()
+    {
+        return await _context.Quizzes
+            .Include(q => q.Questions)
+                .ThenInclude(q => q.Answers)
+            .AsNoTracking()
+            .ToListAsync();
+    }
+
     public async Task<Quiz?> GetByQuizSourceIdAsync(Guid quizSourceId) =>
         await _context.Quizzes
             .Include(q => q.Questions)
@@ -16,10 +31,8 @@ public class QuizRepo(DataContext context)
 
     public async Task<Quiz> CreateAsync(Quiz quiz)
     {
-        // Validate quiz data
         ValidateQuizData(quiz);
 
-        // Set quiz properties
         quiz.Id = Guid.NewGuid();
 
         if (string.IsNullOrEmpty(quiz.Title))
@@ -33,7 +46,6 @@ public class QuizRepo(DataContext context)
         quiz.CreatedAt = DateTime.UtcNow;
         quiz.UpdatedAt = null;
 
-        // Create questions with proper IDs
         var questions = CreateQuestionsFromData(quiz.Questions, quiz.Id);
         quiz.Questions = questions;
 
@@ -91,12 +103,6 @@ public class QuizRepo(DataContext context)
             throw;
         }
     }
-
-    public async Task<Quiz?> GetByIdAsync(Guid id) =>
-        await _context.Quizzes
-            .Include(q => q.Questions)
-                .ThenInclude(q => q.Answers)
-            .FirstOrDefaultAsync(q => q.Id == id);
 
     private static void ValidateQuizData(Quiz quizData)
     {
