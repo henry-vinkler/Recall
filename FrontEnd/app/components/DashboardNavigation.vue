@@ -12,7 +12,8 @@ const items = ref<NavigationMenuItem[][]>([
       label: 'Õppematerjalid',
       icon: 'i-lucide-book-open',
       to: '/quiz-sources'
-    }
+    },
+    { label: 'Küsimustikud', icon: 'i-lucide-square-check-big', to: '/quizzes' }
     // {
     //   label: 'Harjutused',
     //   icon: 'i-lucide-list',

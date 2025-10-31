@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useDateFormat } from '@vueuse/core'
 import { useQuizSourceForm } from '~/composables/useQuizSourceForm'
 import { useQuizStore } from '~/stores/quizStore'
 
@@ -7,9 +6,7 @@ const route = useRoute()
 const quizStore = useQuizStore()
 const { getQuizSourceBySlug } = useQuizSourceStore()
 
-const quizSource = computed(() =>
-  getQuizSourceBySlug(route.params.id as string)
-)
+const quizSource = computed(() => getQuizSourceBySlug(route.params.id as string))
 
 const {
   formState,
@@ -48,10 +45,7 @@ async function handleFormSubmit() {
   isFormEditingDisabled.value = true
 }
 
-const createdAt = useDateFormat(
-  new Date(quizSource.value?.createdAt || ''),
-  'DD.MM.YYYY HH:mm'
-)
+const createdAt = useDate(quizSource.value?.createdAt)
 
 const handleGenerateQuiz = async () => {
   if (!quizSource.value?.id) return
@@ -64,9 +58,15 @@ const handleSaveQuiz = async () => {
 </script>
 
 <template>
-  <UDashboardPanel id="Õppematerjalid" :ui="{ body: 'sm:pt-0 sm:p-0' }">
+  <UDashboardPanel
+    id="Õppematerjalid"
+    :ui="{ body: 'sm:py-0 py-0' }"
+  >
     <template #header>
-      <UDashboardNavbar title="Õppematerjalid" :ui="{ right: 'gap-3' }">
+      <UDashboardNavbar
+        title="Õppematerjalid"
+        :ui="{ right: 'gap-3' }"
+      >
         <template #leading>
           <UDashboardSidebarCollapse />
         </template>
@@ -79,8 +79,8 @@ const handleSaveQuiz = async () => {
     </template>
 
     <template #body>
-      <div class="grid grid-cols-2 gap-4 h-full">
-        <div class="p-2 pt-0 flex flex-col h-full mb-16 overflow-y-auto">
+      <div class="grid grid-cols-1 md:grid-cols-2 md:gap-4 md:min-h-full">
+        <div class="flex flex-col h-full p-2 pt-0 mb-6 sm:mb-12 overflow-y-auto">
           <div
             class="sticky top-0 flex justify-between items-center py-3 bg-default z-10"
           >
@@ -209,23 +209,24 @@ const handleSaveQuiz = async () => {
           </UForm>
         </div>
 
-        <div class="pt-3 overflow-hidden flex flex-col">
+        <div class="flex flex-col pt-3 overflow-hidden">
           <!-- No Quiz -->
-          <div v-if="!currentQuiz && !isGenerating" class="h-full">
+          <div
+            v-if="!currentQuiz && !isGenerating"
+            class="h-full py-8"
+          >
             <UCard
               variant="soft"
-              class="flex flex-col justify-center h-full"
+              class="flex flex-col justify-center h-full py-8"
               :ui="{
-                body: 'flex flex-col items-center gap-4 justify-center h-full'
+                body: 'flex flex-col items-center gap-2 md:gap-4 justify-center h-full'
               }"
             >
               <UIcon
                 name="i-lucide-brain-circuit"
                 class="text-4xl text-gray-400"
               />
-              <h3 class="text-lg font-medium text-gray-700">
-                Küsimused puuduvad
-              </h3>
+              <h3 class="font-medium">Küsimused puuduvad</h3>
               <UButton
                 size="lg"
                 class="mt-2"
@@ -238,7 +239,10 @@ const handleSaveQuiz = async () => {
           </div>
 
           <!-- Generating Quiz -->
-          <div v-else-if="isGenerating" class="h-full">
+          <div
+            v-else-if="isGenerating"
+            class="h-full"
+          >
             <UCard
               variant="soft"
               class="flex flex-col justify-center h-full"
@@ -257,8 +261,11 @@ const handleSaveQuiz = async () => {
             </UCard>
           </div>
 
-          <div v-else-if="currentQuiz" class="h-full flex flex-col">
-            <QuizView
+          <div
+            v-else-if="currentQuiz"
+            class="h-full flex flex-col"
+          >
+            <QuizEditingView
               :quiz="currentQuiz"
               @save-quiz="handleSaveQuiz"
               @generate-quiz="handleGenerateQuiz"

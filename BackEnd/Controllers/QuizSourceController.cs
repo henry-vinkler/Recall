@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using RecallApi.Data.Repos;
-using RecallApi.Models;
+using RecallApi.Dtos;
+using RecallApi.Models.Classes;
 
 namespace RecallApi.Controllers;
 
