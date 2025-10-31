@@ -65,7 +65,7 @@ function toggleAnswerCorrect(answerId: string) {
       <UCard
         v-for="answer in question.answers"
         :key="answer.id"
-        class="transition-transform hover:scale-101"
+        class="transition-transform hover:outline-1 hover:outline-gray-300"
         :class="{
           'bg-green-50 dark:bg-green-900/30 ring-1 ring-green-400': answer.isCorrect
         }"
