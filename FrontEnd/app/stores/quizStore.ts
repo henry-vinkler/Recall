@@ -1,13 +1,13 @@
 import type { Quiz } from '~/types/Quiz'
 
 export const useQuizStore = defineStore('quiz', () => {
-    const api = useApi()
-    const currentQuiz = ref<Quiz | null>(null)
-    const isGenerating = ref(false)
-    const isSaving = ref(false)
-    const isSaved = ref(false)
+  const api = useApi()
+  const currentQuiz = ref<Quiz | null>(null)
+  const isGenerating = ref(false)
+  const isSaving = ref(false)
+  const isSaved = ref(false)
 
-    async function loadQuizBySource(quizSourceId: string) {
+  async function loadQuizBySource(quizSourceId: string) {
     try {
       const data = await api.customFetch<Quiz>(`/quiz/by-source/${quizSourceId}`)
       currentQuiz.value = data
@@ -52,10 +52,10 @@ export const useQuizStore = defineStore('quiz', () => {
         method: 'POST',
         body: currentQuiz.value
       })
-      
+
       currentQuiz.value = savedQuiz
       isSaved.value = true
-      
+
       const toast = useToast()
       toast.add({
         title: 'Küsimused salvestatud',
@@ -91,5 +91,4 @@ export const useQuizStore = defineStore('quiz', () => {
     saveQuiz,
     clearCurrentQuiz
   }
-
 })

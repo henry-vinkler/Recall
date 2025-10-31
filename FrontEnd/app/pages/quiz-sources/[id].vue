@@ -64,7 +64,7 @@ const handleSaveQuiz = async () => {
 </script>
 
 <template>
-  <UDashboardPanel id="Õppematerjalid" :ui="{ body: 'sm:pt-0' }">
+  <UDashboardPanel id="Õppematerjalid" :ui="{ body: 'sm:pt-0 sm:p-0' }">
     <template #header>
       <UDashboardNavbar title="Õppematerjalid" :ui="{ right: 'gap-3' }">
         <template #leading>

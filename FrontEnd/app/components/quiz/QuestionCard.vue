@@ -26,8 +26,15 @@ function setAnswerText(answerId: string, newText: string) {
 
 function toggleAnswerCorrect(answerId: string) {
   if (!questionModel.value) return
+  const clickedAnswer = questionModel.value.answers.find(a => a.id === answerId)
+  if (!clickedAnswer) return
+
+  const newCorrectState = !clickedAnswer.isCorrect
+
   const updatedAnswers = questionModel.value.answers.map(answer =>
-    answer.id === answerId ? { ...answer, isCorrect: !answer.isCorrect } : answer
+    answer.id === answerId
+      ? { ...answer, isCorrect: newCorrectState }
+      : { ...answer, isCorrect: false }
   )
   questionModel.value = { ...questionModel.value, answers: updatedAnswers }
 }
