@@ -23,7 +23,19 @@ const handleGenerateQuiz = () => emitQuizUpdate('generateQuiz')
 
 <template>
   <h2 class="px-4 mb-2 text-xl font-semibold">
-    {{ quiz.title }}
+    <UTextarea
+      :model-value="quiz.title"
+      autoresize
+      :rows="1"
+      variant="ghost"
+      :ui="{ base: 'text-xl font-semibold' }"
+      class="w-full"
+      placeholder="Sisesta pealkiri..."
+      @update:model-value="(newTitle) => {
+        quiz.title = newTitle
+        quizStore.isSaved = false
+      }"
+    />
   </h2>
 
   <div class="flex items-center px-4 gap-6 pb-2">
