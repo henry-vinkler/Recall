@@ -51,27 +51,37 @@ public class QuizController(
     [HttpPost("save")]
     public async Task<IActionResult> SaveQuiz([FromBody] Quiz quiz)
     {
-        if (quiz == null)
+        try
         {
-            return BadRequest("Quiz data is required");
-        }
+            if (quiz == null)
+            {
+                return BadRequest("Quiz data is required");
+            }
 
-        if (!ModelState.IsValid)
-        {
-            return BadRequest(ModelState);
-        }
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
 
-        var existingQuiz = await _quizRepo.GetByQuizSourceIdAsync(quiz.QuizSourceId);
+            var existingQuiz = await _quizRepo.GetByQuizSourceIdAsync(quiz.QuizSourceId);
 
-        if (existingQuiz != null)
-        {
-            var savedQuiz = await _quizRepo.UpdateWithNewQuestionsAsync(existingQuiz.Id, quiz);
-            return Ok(savedQuiz);
+            if (existingQuiz != null)
+            {
+                var savedQuiz = await _quizRepo.UpdateAsync(quiz, existingQuiz.Id);
+                return Ok(savedQuiz);
+            }
+            else
+            {
+                var savedQuiz = await _quizRepo.CreateAsync(quiz);
+                return Ok(savedQuiz);
+            }
         }
-        else
+        catch (Exception ex)
         {
-            var savedQuiz = await _quizRepo.CreateAsync(quiz);
-            return Ok(savedQuiz);
+            Console.WriteLine($"Error saving quiz: {ex.Message}");
+            Console.WriteLine($"Stack trace: {ex.StackTrace}");
+            Console.WriteLine($"Inner exception: {ex.InnerException?.Message}");
+            return StatusCode(500, new { error = ex.Message, innerError = ex.InnerException?.Message, stackTrace = ex.StackTrace });
         }
     }
 

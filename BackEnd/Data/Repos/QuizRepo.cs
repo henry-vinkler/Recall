@@ -16,97 +16,80 @@ public class QuizRepo(DataContext context)
 
     public async Task<Quiz> CreateAsync(Quiz quiz)
     {
-        // Set proper IDs and metadata
+        // Validate quiz data
+        ValidateQuizData(quiz);
+
+        // Set quiz properties
         quiz.Id = Guid.NewGuid();
 
-        // Generate title if not provided
         if (string.IsNullOrEmpty(quiz.Title))
         {
             quiz.Title = $"Quiz for {DateTime.UtcNow:yyyy-MM-dd HH:mm}";
         }
 
-        // Generate unique slug
         var baseSlug = SlugHelper.GenerateSlug(quiz.Title);
         quiz.Slug = $"{baseSlug}-{quiz.Id.ToString()[..8]}";
 
         quiz.CreatedAt = DateTime.UtcNow;
         quiz.UpdatedAt = null;
 
-        // Set IDs for questions and answers
-        foreach (var question in quiz.Questions)
-        {
-            question.Id = Guid.NewGuid();
-            question.QuizId = quiz.Id;
-
-            foreach (var answer in question.Answers)
-            {
-                answer.Id = Guid.NewGuid();
-                answer.QuestionId = question.Id;
-            }
-        }
+        // Create questions with proper IDs
+        var questions = CreateQuestionsFromData(quiz.Questions, quiz.Id);
+        quiz.Questions = questions;
 
         await _context.AddAsync(quiz);
         await _context.SaveChangesAsync();
         return quiz;
     }
 
-    public async Task<Quiz> UpdateAsync(Quiz updatedQuiz)
+    public async Task<Quiz> UpdateAsync(Quiz newQuizData, Guid existingQuizId)
     {
-        var existingQuiz = await GetByIdAsync(updatedQuiz.Id);
-        if (existingQuiz != null)
-        {
-            _context.Quizzes.Remove(existingQuiz);
-            await _context.SaveChangesAsync();
-        }
+        var existingQuiz = await _context.Quizzes
+            .AsNoTracking()
+            .FirstOrDefaultAsync(q => q.Id == existingQuizId);
 
-        var newQuiz = new Quiz
-        {
-            Id = updatedQuiz.Id,
-            Title = updatedQuiz.Title,
-            Slug = updatedQuiz.Slug,
-            QuizSourceId = updatedQuiz.QuizSourceId,
-            CreatedAt = updatedQuiz.CreatedAt,
-            UpdatedAt = updatedQuiz.UpdatedAt,
-            Questions = updatedQuiz.Questions
-        };
-
-        await _context.Quizzes.AddAsync(newQuiz);
-        await _context.SaveChangesAsync();
-        return newQuiz;
-    }
-
-    public async Task<Quiz> UpdateWithNewQuestionsAsync(Guid existingQuizId, Quiz newQuizData)
-    {
-        var existingQuiz = await GetByIdAsync(existingQuizId);
         if (existingQuiz == null)
         {
-            throw new ArgumentException($"Quiz with ID {existingQuizId} not found");
+            throw new KeyNotFoundException($"Quiz with ID {existingQuizId} not found");
         }
 
-        var updatedQuiz = new Quiz
-        {
-            Id = existingQuiz.Id,
-            Title = string.IsNullOrEmpty(newQuizData.Title) ? existingQuiz.Title : newQuizData.Title,
-            Slug = existingQuiz.Slug,
-            QuizSourceId = existingQuiz.QuizSourceId,
-            CreatedAt = existingQuiz.CreatedAt,
-            UpdatedAt = DateTime.UtcNow,
-            Questions = newQuizData.Questions
-        };
+        ValidateQuizData(newQuizData);
 
-        foreach (var question in updatedQuiz.Questions)
-        {
-            question.Id = Guid.NewGuid();
-            question.QuizId = updatedQuiz.Id;
+        using var transaction = await _context.Database.BeginTransactionAsync();
 
-            foreach (var answer in question.Answers)
+        try
+        {
+            await _context.Questions
+                .Where(q => q.QuizId == existingQuizId)
+                .ExecuteDeleteAsync();
+
+            var quizToUpdate = await _context.Quizzes
+                .FirstOrDefaultAsync(q => q.Id == existingQuizId);
+
+            if (quizToUpdate == null)
             {
-                answer.Id = Guid.NewGuid();
-                answer.QuestionId = question.Id;
+                throw new KeyNotFoundException($"Quiz with ID {existingQuizId} not found");
             }
-        }
 
-        return await UpdateAsync(updatedQuiz);
+            quizToUpdate.Title = string.IsNullOrEmpty(newQuizData.Title)
+                ? quizToUpdate.Title
+                : newQuizData.Title;
+            quizToUpdate.UpdatedAt = DateTime.UtcNow;
+
+            var newQuestions = CreateQuestionsFromData(newQuizData.Questions, existingQuizId);
+            await _context.Questions.AddRangeAsync(newQuestions);
+
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return await GetByIdAsync(existingQuizId)
+                ?? throw new InvalidOperationException("Failed to retrieve updated quiz");
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
     }
 
     public async Task<Quiz?> GetByIdAsync(Guid id) =>
@@ -114,4 +97,54 @@ public class QuizRepo(DataContext context)
             .Include(q => q.Questions)
                 .ThenInclude(q => q.Answers)
             .FirstOrDefaultAsync(q => q.Id == id);
+
+    private static void ValidateQuizData(Quiz quizData)
+    {
+        if (quizData.Questions == null || !quizData.Questions.Any())
+        {
+            throw new ArgumentException("Quiz must have at least one question");
+        }
+
+        foreach (var question in quizData.Questions)
+        {
+            if (string.IsNullOrWhiteSpace(question.Text))
+            {
+                throw new ArgumentException("Question text cannot be empty");
+            }
+
+            if (question.Answers == null || question.Answers.Count < 2)
+            {
+                throw new ArgumentException("Each question must have at least 2 answers");
+            }
+
+            if (!question.Answers.Any(a => a.IsCorrect))
+            {
+                throw new ArgumentException($"Question '{question.Text}' must have at least one correct answer");
+            }
+        }
+    }
+
+    private static List<Question> CreateQuestionsFromData(ICollection<Question> questionData, Guid quizId)
+    {
+        var questions = new List<Question>();
+
+        foreach (var question in questionData)
+        {
+            var newQuestion = new Question
+            {
+                Id = Guid.NewGuid(),
+                Text = question.Text.Trim(),
+                QuizId = quizId,
+                Answers = question.Answers.Select(a => new Answer
+                {
+                    Id = Guid.NewGuid(),
+                    Text = a.Text.Trim(),
+                    IsCorrect = a.IsCorrect
+                }).ToList()
+            };
+            questions.Add(newQuestion);
+        }
+
+        return questions;
+    }
 }

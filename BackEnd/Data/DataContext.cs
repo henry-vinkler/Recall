@@ -28,6 +28,7 @@ public class DataContext(DbContextOptions options) : DbContext(options)
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Id).ValueGeneratedOnAdd();
             entity.HasIndex(e => e.Slug).IsUnique();
+            entity.HasIndex(e => e.QuizSourceId);
 
             entity.HasOne(d => d.QuizSource)
                   .WithMany()
@@ -38,6 +39,7 @@ public class DataContext(DbContextOptions options) : DbContext(options)
         {
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Id).ValueGeneratedOnAdd();
+            entity.HasIndex(e => e.QuizId);
 
             entity.HasOne(d => d.Quiz)
                   .WithMany(p => p.Questions)
@@ -49,6 +51,7 @@ public class DataContext(DbContextOptions options) : DbContext(options)
         {
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Id).ValueGeneratedOnAdd();
+            entity.HasIndex(e => e.QuestionId);
 
             entity.HasOne(d => d.Question)
                   .WithMany(p => p.Answers)
