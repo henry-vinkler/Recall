@@ -45,7 +45,10 @@ function startQuiz() {
 </script>
 
 <template>
-  <UDashboardPanel id="quizzes">
+  <UDashboardPanel
+    id="quizzes"
+    :ui="{ body: 'sm:py-0' }"
+  >
     <template #header>
       <UDashboardNavbar
         title="Küsimustikud"
@@ -60,70 +63,71 @@ function startQuiz() {
     </template>
 
     <template #body>
-      <div class="grid grid-cols-1 md:grid-cols-2 md:gap-4 md:min-h-full">
-        <!-- Quiz List (always visible) -->
-        <div class="flex flex-col h-full p-1 pt-0 mb-6 sm:mb-12 overflow-y-auto">
-          <div class="space-y-3">
-            <UCard
-              v-if="!quizzes.length"
-              variant="subtle"
-              :ui="{
-                body: 'h-72 flex flex-col items-center justify-center text-center gap-3'
-              }"
+      <TwoColumns
+        :ui="{
+          root: 'py-6',
+          left: '',
+          right: 'hidden md:block h-full mt-1 p-1 pt-0'
+        }"
+      >
+        <template #left>
+          <UCard
+            v-if="!quizzes.length"
+            variant="subtle"
+            :ui="{
+              body: 'h-72 flex flex-col items-center justify-center text-center gap-3'
+            }"
+          >
+            <UIcon
+              name="i-lucide-brain-circuit"
+              class="w-10 h-10 opacity-60 -scale-x-100"
+            />
+            <p class="text-sm text-muted">
+              Ühtegi küsimustikku ei ole saadaval. Loo uus küsimustik.
+            </p>
+          </UCard>
+
+          <template v-else>
+            <UPageList
+              :items="quizzes"
+              class="grid grid-cols-1 gap-2 md:gap-3 mt-1"
             >
-              <UIcon
-                name="i-lucide-brain-circuit"
-                class="w-10 h-10 opacity-60 -scale-x-100"
-              />
-              <p class="text-sm text-muted">
-                Ühtegi küsimustikku ei ole saadaval. Loo uus küsimustik.
-              </p>
-            </UCard>
-
-            <template v-else>
-              <UPageList
-                :items="quizzes"
-                class="grid grid-cols-1 gap-2 md:gap-3 mt-1"
+              <UPageCard
+                v-for="quiz in quizzes"
+                :key="quiz.id"
+                variant="soft"
+                :highlight="quiz.id === currentQuiz?.id"
+                :ui="{
+                  container: 'md:p-6',
+                  header: 'mb-2 font-medium',
+                  footer: 'flex space-x-2 pt-0 text-muted'
+                }"
+                @click="selectQuiz(String(quiz.id))"
               >
-                <UPageCard
-                  v-for="quiz in quizzes"
-                  :key="quiz.id"
-                  variant="soft"
-                  :highlight="quiz.id === currentQuiz?.id"
-                  :ui="{
-                    container: 'md:p-6',
-                    header: 'mb-2 font-medium',
-                    footer: 'flex space-x-2 pt-0 text-muted'
-                  }"
-                  @click="selectQuiz(String(quiz.id))"
-                >
-                  <template #header>
-                    {{ quiz.title }}
-                  </template>
+                <template #header>
+                  {{ quiz.title }}
+                </template>
 
-                  <template #footer>
-                    <UBadge
-                      variant="outline"
-                      color="neutral"
-                    >
-                      Kategooria nimi
-                    </UBadge>
-                    <UBadge
-                      variant="outline"
-                      color="neutral"
-                    >
-                      {{ quiz.questions?.length || 0 }}
-                    </UBadge>
-                  </template>
-                </UPageCard>
-              </UPageList>
-            </template>
-          </div>
-        </div>
+                <template #footer>
+                  <UBadge
+                    variant="outline"
+                    color="neutral"
+                  >
+                    Kategooria nimi
+                  </UBadge>
+                  <UBadge
+                    variant="outline"
+                    color="neutral"
+                  >
+                    {{ quiz.questions?.length || 0 }}
+                  </UBadge>
+                </template>
+              </UPageCard>
+            </UPageList>
+          </template>
+        </template>
 
-        <!-- Quiz Detail (hidden on mobile, shown as separate page) -->
-        <div class="hidden md:block h-full mt-1 p-1 pt-0">
-          <!-- No Quiz Selected -->
+        <template #right>
           <UPageCard
             v-if="!currentQuiz"
             variant="outline"
@@ -143,8 +147,8 @@ function startQuiz() {
             :quiz="currentQuiz"
             @start-quiz-attempt="startQuiz"
           />
-        </div>
-      </div>
+        </template>
+      </TwoColumns>
     </template>
   </UDashboardPanel>
 </template>

@@ -16,7 +16,7 @@ onMounted(() => {
 <template>
   <UDashboardPanel
     id="Küsimustik"
-    :ui="{ body: 'items-center justify-center' }"
+    :ui="{ body: 'py-0' }"
   >
     <template #header>
       <UDashboardNavbar
@@ -38,9 +38,8 @@ onMounted(() => {
             :model-value="quiz.index"
             :max="quiz.questions.length || 1"
             size="sm"
-            :ui="{ status: 'self-end' }"
           />
-          <div class="flex flex-row-reverse text-xs md:text-sm">
+          <div class="absolute top-17 right-8 text-xs md:text-sm">
             {{ quiz.progressLabel }}
           </div>
         </div>
@@ -48,16 +47,23 @@ onMounted(() => {
     </template>
 
     <template #body>
-      <div class="w-full md:w-1/2 xl:w-1/3 2xl:w-1/4 overflow-auto">
-        <template v-if="quiz.current">
+      <TwoColumns
+        :ui="{
+          root: 'py-6',
+          right: 'hidden md:block h-full p-1 pt-0'
+        }"
+      >
+        <template
+          v-if="quiz.current"
+          #left
+        >
           <!-- Question card -->
           <UCard
             variant="outline"
             :ui="{
-              root: '',
+              root: 'md:max-w-2xl',
               header: 'flex items-baseline gap-4',
-              body: 'py-6 pb-12 md:py-8 md:pb-16',
-              footer: ''
+              body: 'py-6 md:py-8 md:pb-16'
             }"
           >
             <template #header>
@@ -78,10 +84,7 @@ onMounted(() => {
                 variant="soft"
                 :ui="{ body: 'flex items-center gap-4' }"
                 class="cursor-pointer"
-                :highlight="
-                  quiz.selectedId === opt.id
-                    || (quiz.submitted && quiz.selectedId === opt.id)
-                "
+                :highlight="quiz.selectedId === opt.id"
                 :highlight-color="quiz.highlightColor(opt.id!)"
                 @click="quiz.selectAnswer(opt.id!)"
               >
@@ -111,7 +114,10 @@ onMounted(() => {
             </template>
           </UCard>
         </template>
-      </div>
+
+        <!-- Answer explanation area -->
+        <!-- <template #right></template> -->
+      </TwoColumns>
     </template>
   </UDashboardPanel>
 </template>
