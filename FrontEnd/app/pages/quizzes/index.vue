@@ -6,31 +6,14 @@ const store = useQuizStore()
 const { quizzes, currentQuiz } = storeToRefs(store)
 const { getQuizById } = store
 
-const isMobile = ref(false)
-let resizeTimeout: ReturnType<typeof setTimeout>
+const isMobile = useResponsive()
 
 onMounted(async () => {
   if (quizzes.value.length === 0) await store.getAllQuizzes()
-
-  checkMobile()
-  window.addEventListener('resize', handleResize)
 })
-
-onBeforeUnmount(() => {
-  window.removeEventListener('resize', handleResize)
-})
-
-function handleResize() {
-  clearTimeout(resizeTimeout)
-  resizeTimeout = setTimeout(checkMobile, 200)
-}
-
-function checkMobile() {
-  isMobile.value = window.innerWidth < 768
-}
 
 async function selectQuiz(qId: string) {
-  if (isMobile.value) {
+  if (isMobile) {
     await navigateTo(`/quizzes/${qId}`)
   } else {
     await getQuizById(qId)
