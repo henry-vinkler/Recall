@@ -6,14 +6,14 @@ const store = useQuizStore()
 const { quizzes, currentQuiz } = storeToRefs(store)
 const { getQuizById } = store
 
-const isMobile = useResponsive()
+const { isMobile } = useResponsive()
 
 onMounted(async () => {
   if (quizzes.value.length === 0) await store.getAllQuizzes()
 })
 
 async function selectQuiz(qId: string) {
-  if (isMobile) {
+  if (isMobile.value) {
     await navigateTo(`/quizzes/${qId}`)
   } else {
     await getQuizById(qId)

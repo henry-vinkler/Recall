@@ -10,6 +10,14 @@ onMounted(() => {
     quiz.loadByQuizId(id)
   }
 })
+
+function handlePrimaryAction() {
+  if (!quiz.isSubmitted) {
+    quiz.submitAnswer()
+  } else {
+    quiz.goToNextQuestion()
+  }
+}
 </script>
 
 <template>
@@ -34,7 +42,7 @@ onMounted(() => {
       <UDashboardToolbar :ui="{ root: 'border-none min-h-fit' }">
         <div class="w-full">
           <UProgress
-            :model-value="quiz.index"
+            :model-value="quiz.currentQuestionIndex"
             :max="quiz.questions.length || 1"
             size="sm"
           />
@@ -48,47 +56,47 @@ onMounted(() => {
     <template #body>
       <TwoColumns
         :ui="{
-          root: 'py-6',
-          right: 'hidden md:block h-full p-1 pt-0'
+          root: 'my-auto',
+          right: 'hidden md:block h-full'
         }"
       >
         <template
-          v-if="quiz.current"
+          v-if="quiz.currentQuestion"
           #left
         >
           <!-- Question card -->
           <UCard
             variant="outline"
             :ui="{
-              root: 'md:max-w-2xl',
+              root: 'md:max-w-2xl md:min-w-lg',
               header: 'flex items-baseline gap-4',
-              body: 'py-6 md:py-8 md:pb-16'
+              body: 'py-6 md:py-8'
             }"
           >
             <template #header>
               <UAvatar
-                :text="String(quiz.index + 1)"
+                :text="String(quiz.currentQuestionIndex + 1)"
                 size="lg"
               />
               <p class="text-lg font-medium">
-                {{ quiz.current.text }}
+                {{ quiz.currentQuestion.text }}
               </p>
             </template>
 
             <!-- Answers -->
             <UPageList class="gap-3">
               <UPageCard
-                v-for="(opt, i) in quiz.current.answers"
+                v-for="(opt, i) in quiz.currentQuestion.answers"
                 :key="opt.id"
                 variant="soft"
                 :ui="{ body: 'flex items-center gap-4' }"
                 class="cursor-pointer"
-                :highlight="quiz.selectedId === opt.id"
-                :highlight-color="quiz.highlightColor(opt.id!)"
+                :highlight="quiz.selectedAnswerId === opt.id"
+                :highlight-color="quiz.getHighlightColor(opt.id!)"
                 @click="quiz.selectAnswer(opt.id!)"
               >
                 <template #body>
-                  <UAvatar :text="quiz.labelFor(i)" />
+                  <UAvatar :text="quiz.getLabelForIndex(i)" />
                   <span>
                     {{ opt.text }}
                   </span>
@@ -101,14 +109,14 @@ onMounted(() => {
               <UButton
                 size="xl"
                 block
-                :color="quiz.submitted ? 'success' : 'primary'"
+                :color="quiz.isSubmitted ? 'success' : 'primary'"
                 :disabled="
-                  (!quiz.submitted && !quiz.canSubmit)
-                    || (quiz.submitted && !quiz.canGoNext)
+                  (!quiz.isSubmitted && !quiz.canSubmitAnswer)
+                    || (quiz.isSubmitted && !quiz.canGoToNext)
                 "
-                @click="quiz.submitOrNext"
+                @click="handlePrimaryAction"
               >
-                {{ quiz.primaryLabel }}
+                {{ quiz.primaryActionLabel }}
               </UButton>
             </template>
           </UCard>
