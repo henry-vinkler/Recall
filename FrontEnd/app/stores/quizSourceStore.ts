@@ -21,7 +21,7 @@ export const useQuizSourceStore = defineStore('quizSource', () => {
       const data = await api.customFetch<QuizSource[]>('quizsource')
       quizSources.value = data
     } catch (error) {
-      console.log(error instanceof Error ? error.message : 'Error loading quiz sources')
+      console.error(error instanceof Error ? error.message : 'Error loading quiz sources')
       throw error
     } finally {
       isLoading.value = false

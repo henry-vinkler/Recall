@@ -23,10 +23,22 @@ const handleGenerateQuiz = () => emitQuizUpdate('generateQuiz')
 
 <template>
   <h2 class="px-4 mb-2 text-xl font-semibold">
-    {{ quiz.title }}
+    <UTextarea
+      :model-value="quiz.title"
+      autoresize
+      :rows="1"
+      variant="ghost"
+      :ui="{ base: 'text-xl font-semibold' }"
+      class="w-full"
+      placeholder="Sisesta pealkiri..."
+      @update:model-value="(newTitle) => {
+        quiz.title = newTitle
+        quizStore.isSaved = false
+      }"
+    />
   </h2>
 
-  <div class="flex items-center px-4 gap-6">
+  <div class="flex items-center px-4 gap-6 pb-2">
     <span class="text-sm text-gray-600 dark:text-gray-400">
       {{ quiz.questions.length }} küsimust
     </span>
@@ -62,6 +74,10 @@ const handleGenerateQuiz = () => emitQuizUpdate('generateQuiz')
         :key="question.id"
         :question="question"
         :question-number="index + 1"
+        @update:question="(updated) => {
+          quiz.questions.splice(index, 1, updated!)
+          quizStore.isSaved = false
+        }"
       />
     </div>
   </div>

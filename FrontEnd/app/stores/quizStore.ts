@@ -71,7 +71,8 @@ export const useQuizStore = defineStore('quiz', () => {
         body: currentQuiz.value
       })
 
-      currentQuiz.value = savedQuiz
+      currentQuiz.value = JSON.parse(JSON.stringify(savedQuiz))
+      isSaved.value = true
     } catch (error) {
       console.error(error instanceof Error ? error.message : 'Error saving quiz')
       throw error
