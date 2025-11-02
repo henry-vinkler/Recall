@@ -1,8 +1,5 @@
 import { defineStore } from 'pinia'
 import { useApi } from '~/composables/useApi'
-import type { Quiz } from '~/types/Quiz'
-import type { Question } from '~/types/Question'
-import type { Answer } from '~/types/Answer'
 
 type AnswerOptionDto = {
   id: string

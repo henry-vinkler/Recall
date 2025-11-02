@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { container } from '#build/ui'
 import { useQuizSessionsStore } from '~/stores/quizSessionsStore'
 
 const quiz = useQuizSessionsStore()

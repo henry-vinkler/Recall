@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import type { Quiz } from '~/types/Quiz'
-
 interface Props {
   quiz: Quiz | null
 }

@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import type { Question } from '~/types/Question'
-
 interface Props {
   question: Question
   questionNumber: number
@@ -79,14 +77,14 @@ function toggleAnswerCorrect(answerId: string) {
             variant="none"
             :ui="{ base: 'text-m p-1' }"
             class="flex-1 p-0 resize-none outline-none"
-            @update:model-value="setAnswerText(answer.id, $event)"
+            @update:model-value="setAnswerText(answer.id!, $event)"
           />
           <UButton
             class="group rounded-full p-0"
             variant="link"
             :color="answer.isCorrect ? 'success' : 'neutral'"
             :aria-pressed="answer.isCorrect"
-            @click="toggleAnswerCorrect(answer.id)"
+            @click="toggleAnswerCorrect(answer.id!)"
           >
             <UIcon
               :name="answer.isCorrect ? 'i-lucide-check-circle-2' : 'i-lucide-circle'"
