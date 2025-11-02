@@ -5,42 +5,35 @@ namespace RecallApi.Mappers;
 
 public static class QuizMappers
 {
+    private static readonly string[] AnswerLabels = ["A", "B", "C", "D"];
+
     public static QuizDto ToQuizDto(this Quiz quiz)
     {
-        var dto = new QuizDto
+        return new QuizDto
         {
             Id = quiz.Id,
             Title = quiz.Title,
-            Questions = []
+            Questions = quiz.Questions
+                .Select(ToQuestionDto)
+                .ToList()
         };
+    }
 
-        var labels = new[] { "A", "B", "C", "D" };
-
-        foreach (var q in quiz.Questions)
+    private static QuestionDto ToQuestionDto(Question question)
+    {
+        return new QuestionDto
         {
-            var qDto = new QuestionDto
-            {
-                Id = q.Id,
-                Text = q.Text,
-                Options = []
-            };
-
-            int i = 0;
-            foreach (var a in q.Answers)
-            {
-                if (i >= labels.Length) break;
-                qDto.Options.Add(new AnswerDto
+            Id = question.Id,
+            Text = question.Text,
+            Options = question.Answers
+                .Take(AnswerLabels.Length)
+                .Select((answer, index) => new AnswerDto
                 {
-                    Id = a.Id,
-                    Label = labels[i],
-                    Text = a.Text
-                });
-                i++;
-            }
-
-            dto.Questions.Add(qDto);
-        }
-
-        return dto;
+                    Id = answer.Id,
+                    Label = AnswerLabels[index],
+                    Text = answer.Text
+                })
+                .ToList()
+        };
     }
 }
