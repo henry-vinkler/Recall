@@ -20,9 +20,10 @@ type QuizDto = {
 }
 
 type CheckAnswerRequest = {
-  id: string
+  questionId: string
   answerId: string
 }
+
 type CheckAnswerResponse = { correct: boolean }
 
 export const useQuizSessionsStore = defineStore('quizSessions', () => {
@@ -82,7 +83,7 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
     loading.value = true
     error.value = null
     try {
-      const dto = await customFetch<QuizDto>(`/Quiz/${id}/take`)
+      const dto = await customFetch<QuizDto>(`/quiz/${id}/take`)
 
       const mapped: Quiz = {
         id: dto.id,
@@ -131,8 +132,8 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
     if (!submitted.value) {
       if (!selectedId.value) return
       try {
-        const body: CheckAnswerRequest = { id: q.id, answerId: selectedId.value }
-        const res = await customFetch<CheckAnswerResponse>(`/Quiz/${id}/check`, {
+        const body: CheckAnswerRequest = { questionId: q.id, answerId: selectedId.value }
+        const res = await customFetch<CheckAnswerResponse>(`quiz/${id}/check-answer`, {
           method: 'POST',
           body
         })
