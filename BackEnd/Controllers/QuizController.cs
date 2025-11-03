@@ -97,4 +97,19 @@ public class QuizController(
         var quiz = await _quizRepo.GetByIdAsync(id);
         return quiz == null ? NotFound() : Ok(quiz);
     }
+
+    [HttpGet("{id:guid}/take")]
+    public async Task<ActionResult<QuizDto>> Take(Guid id)
+    {
+        var dto = await _quizRepo.GetStudentQuizDtoByIdAsync(id);
+        return dto is null ? NotFound() : Ok(dto);
+    }
+
+    [HttpPost("{quizId:guid}/check-answer")]
+    public async Task<ActionResult<CheckAnswerResponse>> Check([FromRoute] Guid quizId, [FromBody] CheckAnswerRequest body)
+    {
+        var correct = await _quizRepo.IsAnswerCorrectAsync(body.QuestionId, body.AnswerId);
+        if (correct is null) return NotFound();
+        return Ok(new CheckAnswerResponse(correct.Value));
+    }
 }

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useQuizStore } from '~/stores/quizStore'
-import type { Quiz } from '~/types/Quiz'
 
 const quizStore = useQuizStore()
 const { isGenerating, isSaving, isSaved } = storeToRefs(quizStore)
@@ -31,10 +30,12 @@ const handleGenerateQuiz = () => emitQuizUpdate('generateQuiz')
       :ui="{ base: 'text-xl font-semibold' }"
       class="w-full"
       placeholder="Sisesta pealkiri..."
-      @update:model-value="(newTitle) => {
-        quiz.title = newTitle
-        quizStore.isSaved = false
-      }"
+      @update:model-value="
+        newTitle => {
+          quiz.title = newTitle
+          quizStore.isSaved = false
+        }
+      "
     />
   </h2>
 
@@ -74,10 +75,12 @@ const handleGenerateQuiz = () => emitQuizUpdate('generateQuiz')
         :key="question.id"
         :question="question"
         :question-number="index + 1"
-        @update:question="(updated) => {
-          quiz.questions.splice(index, 1, updated!)
-          quizStore.isSaved = false
-        }"
+        @update:question="
+          updated => {
+            quiz.questions.splice(index, 1, updated!)
+            quizStore.isSaved = false
+          }
+        "
       />
     </div>
   </div>

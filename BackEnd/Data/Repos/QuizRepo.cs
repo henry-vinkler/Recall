@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using RecallApi.Dtos;
+using RecallApi.Mappers;
 using RecallApi.Models.Classes;
 using RecallApi.Utils;
 
@@ -58,12 +60,7 @@ public class QuizRepo(DataContext context)
     {
         var existingQuiz = await _context.Quizzes
             .AsNoTracking()
-            .FirstOrDefaultAsync(q => q.Id == existingQuizId);
-
-        if (existingQuiz == null)
-        {
-            throw new KeyNotFoundException($"Quiz with ID {existingQuizId} not found");
-        }
+            .FirstOrDefaultAsync(q => q.Id == existingQuizId) ?? throw new KeyNotFoundException($"Quiz with ID {existingQuizId} not found");
 
         ValidateQuizData(newQuizData);
 
@@ -76,13 +73,7 @@ public class QuizRepo(DataContext context)
                 .ExecuteDeleteAsync();
 
             var quizToUpdate = await _context.Quizzes
-                .FirstOrDefaultAsync(q => q.Id == existingQuizId);
-
-            if (quizToUpdate == null)
-            {
-                throw new KeyNotFoundException($"Quiz with ID {existingQuizId} not found");
-            }
-
+                .FirstOrDefaultAsync(q => q.Id == existingQuizId) ?? throw new KeyNotFoundException($"Quiz with ID {existingQuizId} not found");
             quizToUpdate.Title = string.IsNullOrEmpty(newQuizData.Title)
                 ? quizToUpdate.Title
                 : newQuizData.Title;
@@ -106,7 +97,7 @@ public class QuizRepo(DataContext context)
 
     private static void ValidateQuizData(Quiz quizData)
     {
-        if (quizData.Questions == null || !quizData.Questions.Any())
+        if (quizData.Questions == null || quizData.Questions.Count == 0)
         {
             throw new ArgumentException("Quiz must have at least one question");
         }
@@ -152,5 +143,28 @@ public class QuizRepo(DataContext context)
         }
 
         return questions;
+    }
+
+    public async Task<bool?> IsAnswerCorrectAsync(Guid questionId, Guid answerId)
+    {
+        var row = await _context.Answers
+            .AsNoTracking()
+            .Where(a => a.Id == answerId && a.QuestionId == questionId)
+            .Select(a => (bool?)a.IsCorrect)
+            .SingleOrDefaultAsync();
+
+        return row;
+    }
+
+    public async Task<QuizDto?> GetStudentQuizDtoByIdAsync(Guid quizId)
+    {
+        var quiz = await _context.Quizzes
+            .AsNoTracking()
+            .Include(q => q.Questions)
+                .ThenInclude(q => q.Answers)
+            .SingleOrDefaultAsync(q => q.Id == quizId);
+
+        if (quiz is null) return null;
+        return quiz.ToQuizDto();
     }
 }
