@@ -12,6 +12,10 @@ onMounted(async () => {
   if (quizzes.value.length === 0) await store.getAllQuizzes()
 })
 
+onUnmounted(() => {
+  store.clearCurrentQuiz()
+})
+
 async function selectQuiz(qId: string) {
   if (isMobile.value) {
     await navigateTo(`/quizzes/${qId}`)
