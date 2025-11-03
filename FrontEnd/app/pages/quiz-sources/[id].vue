@@ -149,7 +149,7 @@ const getButtonLabel = (label: string) => {
         :ui="{
           root: 'md:min-h-full ',
           left: 'pt-0  overflow-auto',
-          right: 'p-4 overflow-auto'
+          right: 'px-2 overflow-auto'
         }"
       >
         <template #left>
@@ -160,7 +160,7 @@ const getButtonLabel = (label: string) => {
             :ui="{
               trigger: 'grow',
               label: 'pl-2 text-sm',
-              content: 'px-4'
+              content: 'px-2'
             }"
             class="gap-4 w-full"
           >
@@ -278,7 +278,7 @@ const getButtonLabel = (label: string) => {
         <template #right>
           <div
             v-if="!currentQuiz && !isGenerating"
-            class="h-full"
+            class="h-full py-4"
           >
             <QuizEmptyState @generate-quiz="handleGenerateQuiz" />
           </div>
