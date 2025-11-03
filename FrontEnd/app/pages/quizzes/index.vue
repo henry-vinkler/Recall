@@ -12,6 +12,10 @@ onMounted(async () => {
   if (quizzes.value.length === 0) await store.getAllQuizzes()
 })
 
+onUnmounted(() => {
+  store.clearCurrentQuiz()
+})
+
 async function selectQuiz(qId: string) {
   if (isMobile.value) {
     await navigateTo(`/quizzes/${qId}`)
@@ -81,7 +85,7 @@ function startQuiz() {
                 variant="soft"
                 :highlight="quiz.id === currentQuiz?.id"
                 :ui="{
-                  container: 'md:p-6',
+                  container: 'sm:px-6 sm:py-4',
                   header: 'mb-2 font-medium',
                   footer: 'flex space-x-2 pt-0 text-muted'
                 }"

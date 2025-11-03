@@ -1,5 +1,6 @@
 ﻿using System.Text.Json;
 using OpenAI.Chat;
+using RecallApi.Dtos;
 using RecallApi.Models.Classes;
 using RecallApi.Utils;
 
@@ -11,9 +12,12 @@ public class QuizGenerator(ChatClient chatClient)
 
     private record AiGeneratedData(ICollection<Question> Questions);
 
-    public async Task<Quiz> GenerateQuiz(QuizSourceDocument source, int questionCnt)
+    public async Task<Quiz> GenerateQuiz(QuizSourceDocument source, GenerateQuizRequest payload)
     {
-        string title = $"{source.Title} -  Küsimustik";
+        int questionCnt = payload.QuestionCount;
+        string title = payload.Title ?? $"{source.Title} -  Küsimustik";
+        string slug = payload.Slug ?? SlugHelper.GenerateSlug(title);
+
         string material = source.Content;
 
         List<ChatMessage> messages =
@@ -90,8 +94,9 @@ public class QuizGenerator(ChatClient chatClient)
 
         var newQuiz = new Quiz
         {
+            Id = payload.QuizId ?? Guid.NewGuid(),
             Title = title,
-            Slug = SlugHelper.GenerateSlug(title),
+            Slug = slug,
             Questions = generatedData.Questions,
             QuizSourceId = source.Id,
             QuizSource = source

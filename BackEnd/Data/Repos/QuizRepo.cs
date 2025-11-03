@@ -16,26 +16,24 @@ public class QuizRepo(DataContext context)
                 .ThenInclude(q => q.Answers)
             .FirstOrDefaultAsync(q => q.Id == id);
 
-    public async Task<IEnumerable<Quiz>> GetAllAsync()
+    public async Task<IEnumerable<Quiz>> GetAllAsync(Guid? quizSourceId)
     {
-        return await _context.Quizzes
+        var query = _context.Quizzes
             .Include(q => q.Questions)
                 .ThenInclude(q => q.Answers)
-            .AsNoTracking()
-            .ToListAsync();
+            .AsNoTracking();
+
+        if (quizSourceId.HasValue)
+        {
+            query = query.Where(q => q.QuizSourceId == quizSourceId.Value);
+        }
+
+        return await query.ToListAsync();
     }
 
-    public async Task<Quiz?> GetByQuizSourceIdAsync(Guid quizSourceId) =>
-        await _context.Quizzes
-            .Include(q => q.Questions)
-                .ThenInclude(q => q.Answers)
-            .FirstOrDefaultAsync(q => q.QuizSourceId == quizSourceId);
-
-    public async Task<Quiz> CreateAsync(Quiz quiz)
+    public async Task<Quiz> CreateQuizAsync(Quiz quiz)
     {
         ValidateQuizData(quiz);
-
-        quiz.Id = Guid.NewGuid();
 
         if (string.IsNullOrEmpty(quiz.Title))
         {
@@ -56,36 +54,36 @@ public class QuizRepo(DataContext context)
         return quiz;
     }
 
-    public async Task<Quiz> UpdateAsync(Quiz newQuizData, Guid existingQuizId)
+    public async Task<Quiz> UpdateQuizAsync(Quiz quiz)
     {
         var existingQuiz = await _context.Quizzes
             .AsNoTracking()
-            .FirstOrDefaultAsync(q => q.Id == existingQuizId) ?? throw new KeyNotFoundException($"Quiz with ID {existingQuizId} not found");
+            .FirstOrDefaultAsync(q => q.Id == quiz.Id) ?? throw new KeyNotFoundException($"Quiz with ID {quiz.Id} not found");
 
-        ValidateQuizData(newQuizData);
+        ValidateQuizData(quiz);
 
         using var transaction = await _context.Database.BeginTransactionAsync();
 
         try
         {
             await _context.Questions
-                .Where(q => q.QuizId == existingQuizId)
+                .Where(q => q.QuizId == quiz.Id)
                 .ExecuteDeleteAsync();
 
             var quizToUpdate = await _context.Quizzes
-                .FirstOrDefaultAsync(q => q.Id == existingQuizId) ?? throw new KeyNotFoundException($"Quiz with ID {existingQuizId} not found");
-            quizToUpdate.Title = string.IsNullOrEmpty(newQuizData.Title)
-                ? quizToUpdate.Title
-                : newQuizData.Title;
+                .FirstOrDefaultAsync(q => q.Id == quiz.Id) ?? throw new KeyNotFoundException($"Quiz with ID {quiz.Id} not found");
+            quizToUpdate.Title = !string.IsNullOrEmpty(quiz.Title)
+                ? quiz.Title
+                : quizToUpdate.Title;
             quizToUpdate.UpdatedAt = DateTime.UtcNow;
 
-            var newQuestions = CreateQuestionsFromData(newQuizData.Questions, existingQuizId);
+            var newQuestions = CreateQuestionsFromData(quiz.Questions, quiz.Id, isNew: false);
             await _context.Questions.AddRangeAsync(newQuestions);
 
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
 
-            return await GetByIdAsync(existingQuizId)
+            return await GetByIdAsync(quiz.Id)
                 ?? throw new InvalidOperationException("Failed to retrieve updated quiz");
         }
         catch
@@ -121,7 +119,7 @@ public class QuizRepo(DataContext context)
         }
     }
 
-    private static List<Question> CreateQuestionsFromData(ICollection<Question> questionData, Guid quizId)
+    public static List<Question> CreateQuestionsFromData(ICollection<Question> questionData, Guid quizId, bool isNew = true)
     {
         var questions = new List<Question>();
 
@@ -129,12 +127,12 @@ public class QuizRepo(DataContext context)
         {
             var newQuestion = new Question
             {
-                Id = Guid.NewGuid(),
+                Id = isNew ? Guid.NewGuid() : question.Id,
                 Text = question.Text.Trim(),
                 QuizId = quizId,
                 Answers = question.Answers.Select(a => new Answer
                 {
-                    Id = Guid.NewGuid(),
+                    Id = isNew ? Guid.NewGuid() : a.Id,
                     Text = a.Text.Trim(),
                     IsCorrect = a.IsCorrect
                 }).ToList()

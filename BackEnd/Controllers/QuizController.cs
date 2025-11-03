@@ -20,75 +20,45 @@ public class QuizController(
     [HttpPost("generate")]
     public async Task<ActionResult<Quiz>> GenerateQuiz([FromBody] GenerateQuizRequest request)
     {
-        if (!ModelState.IsValid)
-        {
-            return BadRequest(ModelState);
-        }
+        if (!ModelState.IsValid) return BadRequest(ModelState);
 
         var quizSource = await _quizSourceRepo.GetByIdAsync(request.QuizSourceId);
-        if (quizSource == null)
-        {
-            return NotFound($"Quiz source with ID {request.QuizSourceId} not found.");
-        }
+        if (quizSource == null) return NotFound($"Quiz source with ID {request.QuizSourceId} not found.");
 
-        var generatedQuiz = await _generator.GenerateQuiz(quizSource, request.QuestionCount);
+        var generatedQuiz = await _generator.GenerateQuiz(quizSource, request);
 
-        return Ok(generatedQuiz);
+        var questions = QuizRepo.CreateQuestionsFromData(generatedQuiz.Questions, generatedQuiz.Id, isNew: true);
+
+        generatedQuiz.Questions = questions;
+
+        return CreatedAtAction(nameof(GetQuizById), new { id = generatedQuiz.Id }, generatedQuiz);
     }
 
-    [HttpPost("save")]
-    public async Task<IActionResult> SaveQuiz([FromBody] Quiz quiz)
+    [HttpPut("update")]
+    public async Task<IActionResult> UpdateQuiz([FromBody] Quiz quiz)
     {
-        try
+        if (quiz == null) return BadRequest("Quiz data is required");
+        if (!ModelState.IsValid) return BadRequest(ModelState);
+
+        var existingQuiz = await _quizRepo.GetByIdAsync(quiz.Id);
+
+        if (existingQuiz == null)
         {
-            if (quiz == null)
-            {
-                return BadRequest("Quiz data is required");
-            }
-
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-
-            var existingQuiz = await _quizRepo.GetByQuizSourceIdAsync(quiz.QuizSourceId);
-
-            if (existingQuiz != null)
-            {
-                var savedQuiz = await _quizRepo.UpdateAsync(quiz, existingQuiz.Id);
-                return Ok(savedQuiz);
-            }
-            else
-            {
-                var savedQuiz = await _quizRepo.CreateAsync(quiz);
-                return Ok(savedQuiz);
-            }
+            var createdQuiz = await _quizRepo.CreateQuizAsync(quiz);
+            return CreatedAtAction(nameof(GetQuizById), new { id = createdQuiz.Id }, createdQuiz);
         }
-        catch (Exception ex)
+        else
         {
-            Console.WriteLine($"Error saving quiz: {ex.Message}");
-            Console.WriteLine($"Stack trace: {ex.StackTrace}");
-            Console.WriteLine($"Inner exception: {ex.InnerException?.Message}");
-            return StatusCode(500, new { error = ex.Message, innerError = ex.InnerException?.Message, stackTrace = ex.StackTrace });
+            var savedQuiz = await _quizRepo.UpdateQuizAsync(quiz);
+            return Ok(savedQuiz);
         }
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Quiz>>> GetAllQuizzes()
+    public async Task<ActionResult<IEnumerable<Quiz>>> GetAllQuizzes([FromQuery] Guid? quizSourceId)
     {
-        var quizzes = await _quizRepo.GetAllAsync();
+        var quizzes = await _quizRepo.GetAllAsync(quizSourceId);
         return Ok(quizzes);
-    }
-
-    [HttpGet("by-source/{quizSourceId}")]
-    public async Task<ActionResult<Quiz>> GetByQuizSourceId(Guid quizSourceId)
-    {
-        var quiz = await _quizRepo.GetByQuizSourceIdAsync(quizSourceId);
-        if (quiz == null)
-        {
-            return NotFound($"No quiz found for QuizSourceId {quizSourceId}");
-        }
-        return Ok(quiz);
     }
 
     [HttpGet("{id:guid}")]

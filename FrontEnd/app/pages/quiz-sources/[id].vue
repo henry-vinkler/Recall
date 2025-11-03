@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import type { TabsItem } from '@nuxt/ui'
 import { useQuizSourceForm } from '~/composables/useQuizSourceForm'
 import { useQuizStore } from '~/stores/quizStore'
 
 const route = useRoute()
 const quizStore = useQuizStore()
+const { setCurrentQuiz } = quizStore
 const { getQuizSourceBySlug } = useQuizSourceStore()
+const { isMobile } = useResponsive()
 
 const quizSource = computed(() => getQuizSourceBySlug(route.params.id as string))
 
@@ -18,14 +21,15 @@ const {
   submitQuizSourceForm
 } = useQuizSourceForm(quizSource)
 
-const { currentQuiz, isGenerating } = storeToRefs(quizStore)
+const { quizzesBySource, currentQuiz, isGenerating, isSaving, isSaved } =
+  storeToRefs(quizStore)
 
 const formRef = ref()
 const isFormEditingDisabled = ref<boolean>(true)
 
 onMounted(async () => {
   if (quizSource.value?.id) {
-    await quizStore.loadQuizBySource(quizSource.value.id)
+    await quizStore.getAllQuizzesBySource(quizSource.value.id)
   }
 })
 
@@ -33,14 +37,30 @@ onUnmounted(() => {
   quizStore.clearCurrentQuiz()
 })
 
-function handleFormEditing() {
+const tabItems = [
+  {
+    label: 'Allikas',
+    description: 'Make changes to your account here. Click save when you\'re done.',
+    icon: 'i-lucide-book-open',
+    slot: 'quiz-source' as const
+  },
+  {
+    label: `Küsimustikud (${quizzesBySource.value.length})`,
+    description: 'Change your password here. After saving, you\'ll be logged out.',
+    icon: 'i-lucide-check-square',
+    slot: 'related-quizzes' as const
+  }
+] satisfies TabsItem[]
+
+function handleSourceFormEditing() {
   isFormEditingDisabled.value = !isFormEditingDisabled.value
   resetForm()
 }
 
-async function handleFormSubmit() {
+async function handleSourceFormSubmit() {
   const formErrors = validateForm(formState)
   if (formErrors.length > 0) return
+
   await submitQuizSourceForm()
   isFormEditingDisabled.value = true
 }
@@ -54,6 +74,18 @@ const handleGenerateQuiz = async () => {
 
 const handleSaveQuiz = async () => {
   await quizStore.saveQuiz()
+}
+
+const handleSetCurrentQuiz = (quizId: string) => {
+  setCurrentQuiz(quizId)
+}
+
+const handleQuizModified = () => {
+  isSaved.value = false
+}
+
+const getButtonLabel = (label: string) => {
+  return isMobile.value ? undefined : label
 }
 </script>
 
@@ -76,203 +108,196 @@ const handleSaveQuiz = async () => {
           <!-- <DashboardHeaderButtonGroup /> -->
         </template>
       </UDashboardNavbar>
+
+      <UDashboardToolbar
+        :ui="{
+          left: 'flex w-1/2 justify-between items-center',
+          right: 'flex w-1/2 flex-row-reverse items-center'
+        }"
+      >
+        <template #left>
+          <UButton
+            :label="getButtonLabel('Tagasi')"
+            icon="i-lucide-arrow-left"
+            variant="ghost"
+            color="neutral"
+            :size="isMobile ? 'md' : 'sm'"
+            class="rounded-full"
+            to="/"
+          />
+          <QuizSourceEditToolbar
+            :quiz-source="quizSource"
+            :is-editing-disabled="isFormEditingDisabled"
+            @toggle-editing="handleSourceFormEditing"
+            @submit="handleSourceFormSubmit"
+          />
+        </template>
+        <template #right>
+          <QuizActionsToolbar
+            :is-saving="isSaving"
+            :is-saved="isSaved"
+            :is-generating="isGenerating"
+            @save="handleSaveQuiz"
+            @generate="handleGenerateQuiz"
+          />
+        </template>
+      </UDashboardToolbar>
     </template>
 
     <template #body>
-      <div class="grid grid-cols-1 md:grid-cols-2 md:gap-4 md:min-h-full">
-        <div class="flex flex-col h-full p-2 pt-0 mb-6 sm:mb-12 overflow-y-auto">
-          <div
-            class="sticky top-0 flex justify-between items-center py-3 bg-default z-10"
+      <TwoColumns
+        :ui="{
+          root: 'md:min-h-full ',
+          left: 'pt-0  overflow-auto',
+          right: 'p-4 overflow-auto'
+        }"
+      >
+        <template #left>
+          <UTabs
+            :items="tabItems"
+            variant="link"
+            size="'sm"
+            :ui="{
+              trigger: 'grow',
+              label: 'pl-2 text-sm',
+              content: 'px-4'
+            }"
+            class="gap-4 w-full"
           >
-            <UButton
-              label="Tagasi"
-              icon="i-lucide-arrow-left"
-              variant="ghost"
-              color="neutral"
-              size="sm"
-              class="rounded-full"
-              to="/"
-            />
-            <div class="flex self-end gap-2">
-              <QuizSourceDeleteModal :quiz-source="quizSource!">
-                <UButton
-                  label="Kustuta"
-                  icon="i-lucide-trash-2"
-                  variant="ghost"
-                  color="neutral"
-                  size="sm"
-                  class="rounded-full"
-                />
-              </QuizSourceDeleteModal>
-
-              <UButton
-                :label="isFormEditingDisabled ? 'Muuda' : 'Tühista'"
-                :icon="isFormEditingDisabled ? 'i-lucide-edit-2' : 'i-lucide-x'"
-                :variant="isFormEditingDisabled ? 'ghost' : 'outline'"
-                :color="isFormEditingDisabled ? 'neutral' : 'neutral'"
-                size="sm"
-                class="rounded-full"
-                @click="handleFormEditing"
+            <template #quiz-source>
+              <div class="mb-2 text-sm text-muted">Autor</div>
+              <UUser
+                name="John Doe"
+                :description="createdAt"
+                size="xs"
+                class="mb-6 ml-2"
               />
 
-              <UButton
-                label="Salvesta"
+              <UForm
+                ref="formRef"
+                :state="formState"
+                :validate="validateForm"
                 :disabled="isFormEditingDisabled"
-                :variant="isFormEditingDisabled ? 'subtle' : 'solid'"
-                size="sm"
-                icon="i-lucide-save"
-                :color="isFormEditingDisabled ? 'neutral' : 'primary'"
-                class="w-fit justify-center rounded-full"
-                @click="handleFormSubmit"
-              />
-            </div>
-          </div>
-          <div class="mb-2 text-sm text-muted">Autor</div>
-          <UUser
-            name="John Doe"
-            :description="createdAt"
-            size="xs"
-            class="mb-6 ml-2"
-          />
+                class="space-y-5 mx-auto max-w-5xl w-full h-full flex flex-1 flex-col"
+                @error="handleFormError"
+                @submit="handleSourceFormSubmit"
+              >
+                <UFormField
+                  label="Pealkiri"
+                  name="title"
+                  :ui="{ label: 'text-muted' }"
+                >
+                  <UTextarea
+                    v-model="formState.title"
+                    placeholder="Add Title"
+                    :focus="!isFormEditingDisabled"
+                    class="w-full"
+                    :ui="{ base: 'text-xl font-bold' }"
+                    variant="ghost"
+                    autoresize
+                    :rows="1"
+                  />
+                </UFormField>
 
-          <UForm
-            ref="formRef"
-            :state="formState"
-            :validate="validateForm"
-            :disabled="isFormEditingDisabled"
-            class="space-y-5 mx-auto max-w-5xl w-full h-full flex flex-1 flex-col"
-            @error="handleFormError"
-            @submit="handleFormSubmit"
-          >
-            <UFormField
-              label="Pealkiri"
-              name="title"
-              :ui="{ label: 'text-muted' }"
-            >
-              <UTextarea
-                v-model="formState.title"
-                placeholder="Add Title"
-                :focus="!isFormEditingDisabled"
-                class="w-full"
-                :ui="{ base: 'text-xl font-bold' }"
-                variant="ghost"
-                autoresize
-                :rows="1"
-              />
-            </UFormField>
+                <UFormField
+                  label="Valdkond"
+                  name="category"
+                  class="w-full"
+                  :ui="{ label: 'text-muted' }"
+                >
+                  <USelectMenu
+                    v-model="formState.category"
+                    placeholder="Choose or create category"
+                    create-item
+                    variant="ghost"
+                    :items="availableCategories"
+                    class="w-full"
+                    @create="addCategory"
+                  />
+                </UFormField>
 
-            <UFormField
-              label="Valdkond"
-              name="category"
-              class="w-full"
-              :ui="{ label: 'text-muted' }"
-            >
-              <USelectMenu
-                v-model="formState.category"
-                placeholder="Choose or create category"
-                create-item
-                variant="ghost"
-                :items="availableCategories"
-                class="w-full"
-                @create="addCategory"
-              />
-            </UFormField>
+                <UFormField
+                  label="Kirjeldus"
+                  name="description"
+                  :ui="{ label: 'text-muted' }"
+                >
+                  <UTextarea
+                    v-model="formState.description"
+                    placeholder="Add short description of the document"
+                    class="w-full"
+                    variant="ghost"
+                    autoresize
+                    :rows="1"
+                  />
+                </UFormField>
+                <UFormField
+                  label="Sisu"
+                  name="content"
+                  :ui="{ label: 'text-muted' }"
+                >
+                  <UTextarea
+                    v-model="formState.content"
+                    placeholder="Add content of the document"
+                    class="w-full"
+                    variant="ghost"
+                    autoresize
+                    :rows="1"
+                  />
+                </UFormField>
+              </UForm>
+            </template>
 
-            <UFormField
-              label="Kirjeldus"
-              name="description"
-              :ui="{ label: 'text-muted' }"
-            >
-              <UTextarea
-                v-model="formState.description"
-                placeholder="Add short description of the document"
-                class="w-full"
-                variant="ghost"
-                autoresize
-                :rows="1"
-              />
-            </UFormField>
-            <UFormField
-              label="Sisu"
-              name="content"
-              :ui="{ label: 'text-muted' }"
-            >
-              <UTextarea
-                v-model="formState.content"
-                placeholder="Add content of the document"
-                class="w-full"
-                variant="ghost"
-                autoresize
-                :rows="1"
-              />
-            </UFormField>
-          </UForm>
-        </div>
+            <template #related-quizzes>
+              <UPageList
+                :items="quizzesBySource"
+                class="grid grid-cols-1 gap-2 md:gap-3 mt-1"
+              >
+                <UPageCard
+                  v-for="quiz in quizzesBySource"
+                  :key="quiz.id"
+                  variant="soft"
+                  :highlight="quiz.id === currentQuiz?.id"
+                  :ui="{
+                    container: 'md:p-6',
+                    header: 'mb-2 font-medium',
+                    footer: 'flex space-x-2 pt-0 text-muted'
+                  }"
+                  @click="handleSetCurrentQuiz(quiz.id)"
+                >
+                  <template #header>
+                    {{ quiz.title }}
+                  </template>
 
-        <div class="flex flex-col pt-3 overflow-hidden">
-          <!-- No Quiz -->
+                  <template #footer />
+                </UPageCard>
+              </UPageList>
+            </template>
+          </UTabs>
+        </template>
+
+        <template #right>
           <div
             v-if="!currentQuiz && !isGenerating"
-            class="h-full py-8"
+            class="h-full"
           >
-            <UCard
-              variant="soft"
-              class="flex flex-col justify-center h-full py-8"
-              :ui="{
-                body: 'flex flex-col items-center gap-2 md:gap-4 justify-center h-full'
-              }"
-            >
-              <UIcon
-                name="i-lucide-brain-circuit"
-                class="text-4xl text-gray-400"
-              />
-              <h3 class="font-medium">Küsimused puuduvad</h3>
-              <UButton
-                size="lg"
-                class="mt-2"
-                icon="i-lucide-sparkles"
-                @click="handleGenerateQuiz"
-              >
-                Genereeri küsimused
-              </UButton>
-            </UCard>
+            <QuizEmptyState @generate-quiz="handleGenerateQuiz" />
           </div>
 
-          <!-- Generating Quiz -->
           <div
             v-else-if="isGenerating"
             class="h-full"
           >
-            <UCard
-              variant="soft"
-              class="flex flex-col justify-center h-full"
-              :ui="{
-                body: 'flex flex-col items-center gap-4 justify-center h-full'
-              }"
-            >
-              <UIcon
-                name="i-lucide-loader-2"
-                class="text-4xl text-primary animate-spin"
-              />
-              <h3 class="text-lg font-medium">Küsimuste genereerimine...</h3>
-              <p class="text-sm text-gray-500 text-center max-w-sm">
-                Palun oota, AI analüüsib materjali ja koostab küsimusi.
-              </p>
-            </UCard>
+            <QuizGeneratingState />
           </div>
 
           <div
             v-else-if="currentQuiz"
             class="h-full flex flex-col"
           >
-            <QuizEditingView
-              :quiz="currentQuiz"
-              @save-quiz="handleSaveQuiz"
-              @generate-quiz="handleGenerateQuiz"
-            />
+            <QuizEditingView @quiz-modified="handleQuizModified" />
           </div>
-        </div>
-      </div>
+        </template>
+      </TwoColumns>
     </template>
   </UDashboardPanel>
 </template>
