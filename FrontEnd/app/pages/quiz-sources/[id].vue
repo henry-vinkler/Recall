@@ -258,19 +258,27 @@ const getButtonLabel = (label: string) => {
                   variant="soft"
                   :highlight="quiz.id === currentQuiz?.id"
                   :ui="{
-                    container: 'md:p-6',
-                    header: 'mb-2 font-medium',
+                    container: 'md:px-6 md:py-4',
+                    body: ' ',
                     footer: 'flex space-x-2 pt-0 text-muted'
                   }"
                   @click="handleSetCurrentQuiz(quiz.id)"
                 >
-                  <template #header>
+                  <template #body>
                     {{ quiz.title }}
                   </template>
 
                   <template #footer />
                 </UPageCard>
               </UPageList>
+              <UButton
+                label="Uus küsimustik"
+                variant="ghost"
+                icon="i-heroicons-plus"
+                class="mt-3 py-2"
+                block
+                @click="handleGenerateQuiz"
+              />
             </template>
           </UTabs>
         </template>
