@@ -3,22 +3,22 @@ export const useQuizStore = defineStore('quiz', () => {
   const currentQuiz = ref<Quiz | null>(null)
   const isGenerating = ref(false)
   const isSaving = ref(false)
-  const isSaved = ref(false)
+  const isSaved = ref(true)
   const quizzes = ref<Quiz[]>([])
+  const quizzesBySource = ref<Quiz[]>([])
   const isLoading = ref(false)
 
   async function getAllQuizzes() {
-    try {
-      const data = await api.customFetch<Quiz[]>('/quiz')
-      quizzes.value = data
-    } catch (error) {
-      console.error('Error loading quizzes:', error)
-      quizzes.value = []
-      throw error
-    }
+    const data = await api.customFetch<Quiz[]>('/quiz')
+    quizzes.value = data
   }
 
-  async function loadQuizBySource(quizSourceId: string) {
+  async function getAllQuizzesBySource(quizSourceId: string) {
+    const data = await api.customFetch<Quiz[]>(`/quiz?quizSourceId=${quizSourceId}`)
+    quizzesBySource.value = data
+  }
+
+  async function getQuizBySource(quizSourceId: string) {
     try {
       const data = await api.customFetch<Quiz>(`/quiz/by-source/${quizSourceId}`)
       currentQuiz.value = data
@@ -36,9 +36,6 @@ export const useQuizStore = defineStore('quiz', () => {
       isLoading.value = true
       const data = await api.customFetch<Quiz>(`/quiz/${quizId}`)
       currentQuiz.value = data || null
-    } catch (error) {
-      console.error(`Error retrieving quiz by ID:${quizId}`, error)
-      throw error
     } finally {
       isLoading.value = false
     }
@@ -51,11 +48,11 @@ export const useQuizStore = defineStore('quiz', () => {
         method: 'POST',
         body: { quizSourceId, questionCount }
       })
+
       currentQuiz.value = data
-      isSaved.value = false
-    } catch (error) {
-      console.error(error instanceof Error ? error.message : 'Error generating quiz')
-      throw error
+      isSaved.value = true
+
+      await getAllQuizzesBySource(quizSourceId)
     } finally {
       isGenerating.value = false
     }
@@ -66,24 +63,23 @@ export const useQuizStore = defineStore('quiz', () => {
 
     isSaving.value = true
     try {
-      const savedQuiz = await api.customFetch<Quiz>('/quiz/save', {
-        method: 'POST',
+      const savedQuiz = await api.customFetch<Quiz>('/quiz/update', {
+        method: 'PUT',
         body: currentQuiz.value
       })
-
       currentQuiz.value = JSON.parse(JSON.stringify(savedQuiz))
       isSaved.value = true
-    } catch (error) {
-      console.error(error instanceof Error ? error.message : 'Error saving quiz')
-      throw error
     } finally {
       isSaving.value = false
     }
   }
 
+  function setCurrentQuiz(quizId: string) {
+    currentQuiz.value = quizzesBySource.value.find(q => q.id === quizId) || null
+  }
+
   function clearCurrentQuiz() {
     currentQuiz.value = null
-    isSaved.value = false
   }
 
   return {
@@ -92,12 +88,15 @@ export const useQuizStore = defineStore('quiz', () => {
     isSaving,
     isSaved,
     quizzes,
+    quizzesBySource,
     isLoading,
     getAllQuizzes,
-    loadQuizBySource,
+    getAllQuizzesBySource,
+    getQuizBySource,
     getQuizById,
     generateQuiz,
     saveQuiz,
+    setCurrentQuiz,
     clearCurrentQuiz
   }
 })
