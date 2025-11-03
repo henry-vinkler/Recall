@@ -46,13 +46,17 @@ export const useQuizStore = defineStore('quiz', () => {
     try {
       const data = await api.customFetch<Quiz>('/quiz/generate', {
         method: 'POST',
-        body: { quizSourceId, questionCount }
+        body: {
+          quizSourceId,
+          questionCount,
+          quizId: currentQuiz.value?.id,
+          title: currentQuiz.value?.title,
+          slug: currentQuiz.value?.slug
+        }
       })
 
       currentQuiz.value = data
-      isSaved.value = true
-
-      await getAllQuizzesBySource(quizSourceId)
+      isSaved.value = false
     } finally {
       isGenerating.value = false
     }
@@ -68,6 +72,7 @@ export const useQuizStore = defineStore('quiz', () => {
         body: currentQuiz.value
       })
       currentQuiz.value = JSON.parse(JSON.stringify(savedQuiz))
+      await getAllQuizzesBySource(savedQuiz.quizSourceId)
       isSaved.value = true
     } finally {
       isSaving.value = false

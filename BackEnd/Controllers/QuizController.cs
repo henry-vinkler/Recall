@@ -25,11 +25,13 @@ public class QuizController(
         var quizSource = await _quizSourceRepo.GetByIdAsync(request.QuizSourceId);
         if (quizSource == null) return NotFound($"Quiz source with ID {request.QuizSourceId} not found.");
 
-        var generatedQuiz = await _generator.GenerateQuiz(quizSource, request.QuestionCount);
+        var generatedQuiz = await _generator.GenerateQuiz(quizSource, request);
 
-        var createdQuiz = await _quizRepo.CreateQuizAsync(generatedQuiz);
+        var questions = QuizRepo.CreateQuestionsFromData(generatedQuiz.Questions, generatedQuiz.Id, isNew: true);
 
-        return CreatedAtAction(nameof(GetQuizById), new { id = createdQuiz.Id }, createdQuiz);
+        generatedQuiz.Questions = questions;
+
+        return CreatedAtAction(nameof(GetQuizById), new { id = generatedQuiz.Id }, generatedQuiz);
     }
 
     [HttpPut("update")]
@@ -38,14 +40,17 @@ public class QuizController(
         if (quiz == null) return BadRequest("Quiz data is required");
         if (!ModelState.IsValid) return BadRequest(ModelState);
 
-        try
+        var existingQuiz = await _quizRepo.GetByIdAsync(quiz.Id);
+
+        if (existingQuiz == null)
+        {
+            var createdQuiz = await _quizRepo.CreateQuizAsync(quiz);
+            return CreatedAtAction(nameof(GetQuizById), new { id = createdQuiz.Id }, createdQuiz);
+        }
+        else
         {
             var savedQuiz = await _quizRepo.UpdateQuizAsync(quiz);
             return Ok(savedQuiz);
-        }
-        catch (Exception ex)
-        {
-            return StatusCode(500, $"An error occurred while saving the quiz: {ex.Message}");
         }
     }
 

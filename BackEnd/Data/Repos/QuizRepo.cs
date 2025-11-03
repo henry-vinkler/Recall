@@ -35,8 +35,6 @@ public class QuizRepo(DataContext context)
     {
         ValidateQuizData(quiz);
 
-        quiz.Id = Guid.NewGuid();
-
         if (string.IsNullOrEmpty(quiz.Title))
         {
             quiz.Title = $"Quiz for {DateTime.UtcNow:yyyy-MM-dd HH:mm}";
@@ -121,7 +119,7 @@ public class QuizRepo(DataContext context)
         }
     }
 
-    private static List<Question> CreateQuestionsFromData(ICollection<Question> questionData, Guid quizId, bool isNew = true)
+    public static List<Question> CreateQuestionsFromData(ICollection<Question> questionData, Guid quizId, bool isNew = true)
     {
         var questions = new List<Question>();
 
