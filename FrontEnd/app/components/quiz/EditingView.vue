@@ -39,7 +39,7 @@ const handleUpdateQuestion = (updatedQuestion: Question, index: number) => {
   </h2>
 
   <div class="mt-5 mb-2 text-sm text-muted">Küsimused</div>
-  <div class="flex-1 min-h-0 h-full overflow-y-auto p-2">
+  <div class="flex-1 min-h-0 h-full overflow-y-auto">
     <QuizQuestionCard
       v-for="(question, index) in currentQuiz.questions"
       :key="question.id"

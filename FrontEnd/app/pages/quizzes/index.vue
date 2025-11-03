@@ -52,9 +52,9 @@ function startQuiz() {
     <template #body>
       <TwoColumns
         :ui="{
-          root: 'py-6',
-          left: '',
-          right: 'hidden md:block h-full mt-1 p-1 pt-0'
+          root: ' min-h-full',
+          left: 'overflow-y-auto py-4 px-2',
+          right: 'hidden md:block h-full py-4 px-2 overflow-y-auto'
         }"
       >
         <template #left>
@@ -77,7 +77,7 @@ function startQuiz() {
           <template v-else>
             <UPageList
               :items="quizzes"
-              class="grid grid-cols-1 gap-2 md:gap-3 mt-1"
+              class="grid grid-cols-1 gap-2 md:gap-3"
             >
               <UPageCard
                 v-for="quiz in quizzes"
