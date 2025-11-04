@@ -24,7 +24,7 @@ const handleUpdateQuestion = (updatedQuestion: Question, index: number) => {
 </script>
 
 <template>
-  <div class="mb-0.5 text-sm text-muted">Küsimustik</div>
+  <div class="mt-1 mb-0.5 text-sm text-muted">Küsimustik</div>
   <h2 class="text-xl font-semibold">
     <UTextarea
       :model-value="currentQuiz.title"

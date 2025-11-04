@@ -117,7 +117,7 @@ function startQuiz() {
         <template #right>
           <UPageCard
             v-if="!currentQuiz"
-            variant="outline"
+            variant="soft"
             class="flex flex-col items-center h-full py-8"
             :ui="{
               body: 'flex flex-col items-center gap-2 justify-center '

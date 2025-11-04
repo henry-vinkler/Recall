@@ -7,9 +7,9 @@ defineEmits<{
 <template>
   <UCard
     variant="soft"
-    class="flex flex-col justify-center h-full py-8"
+    class="flex flex-col justify-center h-full"
     :ui="{
-      body: 'flex flex-col items-center gap-2 md:gap-4 justify-center h-full'
+      body: 'flex flex-col items-center gap-2 md:gap-4 justify-center'
     }"
   >
     <UIcon

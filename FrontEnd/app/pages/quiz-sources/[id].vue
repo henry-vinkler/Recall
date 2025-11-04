@@ -161,7 +161,7 @@ const getButtonLabel = (label: string) => {
           <UTabs
             :items="tabItems"
             variant="link"
-            size="'sm"
+            size="sm"
             :ui="{
               trigger: 'grow',
               label: 'pl-2 text-sm',
@@ -264,7 +264,7 @@ const getButtonLabel = (label: string) => {
                   :highlight="quiz.id === currentQuiz?.id"
                   :ui="{
                     container: 'md:px-6 md:py-4',
-                    body: ' ',
+                    body: '',
                     footer: 'flex space-x-2 pt-0 text-muted'
                   }"
                   @click="handleSetCurrentQuiz(quiz.id)"
