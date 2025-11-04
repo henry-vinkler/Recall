@@ -16,6 +16,9 @@ public class QuizRepo(DataContext context)
                 .ThenInclude(q => q.Answers)
             .FirstOrDefaultAsync(q => q.Id == id);
 
+    public async Task<bool> ExistsAsync(Guid id) =>
+        await _context.Quizzes.AnyAsync(q => q.Id == id);
+
     public async Task<IEnumerable<Quiz>> GetAllAsync(Guid? quizSourceId)
     {
         var query = _context.Quizzes
@@ -56,41 +59,27 @@ public class QuizRepo(DataContext context)
 
     public async Task<Quiz> UpdateQuizAsync(Quiz quiz)
     {
-        var existingQuiz = await _context.Quizzes
-            .AsNoTracking()
-            .FirstOrDefaultAsync(q => q.Id == quiz.Id) ?? throw new KeyNotFoundException($"Quiz with ID {quiz.Id} not found");
-
         ValidateQuizData(quiz);
 
-        using var transaction = await _context.Database.BeginTransactionAsync();
+        await _context.Questions
+            .Where(q => q.QuizId == quiz.Id)
+            .ExecuteDeleteAsync();
 
-        try
-        {
-            await _context.Questions
-                .Where(q => q.QuizId == quiz.Id)
-                .ExecuteDeleteAsync();
+        var quizToUpdate = await _context.Quizzes
+            .FirstOrDefaultAsync(q => q.Id == quiz.Id) ?? throw new KeyNotFoundException($"Quiz with ID {quiz.Id} not found");
 
-            var quizToUpdate = await _context.Quizzes
-                .FirstOrDefaultAsync(q => q.Id == quiz.Id) ?? throw new KeyNotFoundException($"Quiz with ID {quiz.Id} not found");
-            quizToUpdate.Title = !string.IsNullOrEmpty(quiz.Title)
-                ? quiz.Title
-                : quizToUpdate.Title;
-            quizToUpdate.UpdatedAt = DateTime.UtcNow;
+        quizToUpdate.Title = !string.IsNullOrEmpty(quiz.Title)
+            ? quiz.Title
+            : quizToUpdate.Title;
+        quizToUpdate.UpdatedAt = DateTime.UtcNow;
 
-            var newQuestions = CreateQuestionsFromData(quiz.Questions, quiz.Id, isNew: false);
-            await _context.Questions.AddRangeAsync(newQuestions);
+        var newQuestions = CreateQuestionsFromData(quiz.Questions, quiz.Id, isNew: false);
+        await _context.Questions.AddRangeAsync(newQuestions);
 
-            await _context.SaveChangesAsync();
-            await transaction.CommitAsync();
+        await _context.SaveChangesAsync();
 
-            return await GetByIdAsync(quiz.Id)
-                ?? throw new InvalidOperationException("Failed to retrieve updated quiz");
-        }
-        catch
-        {
-            await transaction.RollbackAsync();
-            throw;
-        }
+        return await GetByIdAsync(quiz.Id)
+            ?? throw new InvalidOperationException("Failed to retrieve updated quiz");
     }
 
     private static void ValidateQuizData(Quiz quizData)
