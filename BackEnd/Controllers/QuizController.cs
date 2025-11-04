@@ -40,9 +40,9 @@ public class QuizController(
         if (quiz == null) return BadRequest("Quiz data is required");
         if (!ModelState.IsValid) return BadRequest(ModelState);
 
-        var existingQuiz = await _quizRepo.GetByIdAsync(quiz.Id);
+        var exists = await _quizRepo.ExistsAsync(quiz.Id);
 
-        if (existingQuiz == null)
+        if (!exists)
         {
             var createdQuiz = await _quizRepo.CreateQuizAsync(quiz);
             return CreatedAtAction(nameof(GetQuizById), new { id = createdQuiz.Id }, createdQuiz);

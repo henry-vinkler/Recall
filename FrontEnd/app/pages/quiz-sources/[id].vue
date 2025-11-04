@@ -5,7 +5,7 @@ import { useQuizStore } from '~/stores/quizStore'
 
 const route = useRoute()
 const quizStore = useQuizStore()
-const { setCurrentQuiz } = quizStore
+const { setCurrentQuiz, clearCurrentQuiz } = quizStore
 const { getQuizSourceBySlug } = useQuizSourceStore()
 const { isMobile } = useResponsive()
 
@@ -70,6 +70,11 @@ const createdAt = useDate(quizSource.value?.createdAt)
 const handleGenerateQuiz = async () => {
   if (!quizSource.value?.id) return
   await quizStore.generateQuiz(quizSource.value.id)
+}
+
+const handleGenerateNewQuiz = async () => {
+  clearCurrentQuiz()
+  await handleGenerateQuiz()
 }
 
 const handleSaveQuiz = async () => {
@@ -277,7 +282,7 @@ const getButtonLabel = (label: string) => {
                 icon="i-heroicons-plus"
                 class="mt-3 py-2"
                 block
-                @click="handleGenerateQuiz"
+                @click="handleGenerateNewQuiz"
               />
             </template>
           </UTabs>
