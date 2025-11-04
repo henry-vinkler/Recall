@@ -1,9 +1,22 @@
 <script setup lang="ts">
 import type { TableColumn, TableRow } from '@nuxt/ui'
 
+interface FilterProps {
+  filter?: string
+  categories?: string
+}
+
+const props = defineProps<{
+  filterProps: FilterProps
+}>()
+
+const { quizSources, isLoading } = storeToRefs(useQuizSourceStore())
 const { trimText } = useTextTrimming()
 
-const { quizSources } = storeToRefs(useQuizSourceStore())
+const table = useTemplateRef('table')
+const globalFilter = ref(props.filterProps.filter || '')
+
+const rowSelection = ref<Record<string, boolean>>({})
 
 const columnItems: TableColumn<QuizSource>[] = [
   {
@@ -33,16 +46,37 @@ const columnItems: TableColumn<QuizSource>[] = [
   }
 ]
 
-const rowSelection = ref<Record<string, boolean>>({})
-
 async function onSelect(row: TableRow<QuizSource>) {
   // row.toggleSelected(!row.getIsSelected())
   await navigateTo('/quiz-sources/' + row.original.slug)
 }
+
+watch(
+  () => props.filterProps.filter,
+  newFilter => (globalFilter.value = newFilter || '')
+)
+
+watch(
+  () => props.filterProps.categories,
+  (newVal) => {
+    if (!table?.value?.tableApi) return
+
+    const statusColumn = table.value.tableApi.getColumn('category')
+    if (!statusColumn) return
+
+    if (newVal === 'Kõik') {
+      statusColumn.setFilterValue(undefined)
+    } else {
+      statusColumn.setFilterValue(newVal)
+    }
+  }
+)
 </script>
 
 <template>
   <UTable
+    ref="table"
+    v-model:global-filter="globalFilter"
     v-model:row-selection="rowSelection"
     :columns="columnItems"
     :rows="[]"
@@ -56,6 +90,8 @@ async function onSelect(row: TableRow<QuizSource>) {
       th: 'py-2 first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
       td: 'border-b border-default'
     }"
+    sticky="header"
+    :loading="isLoading"
     @select="onSelect"
   />
 </template>
