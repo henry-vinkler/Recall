@@ -22,7 +22,7 @@ export function useQuizSourceForm(
 
   watch(
     categories,
-    (newCategories) => {
+    newCategories => {
       const uniqueCategories = [
         ...new Set([...availableCategories.value, ...newCategories])
       ]

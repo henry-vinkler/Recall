@@ -6,7 +6,7 @@ export default withNuxt({
     'vue/no-multiple-template-root': 'off',
     'vue/max-attributes-per-line': ['error', { singleline: 3 }],
     'vue/singleline-html-element-content-newline': 'off',
-    'arrow-parens': 'off',
+    '@stylistic/arrow-parens': ['warn', 'as-needed'],
     '@stylistic/operator-linebreak': ['error', 'before', { overrides: { '=': 'after' } }],
     '@typescript-eslint/no-unused-vars': ['warn', { varsIgnorePattern: 'props' }]
   }
