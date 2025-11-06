@@ -1,10 +1,11 @@
 <script setup lang="ts">
 const toast = useToast()
-const { loadQuizSources } = useQuizSourceStore()
+const { loadQuizSources, loadCategories } = useQuizSourceStore()
 const open = ref(false)
 
 onMounted(async () => {
   await loadQuizSources()
+  await loadCategories()
 
   const cookie = useCookie('cookie-consent')
   if (cookie.value === 'accepted') {
