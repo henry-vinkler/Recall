@@ -8,6 +8,15 @@ const { getQuizById } = store
 
 const { isMobile } = useResponsive()
 
+const searchQuery = ref('')
+
+const filteredQuizzes = computed(() => {
+  if (!searchQuery.value) return quizzes.value
+
+  const query = searchQuery.value.toLowerCase()
+  return quizzes.value.filter(quiz => quiz.title.toLowerCase().includes(query))
+})
+
 onMounted(async () => {
   if (quizzes.value.length === 0) await store.getAllQuizzes()
 })
@@ -44,49 +53,89 @@ function startQuiz() {
         <template #leading><UDashboardSidebarCollapse /></template>
       </UDashboardNavbar>
 
-      <UDashboardToolbar>
-        <template #left> Filtering and sorting options can go here </template>
+      <UDashboardToolbar
+        :ui="{
+          root: 'pt-5 pb-1 border-none',
+          left: 'w-full'
+        }"
+      >
+        <template #left>
+          <UInput
+            v-model="searchQuery"
+            placeholder="Otsi..."
+            variant="outline"
+            class="w-full sm:w-53"
+          >
+            <template #trailing>
+              <UButton
+                v-if="searchQuery"
+                icon="i-lucide-x"
+                color="neutral"
+                variant="link"
+                :padded="false"
+                @click="searchQuery = ''"
+              />
+            </template>
+          </UInput>
+        </template>
       </UDashboardToolbar>
     </template>
 
     <template #body>
       <TwoColumns
         :ui="{
-          root: ' min-h-full',
-          left: 'overflow-y-auto py-4 px-2',
-          right: 'hidden md:block h-full py-4 px-2 overflow-y-auto'
+          root: 'min-h-full',
+          left: 'h-full overflow-y-auto py-4',
+          right: 'hidden md:block h-full py-4 overflow-y-auto'
         }"
       >
         <template #left>
           <UCard
             v-if="!quizzes.length"
-            variant="subtle"
+            variant="soft"
             :ui="{
-              body: 'h-72 flex flex-col items-center justify-center text-center gap-3'
+              root: 'flex flex-col items-center h-full',
+              body: 'flex flex-1 flex-col items-center justify-center text-center gap-3'
             }"
           >
             <UIcon
               name="i-lucide-brain-circuit"
               class="w-10 h-10 opacity-60 -scale-x-100"
             />
+            <p class="text-sm text-muted">Ühtegi küsimustikku ei ole saadaval</p>
+            <QuizSourceAddModal />
+          </UCard>
+
+          <UCard
+            v-else-if="searchQuery && !filteredQuizzes.length"
+            variant="soft"
+            :ui="{
+              root: 'flex flex-col items-center h-full',
+              body: 'flex flex-1 flex-col items-center justify-center text-center gap-3'
+            }"
+          >
+            <UIcon
+              name="i-lucide-search-x"
+              class="w-10 h-10 opacity-60"
+            />
             <p class="text-sm text-muted">
-              Ühtegi küsimustikku ei ole saadaval. Loo uus küsimustik.
+              Otsingule "{{ searchQuery }}" ei leitud ühtegi küsimustikku.
             </p>
           </UCard>
 
           <template v-else>
             <UPageList
-              :items="quizzes"
-              class="grid grid-cols-1 gap-2 md:gap-3"
+              :items="filteredQuizzes"
+              class="grid grid-cols-1 gap-2 md:gap-3 mx-0.5"
             >
               <UPageCard
-                v-for="quiz in quizzes"
+                v-for="quiz in filteredQuizzes"
                 :key="quiz.id"
                 variant="soft"
                 :highlight="quiz.id === currentQuiz?.id"
                 :ui="{
                   container: 'sm:px-6 sm:py-4',
-                  header: 'mb-2 font-medium',
+                  header: 'mb-1 font-medium',
                   footer: 'flex space-x-2 pt-0 text-muted'
                 }"
                 @click="selectQuiz(String(quiz.id))"
@@ -98,7 +147,7 @@ function startQuiz() {
                 <template #footer>
                   <UBadge
                     variant="outline"
-                    color="neutral"
+                    color="info"
                   >
                     Kategooria nimi
                   </UBadge>
