@@ -65,14 +65,20 @@ export const useQuizStore = defineStore('quiz', () => {
   async function saveQuiz() {
     if (!currentQuiz.value) return
 
+    const index = quizzes.value.findIndex(q => q.id === currentQuiz.value?.id)
+    const sourceindex = quizzesBySource.value.findIndex(
+      q => q.id === currentQuiz.value?.id
+    )
+
     isSaving.value = true
     try {
       const savedQuiz = await api.customFetch<Quiz>('/quiz/update', {
         method: 'PUT',
         body: currentQuiz.value
       })
-      currentQuiz.value = JSON.parse(JSON.stringify(savedQuiz))
-      await getAllQuizzesBySource(savedQuiz.quizSourceId)
+      currentQuiz.value = savedQuiz
+      quizzesBySource.value[sourceindex] = savedQuiz
+      quizzes.value[index] = savedQuiz
       isSaved.value = true
     } finally {
       isSaving.value = false
