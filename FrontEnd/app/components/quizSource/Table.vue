@@ -1,21 +1,12 @@
 <script setup lang="ts">
 import type { TableColumn, TableRow } from '@nuxt/ui'
 
-interface FilterProps {
-  filter?: string
-  categories?: string
-}
-
-const props = defineProps<{
-  filterProps: FilterProps
-}>()
-
-const { quizSources, isLoading } = storeToRefs(useQuizSourceStore())
+const { quizSources, isLoading, categories } = storeToRefs(useQuizSourceStore())
 const { trimText } = useTextTrimming()
 
 const table = useTemplateRef('table')
-const globalFilter = ref(props.filterProps.filter || '')
-
+const filter = ref('')
+const selectedCategories = ref('')
 const rowSelection = ref<Record<string, boolean>>({})
 
 const columnItems: TableColumn<QuizSource>[] = [
@@ -37,7 +28,8 @@ const columnItems: TableColumn<QuizSource>[] = [
   },
   {
     accessorKey: 'category',
-    header: 'Kategooria'
+    header: 'Kategooria',
+    cell: ({ row }) => trimText(row.original.category, 20)
   },
   {
     accessorKey: 'createdAt',
@@ -52,34 +44,60 @@ async function onSelect(row: TableRow<QuizSource>) {
 }
 
 watch(
-  () => props.filterProps.filter,
-  newFilter => (globalFilter.value = newFilter || '')
-)
-
-watch(
-  () => props.filterProps.categories,
-  (newVal) => {
+  () => selectedCategories.value,
+  newVal => {
     if (!table?.value?.tableApi) return
 
-    const statusColumn = table.value.tableApi.getColumn('category')
-    if (!statusColumn) return
-
-    if (newVal === 'Kõik') {
-      statusColumn.setFilterValue(undefined)
-    } else {
-      statusColumn.setFilterValue(newVal)
-    }
+    const categoryColumn = table.value.tableApi.getColumn('category')
+    if (!categoryColumn) return
+    categoryColumn.setFilterValue(newVal)
   }
 )
 </script>
 
 <template>
+  <div class="flex flex-wrap sm:flex-nowrap px-0 gap-4">
+    <UFieldGroup class="flex sm:w-53 w-full">
+      <UButton
+        v-if="selectedCategories"
+        icon="i-lucide-x"
+        color="neutral"
+        variant="outline"
+        :padded="false"
+        @click="selectedCategories = ''"
+      />
+      <USelectMenu
+        v-model="selectedCategories"
+        placeholder="Kategooria"
+        :items="categories"
+        class="flex-1"
+      />
+    </UFieldGroup>
+
+    <UInput
+      v-model="filter"
+      variant="outline"
+      placeholder="Filter..."
+      class="sm:w-53 w-full"
+    >
+      <template #trailing>
+        <UButton
+          v-if="filter"
+          icon="i-lucide-x"
+          color="neutral"
+          variant="link"
+          :padded="false"
+          @click="filter = ''"
+        />
+      </template>
+    </UInput>
+  </div>
+
   <UTable
     ref="table"
-    v-model:global-filter="globalFilter"
+    v-model:global-filter="filter"
     v-model:row-selection="rowSelection"
     :columns="columnItems"
-    :rows="[]"
     :data="quizSources"
     class="h-full"
     :ui="{
