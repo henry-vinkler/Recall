@@ -68,7 +68,7 @@ function handlePrimaryAction() {
           <UCard
             variant="outline"
             :ui="{
-              root: 'md:max-w-2xl md:min-w-lg',
+              root: 'md:max-w-xl md:min-w-lg',
               header: 'flex items-baseline gap-4',
               body: 'py-6 md:py-8'
             }"

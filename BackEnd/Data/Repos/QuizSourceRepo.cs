@@ -84,4 +84,12 @@ public class QuizSourceRepo(DataContext context)
     }
 
     public async Task<bool> ExistsAsync(Guid id) => await _context.QuizSource.AnyAsync(x => x.Id == id);
+
+    public async Task<IEnumerable<string>> GetCategories()
+    {
+        return await _context.QuizSource
+            .Select(qs => qs.Category)
+            .Distinct()
+            .ToListAsync();
+    }
 }

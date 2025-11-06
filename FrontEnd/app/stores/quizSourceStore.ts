@@ -6,27 +6,29 @@ export const useQuizSourceStore = defineStore('quizSource', () => {
   const quizSources = ref<QuizSource[]>([])
   const isLoading = ref(false)
   const isLoaded = ref(false)
-  const categories = computed(() =>
-    quizSources.value.map((source: QuizSource) => source.category)
-  )
+  const categories = ref<string[]>([])
+
+  const loadCategories = async () => {
+    const data = await api.customFetch<string[]>('quizsource/categories')
+
+    categories.value = data ?? []
+  }
 
   const getQuizSourceBySlug = (slug: string) =>
     quizSources.value.find((source: QuizSource) => source.slug === slug)
 
-  const loadQuizSources = async (): Promise<void> => {
+  const loadQuizSources = async () => {
     if (isLoading.value) return
     isLoading.value = true
 
     try {
       const data = await api.customFetch<QuizSource[]>('quizsource')
       quizSources.value = data
-    } catch (error) {
-      console.error(error instanceof Error ? error.message : 'Error loading quiz sources')
-      throw error
     } finally {
       isLoading.value = false
     }
   }
+
   const getAll = async (force = false) => {
     if (isLoaded.value && !force) return
     const data = await api.customFetch<QuizSource[]>('quizsource')
@@ -40,7 +42,8 @@ export const useQuizSourceStore = defineStore('quizSource', () => {
       body: source
     })
 
-    quizSources.value.push(savedQuizSource)
+    quizSources.value = [...quizSources.value, savedQuizSource]
+    categories.value = [...new Set([...categories.value, savedQuizSource.category])]
     return savedQuizSource
   }
 
@@ -71,8 +74,10 @@ export const useQuizSourceStore = defineStore('quizSource', () => {
   return {
     quizSources,
     isLoaded,
+    isLoading,
     getAll,
     categories,
+    loadCategories,
     loadQuizSources,
     getQuizSourceBySlug,
     addQuizSource,

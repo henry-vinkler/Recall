@@ -153,7 +153,7 @@ const getButtonLabel = (label: string) => {
       <TwoColumns
         :ui="{
           root: 'md:min-h-full ',
-          left: 'pt-0  overflow-auto',
+          left: 'pt-0 overflow-auto',
           right: 'px-2 overflow-auto'
         }"
       >
@@ -165,7 +165,7 @@ const getButtonLabel = (label: string) => {
             :ui="{
               trigger: 'grow',
               label: 'pl-2 text-sm',
-              content: 'px-2'
+              content: ''
             }"
             class="gap-4 w-full"
           >
@@ -255,7 +255,7 @@ const getButtonLabel = (label: string) => {
             <template #related-quizzes>
               <UPageList
                 :items="quizzesBySource"
-                class="grid grid-cols-1 gap-2 md:gap-3 mt-1"
+                class="grid grid-cols-1 gap-2 md:gap-3 mt-1 mx-0.5"
               >
                 <UPageCard
                   v-for="quiz in quizzesBySource"
@@ -305,7 +305,7 @@ const getButtonLabel = (label: string) => {
 
           <div
             v-else-if="currentQuiz"
-            class="h-full flex flex-col"
+            class="h-full flex flex-col mt-1.5"
           >
             <QuizEditingView @quiz-modified="handleQuizModified" />
           </div>

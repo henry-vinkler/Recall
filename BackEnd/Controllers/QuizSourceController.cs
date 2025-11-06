@@ -6,7 +6,7 @@ using RecallApi.Models.Classes;
 namespace RecallApi.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/quizsource")]
 public class QuizSourceController(QuizSourceRepo quizSourceRepo) : ControllerBase
 {
     private readonly QuizSourceRepo _quizSourceRepo = quizSourceRepo;
@@ -29,6 +29,12 @@ public class QuizSourceController(QuizSourceRepo quizSourceRepo) : ControllerBas
         }
 
         return Ok(quizSource);
+    }
+    [HttpGet("categories")]
+    public async Task<ActionResult<QuizSourceDocument>> GetCategories()
+    {
+        var categories = await _quizSourceRepo.GetCategories();
+        return Ok(categories);
     }
 
     [HttpPost]
