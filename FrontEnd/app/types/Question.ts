@@ -3,4 +3,5 @@ export type Question = {
   text: string
   answers: Answer[]
   quizId?: string
+  explanation?: string
 }

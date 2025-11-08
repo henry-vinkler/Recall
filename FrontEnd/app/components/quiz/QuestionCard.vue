@@ -14,6 +14,11 @@ function setQuestionText(newText: string) {
   questionModel.value = { ...questionModel.value, text: newText }
 }
 
+function setExplanation(newExplanation: string) {
+  if (!questionModel.value) return
+  questionModel.value = { ...questionModel.value, explanation: newExplanation }
+}
+
 function setAnswerText(answerId: string, newText: string) {
   if (!questionModel.value) return
   const updatedAnswers = questionModel.value.answers.map(answer =>
@@ -94,5 +99,32 @@ function toggleAnswerCorrect(answerId: string) {
         </div>
       </UCard>
     </div>
+
+    <template #footer>
+      <div class="pt-2">
+        <div class="text-sm text-muted mb-2 flex items-center gap-2">
+          <UIcon
+            name="i-lucide-lightbulb"
+            class="size-4"
+          />
+          Selgitus õigele vastusele
+        </div>
+        <UCard
+          class="transition-transform hover:outline-1 hover:outline-gray-300"
+          :ui="{ body: 'py-3 sm:py-3' }"
+        >
+          <UTextarea
+            :model-value="question.explanation || ''"
+            autoresize
+            :rows="1"
+            variant="none"
+            :ui="{ base: 'text-m p-1' }"
+            class="w-full p-0 resize-none outline-none"
+            placeholder="Lisa siia selgitus..."
+            @update:model-value="setExplanation($event)"
+          />
+        </UCard>
+      </div>
+    </template>
   </UCard>
 </template>

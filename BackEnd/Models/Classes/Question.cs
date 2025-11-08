@@ -13,6 +13,8 @@ public class Question
     [Required]
     public ICollection<Answer> Answers { get; set; } = new List<Answer>();
 
+    public string Explanation { get; set; } = string.Empty;
+
     public Guid QuizId { get; set; }
 
     [JsonIgnore]
