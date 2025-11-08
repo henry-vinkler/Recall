@@ -56,6 +56,7 @@ export const useQuizStore = defineStore('quiz', () => {
       })
 
       currentQuiz.value = data
+      quizzesBySource.value.push(data)
       isSaved.value = false
     } finally {
       isGenerating.value = false
