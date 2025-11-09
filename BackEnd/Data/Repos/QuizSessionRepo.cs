@@ -14,7 +14,10 @@ public class QuizSessionRepo(DataContext context, QuizRepo quizRepo)
     public async Task<QuizSession?> StartAsync(Guid quizId, Guid userId)
     {
         var quiz = await _quizRepo.GetByIdAsync(quizId);
+<<<<<<< HEAD
 
+=======
+>>>>>>> 570a022 (WIP: feat: backend part done)
         if (quiz == null)
             return null;
 
@@ -29,4 +32,8 @@ public class QuizSessionRepo(DataContext context, QuizRepo quizRepo)
         await _context.SaveChangesAsync();
         return session;
     }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> 570a022 (WIP: feat: backend part done)

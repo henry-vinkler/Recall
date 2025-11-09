@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RecallApi.Data.Repos;
@@ -7,6 +8,14 @@ using RecallApi.Utils;
 namespace RecallApi.Controllers;
 
 [Authorize]
+=======
+using Microsoft.AspNetCore.Mvc;
+using RecallApi.Data.Repos;
+using RecallApi.Dtos;
+
+namespace RecallApi.Controllers;
+
+>>>>>>> 570a022 (WIP: feat: backend part done)
 [ApiController]
 [Route("api/quiz-sessions")]
 public class QuizSessionsController(QuizSessionRepo sessionRepo) : ControllerBase
@@ -16,6 +25,7 @@ public class QuizSessionsController(QuizSessionRepo sessionRepo) : ControllerBas
     [HttpPost("start")]
     public async Task<ActionResult<StartQuizSessionResponse>> Start([FromBody] StartQuizSessionRequest body)
     {
+<<<<<<< HEAD
         try
         {
             var userId = User.GetCurrentUserId();
@@ -34,5 +44,16 @@ public class QuizSessionsController(QuizSessionRepo sessionRepo) : ControllerBas
         {
             return BadRequest(new { message = ex.Message });
         }
+=======
+        var session = await _sessionRepo.StartAsync(body.QuizId, body.UserId);
+        if (session == null)
+            return NotFound();
+
+        return Ok(new StartQuizSessionResponse
+        {
+            SessionId = session.Id,
+            CreatedAt = session.CreatedAt
+        });
+>>>>>>> 570a022 (WIP: feat: backend part done)
     }
 }
