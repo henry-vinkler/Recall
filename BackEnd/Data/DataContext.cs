@@ -1,6 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using RecallApi.Models.Classes;
+<<<<<<< HEAD
 using RecallApi.Services;
+=======
+using RecallApi.Models.Enums;
+>>>>>>> 3b9aa47 (WIP: feat: backend part done)
 using RecallApi.Utils;
 
 namespace RecallApi.Data;
@@ -12,6 +16,8 @@ public class DataContext(DbContextOptions options) : DbContext(options)
     public DbSet<Quiz> Quizzes { get; set; }
     public DbSet<Question> Questions { get; set; }
     public DbSet<Answer> Answers { get; set; }
+    public DbSet<QuizSession> QuizSessions { get; set; }
+    public DbSet<AnswerAttempt> AnswerAttempts { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -79,6 +85,14 @@ public class DataContext(DbContextOptions options) : DbContext(options)
                   .OnDelete(DeleteBehavior.Cascade);
         });
 
+        modelBuilder.Entity<QuizSession>(entity =>
+        {
+            entity.HasMany(s => s.AnswerAttempts)
+                  .WithOne(a => a.QuizSession!)
+                  .HasForeignKey(a => a.QuizSessionId);
+        });
+
+
 
         var basicUser = new User
         {
@@ -96,6 +110,7 @@ public class DataContext(DbContextOptions options) : DbContext(options)
         var sampleQuizId = Guid.Parse("33333333-3333-3333-3333-333333333333");
         var question1Id = Guid.Parse("44444444-4444-4444-4444-444444444444");
         var question2Id = Guid.Parse("55555555-5555-5555-5555-555555555555");
+        var demoUserId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
 
         modelBuilder.Entity<QuizSourceDocument>().HasData(
                 new QuizSourceDocument
@@ -162,11 +177,31 @@ public class DataContext(DbContextOptions options) : DbContext(options)
                 new Answer { Id = Guid.NewGuid(), Text = "1914", IsCorrect = false, QuestionId = question1Id },
                 new Answer { Id = Guid.NewGuid(), Text = "1916", IsCorrect = false, QuestionId = question1Id },
 
+<<<<<<< HEAD
                 // Answers for Question 2 (Australia capital)
                 new Answer { Id = Guid.NewGuid(), Text = "Sydney", IsCorrect = false, QuestionId = question2Id },
                 new Answer { Id = Guid.NewGuid(), Text = "Melbourne", IsCorrect = false, QuestionId = question2Id },
                 new Answer { Id = Guid.NewGuid(), Text = "Canberra", IsCorrect = true, QuestionId = question2Id },
                 new Answer { Id = Guid.NewGuid(), Text = "Perth", IsCorrect = false, QuestionId = question2Id }
             );
+=======
+            // Answers for Question 2 (Australia capital)
+            new Answer { Id = Guid.NewGuid(), Text = "Sydney", IsCorrect = false, QuestionId = question2Id },
+            new Answer { Id = Guid.NewGuid(), Text = "Melbourne", IsCorrect = false, QuestionId = question2Id },
+            new Answer { Id = Guid.NewGuid(), Text = "Canberra", IsCorrect = true, QuestionId = question2Id },
+            new Answer { Id = Guid.NewGuid(), Text = "Perth", IsCorrect = false, QuestionId = question2Id }
+        );
+
+        modelBuilder.Entity<User>().HasData(new User
+        {
+            Id = demoUserId,
+            FirstName = "Demo",
+            LastName = "User",
+            Email = "demo@example.com",
+            Role = UserRole.Basic,
+            CreatedAt = DateTime.UtcNow,
+            IsActive = true
+        });
+>>>>>>> 3b9aa47 (WIP: feat: backend part done)
     }
 }

@@ -50,7 +50,11 @@ builder.Services
     .AddDbContext<DataContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("Default")))
     .AddScoped<QuizSourceRepo>()
     .AddScoped<QuizRepo>()
+<<<<<<< HEAD
     .AddScoped<UserRepo>();
+=======
+    .AddScoped<QuizSessionRepo>();
+>>>>>>> 3b9aa47 (WIP: feat: backend part done)
 
 builder.Services.AddCors(o => o.AddPolicy("Development", builder =>
     {
