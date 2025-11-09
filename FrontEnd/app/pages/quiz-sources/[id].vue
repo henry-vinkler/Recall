@@ -31,10 +31,7 @@ onMounted(async () => {
   if (quizSource.value?.id) {
     await quizStore.getAllQuizzesBySource(quizSource.value.id)
     if (quizzesBySource.value.length > 0 && !currentQuiz.value) {
-      const firstQuizId = quizzesBySource.value[0]?.id
-      if (firstQuizId) {
-        setCurrentQuiz(firstQuizId)
-      }
+      setCurrentQuiz(quizzesBySource.value[0]!.id)
     }
   }
 })
