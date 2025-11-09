@@ -26,7 +26,6 @@ export const useApi = () => {
       })
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
-      // Handle 401 Unauthorized
       if (error?.response?.status === 401) {
         tokenManager.removeToken()
         if (
@@ -37,7 +36,6 @@ export const useApi = () => {
         }
       }
 
-      // Re-throw error for component handling
       throw error
     }
   }

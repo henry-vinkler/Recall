@@ -3,14 +3,9 @@ using RecallApi.Models.Classes;
 
 namespace RecallApi.Data.Repos;
 
-public class UserRepo
+public class UserRepo(DataContext context)
 {
-    private readonly DataContext _context;
-
-    public UserRepo(DataContext context)
-    {
-        _context = context;
-    }
+    private readonly DataContext _context = context;
 
     public async Task<User?> GetByEmailAsync(string email)
     {
