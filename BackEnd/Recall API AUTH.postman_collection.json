@@ -1,10 +1,11 @@
 {
 	"info": {
-		"_postman_id": "recall-api-collection-001",
-		"name": "Recall API 2",
+		"_postman_id": "aeceebea-d016-443c-a487-d8603da94f15",
+		"name": "Recall API AUTH",
 		"description": "API test collection for the Recall Quiz application backend. This collection includes authentication, quiz management, and quiz source endpoints with environment variables and automated tests.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "recall-api"
+		"_exporter_id": "48330172",
+		"_collection_link": "https://thetoom-5764648.postman.co/workspace/aadu's-Workspace~c03b6290-4031-43ef-8a24-cf9343c2d68c/collection/48330172-aeceebea-d016-443c-a487-d8603da94f15?action=share&source=collection_link&creator=48330172"
 	},
 	"item": [
 		{
@@ -236,6 +237,16 @@
 						}
 					],
 					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "GET",
 						"header": [],
 						"url": {
@@ -274,7 +285,9 @@
 									"    pm.environment.set(\"quiz_source_id\", jsonData.id);",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						},
 						{
@@ -284,11 +297,23 @@
 									"const timestamp = Date.now();",
 									"pm.environment.set(\"quiz_source_title\", `Test Quiz Source ${timestamp}`);"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
 					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "POST",
 						"header": [
 							{
@@ -298,7 +323,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"title\": \"{{quiz_source_title}}\",\n    \"description\": \"A test quiz source for API testing\",\n    \"content\": \"JavaScript is a programming language. Variables can be declared with let, const, or var. Functions can be defined using the function keyword or arrow syntax. Arrays are used to store multiple values. Objects store key-value pairs. The DOM represents the HTML document structure.\",\n    \"slug\": \"\"\n}",
+							"raw": "{\n    \"title\": \"{{quiz_source_title}}\",\n    \"description\": \"A test quiz source for API testing\",\n    \"category\": \"Random\",\n    \"content\": \"JavaScript is a programming language. Variables can be declared with let, const, or var. Functions can be defined using the function keyword or arrow syntax. Arrays are used to store multiple values. Objects store key-value pairs. The DOM represents the HTML document structure.\",\n    \"slug\": \"\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -340,6 +365,16 @@
 						}
 					],
 					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "GET",
 						"header": [],
 						"url": {
@@ -377,6 +412,16 @@
 						}
 					],
 					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "PUT",
 						"header": [
 							{
@@ -423,6 +468,16 @@
 						}
 					],
 					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "HEAD",
 						"header": [],
 						"url": {
@@ -455,6 +510,16 @@
 						}
 					],
 					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "DELETE",
 						"header": [],
 						"url": {
@@ -511,6 +576,16 @@
 						}
 					],
 					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "POST",
 						"header": [
 							{
@@ -562,6 +637,62 @@
 						}
 					],
 					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/quiz",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"quiz"
+							]
+						},
+						"description": "Get all quizzes, optionally filtered by quiz source.\n\n**Query Parameters:**\n- quizSourceId (guid, optional): Filter by quiz source ID\n\n**Success Response (200):**\n- Returns array of quiz objects"
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Categories",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is an array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "GET",
 						"header": [],
 						"url": {
@@ -598,6 +729,16 @@
 						}
 					],
 					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "GET",
 						"header": [],
 						"url": {
@@ -641,6 +782,16 @@
 						}
 					],
 					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "GET",
 						"header": [],
 						"url": {
@@ -683,6 +834,16 @@
 						}
 					],
 					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "GET",
 						"header": [],
 						"url": {
@@ -722,6 +883,16 @@
 						}
 					],
 					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "POST",
 						"header": [
 							{
@@ -774,6 +945,16 @@
 						}
 					],
 					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "PUT",
 						"header": [
 							{
@@ -886,6 +1067,16 @@
 				{
 					"name": "Get Quiz Leaderboard",
 					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "GET",
 						"header": [],
 						"url": {
@@ -1027,6 +1218,16 @@
 				{
 					"name": "Get Quiz Categories",
 					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "GET",
 						"header": [],
 						"url": {
@@ -1045,6 +1246,16 @@
 				{
 					"name": "Search Quiz Sources",
 					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "GET",
 						"header": [],
 						"url": {
@@ -1136,11 +1347,22 @@
 			"description": "Future API endpoints planned for development. These endpoints are not yet implemented but are included for planning and documentation purposes."
 		}
 	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{auth_token}}",
+				"type": "string"
+			}
+		]
+	},
 	"event": [
 		{
 			"listen": "prerequest",
 			"script": {
 				"type": "text/javascript",
+				"requests": {},
 				"exec": [
 					"// Global pre-request script",
 					"console.log('Request to:', pm.request.url);"
@@ -1151,6 +1373,7 @@
 			"listen": "test",
 			"script": {
 				"type": "text/javascript",
+				"requests": {},
 				"exec": [
 					"// Global test script",
 					"pm.test(\"Response has valid JSON\", function () {",
@@ -1165,8 +1388,7 @@
 	"variable": [
 		{
 			"key": "base_url",
-			"value": "http://localhost:5000/api",
-			"type": "string"
+			"value": "http://localhost:5000/api"
 		}
 	]
 }
