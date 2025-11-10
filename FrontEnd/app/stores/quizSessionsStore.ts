@@ -137,6 +137,12 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
     resetQuestionState()
   }
 
+  function setSession(sessionId: string, createdAt: string) {
+    if (!quiz.value) return
+    quiz.value.sessionId = sessionId
+    quiz.value.sessionStartedAt = createdAt
+  }
+
   return {
     // State
     quiz,
@@ -161,6 +167,7 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
     getHighlightColor,
 
     // Actions
+    setSession,
     loadByQuizId,
     selectAnswer,
     submitAnswer,
