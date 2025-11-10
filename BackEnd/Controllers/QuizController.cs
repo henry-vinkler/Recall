@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using RecallApi.Data.Repos;
 using RecallApi.Dtos;
 using RecallApi.Models.Classes;
@@ -6,6 +7,7 @@ using RecallApi.Services;
 
 namespace RecallApi.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/quiz")]
 public class QuizController(
