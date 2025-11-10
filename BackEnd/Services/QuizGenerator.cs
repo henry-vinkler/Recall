@@ -31,6 +31,8 @@ public class QuizGenerator(ChatClient chatClient)
                 - Other answers must have ""isCorrect"": false.
                 - The correct asnwers must be in a random spot for each question.
                 - If the material does not contain enough information to answer a question, make up a plausible question and answer.
+                - Create an explanation for each correct answer.
+                - The explanation should be clear, concise, educational, and not have any direct references to the source material.
                 - Base the questions and answers on the following material:
 
                 {material}"
@@ -47,6 +49,7 @@ public class QuizGenerator(ChatClient chatClient)
                 ""type"": ""object"",
                 ""properties"": {{
                 ""Text"": {{ ""type"": ""string"" }},
+                ""Explanation"": {{ ""type"": ""string"" }},
                 ""Answers"": {{
                     ""type"": ""array"",
                     ""items"": {{
@@ -62,7 +65,7 @@ public class QuizGenerator(ChatClient chatClient)
                     ""maxItems"": 4
                 }}
                 }},
-                ""required"": [""Text"", ""Answers""],
+                ""required"": [""Text"", ""Answers"", ""Explanation""],
                 ""additionalProperties"": false
             }},
             ""minItems"": {questionCnt},
