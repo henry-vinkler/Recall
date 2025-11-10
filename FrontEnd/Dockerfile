@@ -4,11 +4,9 @@ RUN npm install -g pnpm
 WORKDIR /app
 
 COPY ./package.json ./pnpm-lock.yaml ./
-RUN pnpm approve-builds
 RUN pnpm install --frozen-lockfile
 
 COPY . .
-RUN pnpm prepare
 RUN pnpm build
 
 FROM node:24.11-alpine3.21
