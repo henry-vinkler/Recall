@@ -1,18 +1,40 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
 import { useQuizStore } from '~/stores/quizStore'
+import { useQuizSessionsStore } from '~/stores/quizSessionsStore'
+import { useApi } from '~/composables/useApi'
 
 const store = useQuizStore()
 const { getQuizById } = store
 const { currentQuiz, isLoading } = storeToRefs(store)
 const route = useRoute()
 
+const sessions = useQuizSessionsStore()
+const { customFetch } = useApi()
+
+const DEMO_USER_ID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
+
 onMounted(async () => {
   await getQuizById(route.params.id as string)
 })
 
-function startQuizAttempt() {
-  navigateTo(`/quiz-attempt/${currentQuiz.value?.id}`)
+async function startQuizAttempt() {
+  const quizId = currentQuiz.value?.id
+  if (!quizId) return
+
+  const res = await customFetch<{ sessionId: string; createdAt: string }>(
+    'quiz-sessions/start',
+    {
+      method: 'POST',
+      body: {
+        quizId,
+        userId: DEMO_USER_ID
+      }
+    }
+  )
+
+  sessions.setSession(res.sessionId, res.createdAt)
+  navigateTo(`/quiz-attempt/${quizId}`)
 }
 </script>
 
