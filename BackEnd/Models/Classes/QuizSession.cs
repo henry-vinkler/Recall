@@ -40,6 +40,10 @@ public class QuizSession
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? EndedAt { get; set; }
 
+<<<<<<< HEAD
     public ICollection<AnswerAttempt> AnswerAttempts { get; set; } = new List<AnswerAttempt>();
 >>>>>>> 570a022 (WIP: feat: backend part done)
+=======
+    public ICollection<AnswerAttempt> AnswerAttempts { get; set; } = [];
+>>>>>>> 82d6e13 (fix: fixes from merge request comments applied for backend.)
 }

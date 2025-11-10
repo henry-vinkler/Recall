@@ -13,18 +13,28 @@ public class QuizSessionRepo(DataContext context, QuizRepo quizRepo)
 
     public async Task<QuizSession?> StartAsync(Guid quizId, Guid userId)
     {
+<<<<<<< HEAD
         var quiz = await _quizRepo.GetByIdAsync(quizId);
 <<<<<<< HEAD
 
 =======
 >>>>>>> 570a022 (WIP: feat: backend part done)
         if (quiz == null)
+=======
+        if (!await _quizRepo.ExistsAsync(quizId))
+>>>>>>> 82d6e13 (fix: fixes from merge request comments applied for backend.)
             return null;
+
+        var title = await _context.Quizzes
+        .AsNoTracking()
+        .Where(q => q.Id == quizId)
+        .Select(q => q.Title)
+        .FirstAsync();
 
         var session = new QuizSession
         {
             QuizId = quizId,
-            QuizTitle = quiz.Title,
+            QuizTitle = title,
             UserId = userId
         };
 
