@@ -17,6 +17,8 @@ public class Quiz
 
     public Guid QuizSourceId { get; set; }
 
+    public string? Category { get; set; } = string.Empty;
+
     [JsonIgnore]
     public QuizSourceDocument? QuizSource { get; set; }
 
