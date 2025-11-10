@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using RecallApi.Data.Repos;
-using RecallApi.Dtos;
+using RecallApi.Mappers;
 
 namespace RecallApi.Controllers;
 
@@ -17,10 +17,6 @@ public class QuizSessionsController(QuizSessionRepo sessionRepo) : ControllerBas
         if (session == null)
             return NotFound();
 
-        return Ok(new StartQuizSessionResponse
-        {
-            SessionId = session.Id,
-            CreatedAt = session.CreatedAt
-        });
+        return Ok(session.ToStartResponse());
     }
 }
