@@ -105,7 +105,7 @@ function toggleAnswerCorrect(answerId: string) {
         <div class="text-sm text-muted mb-2 flex items-center gap-2">
           <UIcon
             name="i-lucide-lightbulb"
-            class="size-4"
+            class="size-5"
           />
           Selgitus õigele vastusele
         </div>
