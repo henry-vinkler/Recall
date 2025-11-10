@@ -88,6 +88,7 @@ public class QuizSourceRepo(DataContext context)
     public async Task<IEnumerable<string>> GetCategories()
     {
         return await _context.QuizSource
+            .Where(qs => !string.IsNullOrEmpty(qs.Category))
             .Select(qs => qs.Category)
             .Distinct()
             .ToListAsync();
