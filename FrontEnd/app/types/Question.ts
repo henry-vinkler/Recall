@@ -1,7 +1,7 @@
 export type Question = {
-  id?: string
+  id: string
   text: string
   answers: Answer[]
-  quizId?: string
+  quizId: string
   explanation?: string
 }

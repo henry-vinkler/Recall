@@ -119,14 +119,17 @@ public class QuizRepo(DataContext context)
                 Id = isNew ? Guid.NewGuid() : question.Id,
                 Text = question.Text.Trim(),
                 Explanation = question.Explanation.Trim(),
-                QuizId = quizId,
-                Answers = question.Answers.Select(a => new Answer
-                {
-                    Id = isNew ? Guid.NewGuid() : a.Id,
-                    Text = a.Text.Trim(),
-                    IsCorrect = a.IsCorrect
-                }).ToList()
+                QuizId = quizId
             };
+
+            newQuestion.Answers = question.Answers.Select(a => new Answer
+            {
+                Id = isNew ? Guid.NewGuid() : a.Id,
+                Text = a.Text.Trim(),
+                IsCorrect = a.IsCorrect,
+                QuestionId = newQuestion.Id
+            }).ToList();
+
             questions.Add(newQuestion);
         }
 

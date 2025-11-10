@@ -78,6 +78,9 @@ export const useQuizStore = defineStore('quiz', () => {
       })
       currentQuiz.value = savedQuiz
       quizzesBySource.value[sourceindex] = savedQuiz
+      if (sourceindex === -1) {
+        quizzesBySource.value.push(savedQuiz)
+      }
       quizzes.value[index] = savedQuiz
       isSaved.value = true
     } finally {
