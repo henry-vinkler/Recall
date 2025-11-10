@@ -13,14 +13,19 @@ public class QuizSessionRepo(DataContext context, QuizRepo quizRepo)
 
     public async Task<QuizSession?> StartAsync(Guid quizId, Guid userId)
     {
-        var quiz = await _quizRepo.GetByIdAsync(quizId);
-        if (quiz == null)
+        if (!await _quizRepo.ExistsAsync(quizId))
             return null;
+
+        var title = await _context.Quizzes
+        .AsNoTracking()
+        .Where(q => q.Id == quizId)
+        .Select(q => q.Title)
+        .FirstAsync();
 
         var session = new QuizSession
         {
             QuizId = quizId,
-            QuizTitle = quiz.Title,
+            QuizTitle = title,
             UserId = userId
         };
 

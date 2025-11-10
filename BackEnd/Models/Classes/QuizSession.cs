@@ -16,5 +16,5 @@ public class QuizSession
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? EndedAt { get; set; }
 
-    public ICollection<AnswerAttempt> AnswerAttempts { get; set; } = new List<AnswerAttempt>();
+    public ICollection<AnswerAttempt> AnswerAttempts { get; set; } = [];
 }
