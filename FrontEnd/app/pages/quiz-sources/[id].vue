@@ -30,6 +30,9 @@ const isFormEditingDisabled = ref<boolean>(true)
 onMounted(async () => {
   if (quizSource.value?.id) {
     await quizStore.getAllQuizzesBySource(quizSource.value.id)
+    if (quizzesBySource.value.length > 0 && !currentQuiz.value) {
+      setCurrentQuiz(quizzesBySource.value[0]!.id)
+    }
   }
 })
 
@@ -37,20 +40,21 @@ onUnmounted(() => {
   quizStore.clearCurrentQuiz()
 })
 
-const tabItems = [
-  {
-    label: 'Allikas',
-    description: 'Make changes to your account here. Click save when you\'re done.',
-    icon: 'i-lucide-book-open',
-    slot: 'quiz-source' as const
-  },
-  {
-    label: `Küsimustikud (${quizzesBySource.value.length})`,
-    description: 'Change your password here. After saving, you\'ll be logged out.',
-    icon: 'i-lucide-check-square',
-    slot: 'related-quizzes' as const
-  }
-] satisfies TabsItem[]
+const tabItems = computed(
+  () =>
+    [
+      {
+        label: 'Allikas',
+        icon: 'i-lucide-book-open',
+        slot: 'quiz-source' as const
+      },
+      {
+        label: `Küsimustikud (${quizzesBySource.value.length})`,
+        icon: 'i-lucide-check-square',
+        slot: 'related-quizzes' as const
+      }
+    ] satisfies TabsItem[]
+)
 
 function handleSourceFormEditing() {
   isFormEditingDisabled.value = !isFormEditingDisabled.value
