@@ -575,17 +575,14 @@
 									"",
 									"pm.test(\"Store quiz ID, question IDs, and full response\", function () {",
 									"    var jsonData = pm.response.json();",
-									"    pm.environment.set(\"quiz_id\", jsonData.id);",
 									"    pm.environment.set(\"generated_quiz_response\", JSON.stringify(jsonData));",
-									"    if (jsonData.questions.length > 0) {",
-									"        pm.environment.set(\"question_id\", jsonData.questions[0].id);",
-									"        if (jsonData.questions[0].answers && jsonData.questions[0].answers.length > 0) {",
-									"            pm.environment.set(\"answer_id\", jsonData.questions[0].answers[0].id);",
-									"        }",
-									"    }",
-									"});"
+									"});",
+									"",
+									""
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -648,12 +645,26 @@
 									"    pm.expect(jsonData).to.have.property('questions');",
 									"});",
 									"",
+									"pm.test(\"Store quiz ID, question IDs, and full response\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"quiz_id\", jsonData.id);",
+									"    pm.environment.set(\"generated_quiz_response\", JSON.stringify(jsonData));",
+									"    if (jsonData.questions.length > 0) {",
+									"        pm.environment.set(\"question_id\", jsonData.questions[0].id);",
+									"        if (jsonData.questions[0].answers && jsonData.questions[0].answers.length > 0) {",
+									"            pm.environment.set(\"answer_id\", jsonData.questions[0].answers[0].id);",
+									"        }",
+									"    }",
+									"});",
+									"",
 									"pm.test(\"Quiz persisted successfully\", function () {",
 									"    var jsonData = pm.response.json();",
 									"    pm.expect(jsonData.id).to.equal(pm.environment.get('quiz_id'));",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
