@@ -15,8 +15,8 @@ const handleUpdateQuizTitle = (newTitle: string) => {
   }
 }
 
-const handleUpdateQuestion = (updatedQuestion: Question, index: number) => {
-  if (currentQuiz.value) {
+const handleUpdateQuestion = (updatedQuestion: Question | undefined, index: number) => {
+  if (currentQuiz.value && updatedQuestion) {
     currentQuiz.value.questions.splice(index, 1, updatedQuestion)
     emit('quiz-modified')
   }
@@ -24,10 +24,10 @@ const handleUpdateQuestion = (updatedQuestion: Question, index: number) => {
 </script>
 
 <template>
-  <div class="mt-1 mb-0.5 text-sm text-muted">Küsimustik</div>
+  <div class="mt-2.5 mb-0.5 text-sm text-muted">Küsimustik</div>
   <h2 class="text-xl font-semibold">
     <UTextarea
-      :model-value="currentQuiz.title"
+      :model-value="currentQuiz?.title"
       autoresize
       :rows="1"
       variant="ghost"
@@ -41,7 +41,7 @@ const handleUpdateQuestion = (updatedQuestion: Question, index: number) => {
   <div class="mt-5 mb-2 text-sm text-muted">Küsimused</div>
   <div class="flex-1 min-h-0 h-full overflow-y-auto">
     <QuizQuestionCard
-      v-for="(question, index) in currentQuiz.questions"
+      v-for="(question, index) in currentQuiz?.questions"
       :key="question.id"
       :question="question"
       :question-number="index + 1"

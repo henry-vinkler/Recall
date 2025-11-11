@@ -309,7 +309,7 @@ const getButtonLabel = (label: string) => {
 
           <div
             v-else-if="currentQuiz"
-            class="h-full flex flex-col mt-1.5"
+            class="h-full flex flex-col"
           >
             <QuizEditingView @quiz-modified="handleQuizModified" />
           </div>
