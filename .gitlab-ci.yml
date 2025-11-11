@@ -51,6 +51,7 @@ api_tests:
     - main
   script:
     - cd ApiTests
+    - export OPENAI_API_KEY=${OPENAI_API_KEY}
     - docker compose up --abort-on-container-exit --exit-code-from newman
     - docker compose down -v
   stage: api_tests
