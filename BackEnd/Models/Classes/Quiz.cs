@@ -8,16 +8,16 @@ public class Quiz
     [Key]
     public Guid Id { get; set; } = Guid.NewGuid();
 
-    public string Title { get; set; } = string.Empty;
+    public string Title { get; set; } = "";
 
-    public string Slug { get; set; } = string.Empty;
+    public string Slug { get; set; } = "";
 
     [Required]
     public ICollection<Question> Questions { get; set; } = new List<Question>();
 
     public Guid QuizSourceId { get; set; }
 
-    public string? Category { get; set; } = string.Empty;
+    public string? Category { get; set; } = "";
 
     [JsonIgnore]
     public QuizSourceDocument? QuizSource { get; set; }

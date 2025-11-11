@@ -5,8 +5,8 @@ namespace RecallApi.Dtos.Auth;
 public class LoginRequest
 {
     [Required(ErrorMessage = "Email or username is required")]
-    public string EmailOrUsername { get; set; } = string.Empty;
+    public string EmailOrUsername { get; set; } = "";
 
     [Required(ErrorMessage = "Password is required")]
-    public string Password { get; set; } = string.Empty;
+    public string Password { get; set; } = "";
 }

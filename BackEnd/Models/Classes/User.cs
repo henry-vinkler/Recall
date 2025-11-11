@@ -11,23 +11,23 @@ public class User
 
     [Required]
     [MaxLength(255)]
-    public string FirstName { get; set; } = string.Empty;
+    public string FirstName { get; set; } = "";
 
     [Required]
     [MaxLength(255)]
-    public string LastName { get; set; } = string.Empty;
+    public string LastName { get; set; } = "";
 
     [Required]
     [MaxLength(50)]
-    public string Username { get; set; } = string.Empty;
+    public string Username { get; set; } = "";
 
     [Required]
     [MaxLength(255)]
     [EmailAddress]
-    public string Email { get; set; } = string.Empty;
+    public string Email { get; set; } = "";
 
     [Required]
-    public string PasswordHash { get; set; } = string.Empty;
+    public string PasswordHash { get; set; } = "";
 
     [MaxLength(20)]
     public string AuthProvider { get; set; } = "Email";
