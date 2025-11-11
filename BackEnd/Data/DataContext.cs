@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RecallApi.Models.Classes;
+using RecallApi.Services;
 using RecallApi.Utils;
 
 namespace RecallApi.Data;
@@ -79,6 +80,16 @@ public class DataContext(DbContextOptions options) : DbContext(options)
         });
 
 
+        var basicUser = new User
+        {
+            Id = Guid.Parse("00000000-0000-0000-0000-000000000001"),
+            Username = "basic",
+            Email = "basic@example.com",
+            PasswordHash = new PasswordHashingService().HashPassword("asdf1234!"),
+            CreatedAt = DateTime.UtcNow
+        };
+
+        modelBuilder.Entity<User>().HasData(basicUser);
 
         var quizSource1Id = Guid.Parse("11111111-1111-1111-1111-111111111111");
         var quizSource2Id = Guid.Parse("22222222-2222-2222-2222-222222222222");
@@ -87,70 +98,73 @@ public class DataContext(DbContextOptions options) : DbContext(options)
         var question2Id = Guid.Parse("55555555-5555-5555-5555-555555555555");
 
         modelBuilder.Entity<QuizSourceDocument>().HasData(
-            new QuizSourceDocument
-            {
-                Id = quizSource1Id,
-                Title = "Sample Quiz Source 1 - Küsimustik",
-                Slug = SlugHelper.GenerateSlug("Sample Quiz Source 1 - Küsimustik"),
-                Content = "General knowledge covers a wide range of topics. For instance, in history, the famous ship Titanic sank on its maiden voyage in the year 1912. In geography, a common point of confusion is the capital of Australia, which is actually Canberra, not the more populous city of Sydney. Science provides many facts, such as the chemical symbol for gold being Au, derived from its Latin name 'aurum'. Moving to the arts, the iconic Mona Lisa, known for its enigmatic smile, was painted by the Italian Renaissance artist Leonardo da Vinci. Finally, in the realm of pop culture, the dark and gritty fictional metropolis protected by the superhero Batman is known as Gotham City.",
-                Description = "General knowledge test material covering history, geography, science, arts, and pop culture",
-                Category = "General Knowledge",
-                CreatedAt = DateTime.UtcNow,
-                IsActive = true
-            },
-            new QuizSourceDocument
-            {
-                Id = quizSource2Id,
-                Title = "Sample Quiz Source 2 - Küsimustik",
-                Slug = SlugHelper.GenerateSlug("Sample Quiz Source 2 - Küsimustik"),
-                Content = "General knowledge covers a wide range of topics. For instance, in history, the famous ship Titanic sank on its maiden voyage in the year 1912. In geography, a common point of confusion is the capital of Australia, which is actually Canberra, not the more populous city of Sydney. Science provides many facts, such as the chemical symbol for gold being Au, derived from its Latin name 'aurum'. Moving to the arts, the iconic Mona Lisa, known for its enigmatic smile, was painted by the Italian Renaissance artist Leonardo da Vinci. Finally, in the realm of pop culture, the dark and gritty fictional metropolis protected by the superhero Batman is known as Gotham City.",
-                Description = "Description for sample quiz source 2",
-                Category = "Science",
-                CreatedAt = DateTime.UtcNow,
-                IsActive = true
-            }
-        );
+                new QuizSourceDocument
+                {
+                    Id = quizSource1Id,
+                    UserId = basicUser.Id,
+                    Title = "Sample Quiz Source 1 - Küsimustik",
+                    Slug = SlugHelper.GenerateSlug("Sample Quiz Source 1 - Küsimustik"),
+                    Content = "General knowledge covers a wide range of topics. For instance, in history, the famous ship Titanic sank on its maiden voyage in the year 1912. In geography, a common point of confusion is the capital of Australia, which is actually Canberra, not the more populous city of Sydney. Science provides many facts, such as the chemical symbol for gold being Au, derived from its Latin name 'aurum'. Moving to the arts, the iconic Mona Lisa, known for its enigmatic smile, was painted by the Italian Renaissance artist Leonardo da Vinci. Finally, in the realm of pop culture, the dark and gritty fictional metropolis protected by the superhero Batman is known as Gotham City.",
+                    Description = "General knowledge test material covering history, geography, science, arts, and pop culture",
+                    Category = "General Knowledge",
+                    CreatedAt = DateTime.UtcNow,
+                    IsActive = true
+                },
+                new QuizSourceDocument
+                {
+                    Id = quizSource2Id,
+                    UserId = basicUser.Id,
+                    Title = "Sample Quiz Source 2 - Küsimustik",
+                    Slug = SlugHelper.GenerateSlug("Sample Quiz Source 2 - Küsimustik"),
+                    Content = "General knowledge covers a wide range of topics. For instance, in history, the famous ship Titanic sank on its maiden voyage in the year 1912. In geography, a common point of confusion is the capital of Australia, which is actually Canberra, not the more populous city of Sydney. Science provides many facts, such as the chemical symbol for gold being Au, derived from its Latin name 'aurum'. Moving to the arts, the iconic Mona Lisa, known for its enigmatic smile, was painted by the Italian Renaissance artist Leonardo da Vinci. Finally, in the realm of pop culture, the dark and gritty fictional metropolis protected by the superhero Batman is known as Gotham City.",
+                    Description = "Description for sample quiz source 2",
+                    Category = "Science",
+                    CreatedAt = DateTime.UtcNow,
+                    IsActive = true
+                }
+            );
 
         modelBuilder.Entity<Quiz>().HasData(
-            new Quiz
-            {
-                Id = sampleQuizId,
-                Title = "Sample Quiz Source 1 - Küsimustik - Küsimused",
-                Slug = SlugHelper.GenerateSlug("Sample Quiz Source 1 - Küsimustik - Küsimused"),
-                QuizSourceId = quizSource1Id, // Connected to first quiz source
-                CreatedAt = DateTime.UtcNow
-            }
-        );
+                new Quiz
+                {
+                    Id = sampleQuizId,
+                    UserId = basicUser.Id,
+                    Title = "Sample Quiz Source 1 - Küsimustik - Küsimused",
+                    Slug = SlugHelper.GenerateSlug("Sample Quiz Source 1 - Küsimustik - Küsimused"),
+                    QuizSourceId = quizSource1Id, // Connected to first quiz source
+                    CreatedAt = DateTime.UtcNow
+                }
+            );
 
         modelBuilder.Entity<Question>().HasData(
-            new Question
-            {
-                Id = question1Id,
-                Text = "In which year did the Titanic sink?",
-                Explanation = "The Titanic sank in 1912 after hitting an iceberg during its maiden voyage from Southampton to New York City.",
-                QuizId = sampleQuizId
-            },
-            new Question
-            {
-                Id = question2Id,
-                Text = "What is the capital of Australia?",
-                Explanation = "The capital of Australia is Canberra, which was selected as a compromise location between the two larger cities, Sydney and Melbourne.",
-                QuizId = sampleQuizId
-            }
-        );
+                new Question
+                {
+                    Id = question1Id,
+                    Text = "In which year did the Titanic sink?",
+                    Explanation = "The Titanic sank in 1912 after hitting an iceberg during its maiden voyage from Southampton to New York City.",
+                    QuizId = sampleQuizId
+                },
+                new Question
+                {
+                    Id = question2Id,
+                    Text = "What is the capital of Australia?",
+                    Explanation = "The capital of Australia is Canberra, which was selected as a compromise location between the two larger cities, Sydney and Melbourne.",
+                    QuizId = sampleQuizId
+                }
+            );
 
         modelBuilder.Entity<Answer>().HasData(
-            // Answers for Question 1 (Titanic)
-            new Answer { Id = Guid.NewGuid(), Text = "1910", IsCorrect = false, QuestionId = question1Id },
-            new Answer { Id = Guid.NewGuid(), Text = "1912", IsCorrect = true, QuestionId = question1Id },
-            new Answer { Id = Guid.NewGuid(), Text = "1914", IsCorrect = false, QuestionId = question1Id },
-            new Answer { Id = Guid.NewGuid(), Text = "1916", IsCorrect = false, QuestionId = question1Id },
+                // Answers for Question 1 (Titanic)
+                new Answer { Id = Guid.NewGuid(), Text = "1910", IsCorrect = false, QuestionId = question1Id },
+                new Answer { Id = Guid.NewGuid(), Text = "1912", IsCorrect = true, QuestionId = question1Id },
+                new Answer { Id = Guid.NewGuid(), Text = "1914", IsCorrect = false, QuestionId = question1Id },
+                new Answer { Id = Guid.NewGuid(), Text = "1916", IsCorrect = false, QuestionId = question1Id },
 
-            // Answers for Question 2 (Australia capital)
-            new Answer { Id = Guid.NewGuid(), Text = "Sydney", IsCorrect = false, QuestionId = question2Id },
-            new Answer { Id = Guid.NewGuid(), Text = "Melbourne", IsCorrect = false, QuestionId = question2Id },
-            new Answer { Id = Guid.NewGuid(), Text = "Canberra", IsCorrect = true, QuestionId = question2Id },
-            new Answer { Id = Guid.NewGuid(), Text = "Perth", IsCorrect = false, QuestionId = question2Id }
-        );
+                // Answers for Question 2 (Australia capital)
+                new Answer { Id = Guid.NewGuid(), Text = "Sydney", IsCorrect = false, QuestionId = question2Id },
+                new Answer { Id = Guid.NewGuid(), Text = "Melbourne", IsCorrect = false, QuestionId = question2Id },
+                new Answer { Id = Guid.NewGuid(), Text = "Canberra", IsCorrect = true, QuestionId = question2Id },
+                new Answer { Id = Guid.NewGuid(), Text = "Perth", IsCorrect = false, QuestionId = question2Id }
+            );
     }
 }
