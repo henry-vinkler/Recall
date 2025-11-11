@@ -573,9 +573,10 @@
 									"    pm.expect(jsonData.questions).to.be.an('array');",
 									"});",
 									"",
-									"pm.test(\"Store quiz ID and question IDs\", function () {",
+									"pm.test(\"Store quiz ID, question IDs, and full response\", function () {",
 									"    var jsonData = pm.response.json();",
 									"    pm.environment.set(\"quiz_id\", jsonData.id);",
+									"    pm.environment.set(\"generated_quiz_response\", JSON.stringify(jsonData));",
 									"    if (jsonData.questions.length > 0) {",
 									"        pm.environment.set(\"question_id\", jsonData.questions[0].id);",
 									"        if (jsonData.questions[0].answers && jsonData.questions[0].answers.length > 0) {",
@@ -626,6 +627,74 @@
 							]
 						},
 						"description": "Generate a quiz from a quiz source using AI.\n\n**Request Body:**\n- quizSourceId (guid, required): ID of the quiz source\n- questionCount (int, optional): Number of questions (default: 5)\n- title (string, optional): Quiz title\n- slug (string, optional): URL-friendly identifier\n- quizId (guid, optional): Existing quiz ID to update\n\n**Success Response (201):**\n- Returns generated quiz with questions and answers\n\n**Error Responses:**\n- 404: Quiz source not found\n- 400: Validation error"
+					},
+					"response": []
+				},
+				{
+					"name": "Persist Generated Quiz via Update",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 201\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+									"});",
+									"",
+									"pm.test(\"Response has quiz data\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('id');",
+									"    pm.expect(jsonData).to.have.property('title');",
+									"    pm.expect(jsonData).to.have.property('questions');",
+									"});",
+									"",
+									"pm.test(\"Quiz persisted successfully\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.id).to.equal(pm.environment.get('quiz_id'));",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{{generated_quiz_response}}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/quiz/update",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"quiz",
+								"update"
+							]
+						},
+						"description": "Persist the generated quiz to the database using the /update endpoint. Uses the full quiz response stored from the Generate Quiz request."
 					},
 					"response": []
 				},
