@@ -29,7 +29,7 @@ public class QuizController(
 
         var generatedQuiz = await _generator.GenerateQuiz(quizSource, request);
 
-        var questions = QuizRepo.CreateQuestionsFromData(generatedQuiz.Questions, generatedQuiz.Id, isNew: true);
+        var questions = QuizRepo.CreateQuestionsFromData(generatedQuiz.Questions, generatedQuiz.Id);
 
         generatedQuiz.Questions = questions;
 
@@ -78,10 +78,10 @@ public class QuizController(
     }
 
     [HttpPost("{quizId:guid}/check-answer")]
-    public async Task<ActionResult<CheckAnswerResponse>> Check([FromRoute] Guid quizId, [FromBody] CheckAnswerRequest body)
+    public async Task<ActionResult<CheckAnswerResponse>> CheckAnswer([FromRoute] Guid quizId, [FromBody] CheckAnswerRequest body)
     {
-        var correct = await _quizRepo.IsAnswerCorrectAsync(body.QuestionId, body.AnswerId);
-        if (correct is null) return NotFound();
-        return Ok(new CheckAnswerResponse(correct.Value));
+        var isCorrect = await _quizRepo.IsAnswerCorrectAsync(body.QuestionId, body.AnswerId);
+        if (isCorrect is null) return NotFound();
+        return Ok(new CheckAnswerResponse(isCorrect.Value));
     }
 }

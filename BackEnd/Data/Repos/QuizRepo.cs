@@ -73,7 +73,7 @@ public class QuizRepo(DataContext context)
             : quizToUpdate.Title;
         quizToUpdate.UpdatedAt = DateTime.UtcNow;
 
-        var newQuestions = CreateQuestionsFromData(quiz.Questions, quiz.Id, isNew: false);
+        var newQuestions = CreateQuestionsFromData(quiz.Questions, quiz.Id);
         await _context.Questions.AddRangeAsync(newQuestions);
 
         await _context.SaveChangesAsync();
@@ -108,7 +108,7 @@ public class QuizRepo(DataContext context)
         }
     }
 
-    public static List<Question> CreateQuestionsFromData(ICollection<Question> questionData, Guid quizId, bool isNew = true)
+    public static List<Question> CreateQuestionsFromData(ICollection<Question> questionData, Guid quizId)
     {
         var questions = new List<Question>();
 
@@ -116,7 +116,7 @@ public class QuizRepo(DataContext context)
         {
             var newQuestion = new Question
             {
-                Id = isNew ? Guid.NewGuid() : question.Id,
+                Id = question.Id,
                 Text = question.Text.Trim(),
                 Explanation = question.Explanation.Trim(),
                 QuizId = quizId
@@ -124,7 +124,7 @@ public class QuizRepo(DataContext context)
 
             newQuestion.Answers = question.Answers.Select(a => new Answer
             {
-                Id = isNew ? Guid.NewGuid() : a.Id,
+                Id = a.Id,
                 Text = a.Text.Trim(),
                 IsCorrect = a.IsCorrect,
                 QuestionId = newQuestion.Id
@@ -138,13 +138,11 @@ public class QuizRepo(DataContext context)
 
     public async Task<bool?> IsAnswerCorrectAsync(Guid questionId, Guid answerId)
     {
-        var row = await _context.Answers
+        return await _context.Answers
             .AsNoTracking()
             .Where(a => a.Id == answerId && a.QuestionId == questionId)
-            .Select(a => (bool?)a.IsCorrect)
+            .Select(a => a.IsCorrect)
             .SingleOrDefaultAsync();
-
-        return row;
     }
 
     public async Task<QuizDto?> GetStudentQuizDtoByIdAsync(Guid quizId)

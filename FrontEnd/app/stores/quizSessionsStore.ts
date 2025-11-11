@@ -123,8 +123,8 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
       body
     })
 
-    wasAnswerCorrect.value = response.correct
-    if (response.correct) correctAnswersCount.value++
+    wasAnswerCorrect.value = response.isCorrect
+    if (response.isCorrect) correctAnswersCount.value++
     isSubmitted.value = true
   }
 

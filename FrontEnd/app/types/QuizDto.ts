@@ -22,5 +22,5 @@ export type CheckAnswerRequest = {
 }
 
 export type CheckAnswerResponse = {
-  correct: boolean
+  isCorrect: boolean
 }
