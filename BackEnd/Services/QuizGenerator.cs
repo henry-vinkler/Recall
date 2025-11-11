@@ -17,6 +17,7 @@ public class QuizGenerator(ChatClient chatClient, IWebHostEnvironment environmen
     {
         int questionCnt = payload.QuestionCount;
         string title = payload.Title ?? $"{source.Title} -  Küsimustik";
+        string category = source.Category;
         string slug = payload.Slug ?? SlugHelper.GenerateSlug(title);
 
         if (_environment.EnvironmentName == "Testing")
@@ -95,6 +96,7 @@ public class QuizGenerator(ChatClient chatClient, IWebHostEnvironment environmen
             {
                 Id = quizId,
                 Title = title,
+                Category = category,
                 Slug = slug,
                 Questions = mockQuestions,
                 QuizSourceId = source.Id,
@@ -189,6 +191,7 @@ public class QuizGenerator(ChatClient chatClient, IWebHostEnvironment environmen
             Id = payload.QuizId ?? Guid.NewGuid(),
             Title = title,
             Slug = slug,
+            Category = category,
             Questions = generatedData.Questions,
             QuizSourceId = source.Id,
             QuizSource = source
