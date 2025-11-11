@@ -2,7 +2,6 @@
 interface Props {
   question: Question
   questionNumber: number
-  showCorrectAnswer?: boolean
 }
 
 const _props = withDefaults(defineProps<Props>(), {})
@@ -70,8 +69,7 @@ function toggleAnswerCorrect(answerId: string) {
         :key="answer.id"
         class="transition-transform hover:outline-1 hover:outline-gray-300"
         :class="{
-          'bg-green-50 dark:bg-green-900/30 ring-1 ring-green-400':
-            showCorrectAnswer && answer.isCorrect
+          'bg-green-50 dark:bg-green-900/30 ring-1 ring-green-400': answer.isCorrect
         }"
         :ui="{ body: 'py-3 sm:py-3' }"
       >
