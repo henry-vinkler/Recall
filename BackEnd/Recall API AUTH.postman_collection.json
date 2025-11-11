@@ -1,0 +1,1394 @@
+{
+	"info": {
+		"_postman_id": "aeceebea-d016-443c-a487-d8603da94f15",
+		"name": "Recall API AUTH",
+		"description": "API test collection for the Recall Quiz application backend. This collection includes authentication, quiz management, and quiz source endpoints with environment variables and automated tests.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "48330172",
+		"_collection_link": "https://thetoom-5764648.postman.co/workspace/aadu's-Workspace~c03b6290-4031-43ef-8a24-cf9343c2d68c/collection/48330172-aeceebea-d016-443c-a487-d8603da94f15?action=share&source=collection_link&creator=48330172"
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Register User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Validate successful registration",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response has required fields\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('user');",
+									"    pm.expect(jsonData).to.have.property('token');",
+									"    pm.expect(jsonData.user).to.have.property('id');",
+									"    pm.expect(jsonData.user).to.have.property('email');",
+									"    pm.expect(jsonData.user).to.have.property('username');",
+									"});",
+									"",
+									"pm.test(\"Token is stored in environment\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"auth_token\", jsonData.token);",
+									"    pm.expect(jsonData.token).to.be.a('string').and.not.empty;",
+									"});",
+									"",
+									"pm.test(\"User ID is stored in environment\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"user_id\", jsonData.user.id);",
+									"});",
+									"",
+									"pm.test(\"Response time is less than 2000ms\", function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(2000);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Generate unique test data",
+									"const timestamp = Date.now();",
+									"pm.environment.set(\"test_email\", `testuser${timestamp}@example.com`);",
+									"pm.environment.set(\"test_username\", `testuser${timestamp}`);",
+									"pm.environment.set(\"test_password\", \"TestPassword123!\");"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"{{test_email}}\",\n    \"username\": \"{{test_username}}\",\n    \"password\": \"{{test_password}}\",\n    \"confirmPassword\": \"{{test_password}}\",\n    \"firstName\": \"Test\",\n    \"lastName\": \"User\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						},
+						"description": "Register a new user account. This endpoint creates a new user and returns a JWT token for authentication.\n\n**Request Body:**\n- email (string, required): Valid email address\n- username (string, required): 3-50 characters, alphanumeric and underscores only\n- password (string, required): Minimum 8 characters\n- confirmPassword (string, required): Must match password\n- firstName (string, required)\n- lastName (string, required)\n\n**Success Response (200):**\n- Returns user object and JWT token\n\n**Error Responses:**\n- 400: Validation error\n- 409: Email or username already exists"
+					},
+					"response": []
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response has user and token\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('user');",
+									"    pm.expect(jsonData).to.have.property('token');",
+									"});",
+									"",
+									"pm.test(\"Store auth token\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"auth_token\", jsonData.token);",
+									"    pm.environment.set(\"user_id\", jsonData.user.id);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"emailOrUsername\": \"{{test_email}}\",\n    \"password\": \"{{test_password}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"description": "Authenticate user and receive JWT token.\n\n**Request Body:**\n- emailOrUsername (string, required): User's email or username\n- password (string, required): User's password\n\n**Success Response (200):**\n- Returns user object and JWT token\n\n**Error Responses:**\n- 401: Invalid credentials\n- 400: Validation error"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Current User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response has user data\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('id');",
+									"    pm.expect(jsonData).to.have.property('email');",
+									"    pm.expect(jsonData).to.have.property('username');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/auth/me",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"me"
+							]
+						},
+						"description": "Get current authenticated user information. Requires valid JWT token.\n\n**Headers:**\n- Authorization: Bearer {token}\n\n**Success Response (200):**\n- Returns user object\n\n**Error Responses:**\n- 401: Unauthorized (invalid or missing token)\n- 404: User not found"
+					},
+					"response": []
+				}
+			],
+			"description": "Authentication endpoints for user registration, login, and profile management."
+		},
+		{
+			"name": "Quiz Sources",
+			"item": [
+				{
+					"name": "Get All Quiz Sources",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is an array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});",
+									"",
+									"pm.test(\"Store first quiz source ID if exists\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.length > 0) {",
+									"        pm.environment.set(\"quiz_source_id\", jsonData[0].id);",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/quizsource",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"quizsource"
+							]
+						},
+						"description": "Retrieve all quiz sources.\n\n**Success Response (200):**\n- Returns array of quiz source objects"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Quiz Source",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Response has quiz source data\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('id');",
+									"    pm.expect(jsonData).to.have.property('title');",
+									"    pm.expect(jsonData).to.have.property('content');",
+									"});",
+									"",
+									"pm.test(\"Store quiz source ID\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"quiz_source_id\", jsonData.id);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const timestamp = Date.now();",
+									"pm.environment.set(\"quiz_source_title\", `Test Quiz Source ${timestamp}`);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"{{quiz_source_title}}\",\n    \"description\": \"A test quiz source for API testing\",\n    \"category\": \"Random\",\n    \"content\": \"JavaScript is a programming language. Variables can be declared with let, const, or var. Functions can be defined using the function keyword or arrow syntax. Arrays are used to store multiple values. Objects store key-value pairs. The DOM represents the HTML document structure.\",\n    \"slug\": \"\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/quizsource",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"quizsource"
+							]
+						},
+						"description": "Create a new quiz source document.\n\n**Request Body:**\n- title (string, required): Quiz source title\n- description (string, optional): Description of the content\n- content (string, required): The text content for quiz generation\n- slug (string, optional): URL-friendly identifier\n\n**Success Response (201):**\n- Returns created quiz source object with ID\n\n**Error Responses:**\n- 400: Validation error"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Quiz Source by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response has quiz source data\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('id');",
+									"    pm.expect(jsonData).to.have.property('title');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/quizsource/{{quiz_source_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"quizsource",
+								"{{quiz_source_id}}"
+							]
+						},
+						"description": "Get a specific quiz source by ID.\n\n**Path Parameters:**\n- id (guid): Quiz source ID\n\n**Success Response (200):**\n- Returns quiz source object\n\n**Error Responses:**\n- 404: Quiz source not found"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Quiz Source",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response has updated data\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('title');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"{{quiz_source_title}} - Updated\",\n    \"description\": \"Updated description\",\n    \"content\": \"JavaScript is a versatile programming language used for web development. It supports variables (let, const, var), functions (regular and arrow), arrays, objects, and DOM manipulation.\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/quizsource/{{quiz_source_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"quizsource",
+								"{{quiz_source_id}}"
+							]
+						},
+						"description": "Update an existing quiz source.\n\n**Path Parameters:**\n- id (guid): Quiz source ID\n\n**Request Body:**\n- title (string, optional): Updated title\n- description (string, optional): Updated description\n- content (string, optional): Updated content\n\n**Success Response (200):**\n- Returns updated quiz source object\n\n**Error Responses:**\n- 404: Quiz source not found\n- 400: Validation error"
+					},
+					"response": []
+				},
+				{
+					"name": "Check Quiz Source Exists",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 (exists) or 404 (not found)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "HEAD",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/quizsource/{{quiz_source_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"quizsource",
+								"{{quiz_source_id}}"
+							]
+						},
+						"description": "Check if a quiz source exists (HEAD request).\n\n**Path Parameters:**\n- id (guid): Quiz source ID\n\n**Success Response (200):**\n- Quiz source exists (no body)\n\n**Error Responses:**\n- 404: Quiz source not found"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Quiz Source",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 204\", function () {",
+									"    pm.response.to.have.status(204);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/quizsource/{{quiz_source_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"quizsource",
+								"{{quiz_source_id}}"
+							]
+						},
+						"description": "Delete a quiz source by ID.\n\n**Path Parameters:**\n- id (guid): Quiz source ID\n\n**Success Response (204):**\n- No content (successfully deleted)\n\n**Error Responses:**\n- 404: Quiz source not found"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints for managing quiz source documents that contain the content used to generate quizzes."
+		},
+		{
+			"name": "Quizzes",
+			"item": [
+				{
+					"name": "Generate Quiz",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Response has quiz data\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('id');",
+									"    pm.expect(jsonData).to.have.property('questions');",
+									"    pm.expect(jsonData.questions).to.be.an('array');",
+									"});",
+									"",
+									"pm.test(\"Store quiz ID and question IDs\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"quiz_id\", jsonData.id);",
+									"    if (jsonData.questions.length > 0) {",
+									"        pm.environment.set(\"question_id\", jsonData.questions[0].id);",
+									"        if (jsonData.questions[0].answers && jsonData.questions[0].answers.length > 0) {",
+									"            pm.environment.set(\"answer_id\", jsonData.questions[0].answers[0].id);",
+									"        }",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"quizSourceId\": \"{{quiz_source_id}}\",\n    \"questionCount\": 5,\n    \"title\": \"JavaScript Basics Quiz\",\n    \"slug\": \"\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/quiz/generate",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"quiz",
+								"generate"
+							]
+						},
+						"description": "Generate a quiz from a quiz source using AI.\n\n**Request Body:**\n- quizSourceId (guid, required): ID of the quiz source\n- questionCount (int, optional): Number of questions (default: 5)\n- title (string, optional): Quiz title\n- slug (string, optional): URL-friendly identifier\n- quizId (guid, optional): Existing quiz ID to update\n\n**Success Response (201):**\n- Returns generated quiz with questions and answers\n\n**Error Responses:**\n- 404: Quiz source not found\n- 400: Validation error"
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Quizzes",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is an array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/quiz",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"quiz"
+							]
+						},
+						"description": "Get all quizzes, optionally filtered by quiz source.\n\n**Query Parameters:**\n- quizSourceId (guid, optional): Filter by quiz source ID\n\n**Success Response (200):**\n- Returns array of quiz objects"
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Categories",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is an array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/quiz",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"quiz"
+							]
+						},
+						"description": "Get all quizzes, optionally filtered by quiz source.\n\n**Query Parameters:**\n- quizSourceId (guid, optional): Filter by quiz source ID\n\n**Success Response (200):**\n- Returns array of quiz objects"
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Quizzes by Source",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is an array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/quiz?quizSourceId={{quiz_source_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"quiz"
+							],
+							"query": [
+								{
+									"key": "quizSourceId",
+									"value": "{{quiz_source_id}}"
+								}
+							]
+						},
+						"description": "Get all quizzes filtered by a specific quiz source."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Quiz by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response has quiz data\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('id');",
+									"    pm.expect(jsonData).to.have.property('questions');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/quiz/{{quiz_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"quiz",
+								"{{quiz_id}}"
+							]
+						},
+						"description": "Get a specific quiz by ID with all questions and answers.\n\n**Path Parameters:**\n- id (guid): Quiz ID\n\n**Success Response (200):**\n- Returns quiz object with questions and answers\n\n**Error Responses:**\n- 404: Quiz not found"
+					},
+					"response": []
+				},
+				{
+					"name": "Take Quiz (Student View)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response has quiz DTO without correct answers\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('id');",
+									"    pm.expect(jsonData).to.have.property('questions');",
+									"    // Verify answers don't show which is correct",
+									"    if (jsonData.questions.length > 0 && jsonData.questions[0].answers) {",
+									"        pm.expect(jsonData.questions[0].answers[0]).to.not.have.property('isCorrect');",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/quiz/{{quiz_id}}/take",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"quiz",
+								"{{quiz_id}}",
+								"take"
+							]
+						},
+						"description": "Get quiz in student view format (without revealing correct answers).\n\n**Path Parameters:**\n- id (guid): Quiz ID\n\n**Success Response (200):**\n- Returns quiz DTO without correct answer flags\n\n**Error Responses:**\n- 404: Quiz not found"
+					},
+					"response": []
+				},
+				{
+					"name": "Check Answer",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response has isCorrect property\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('isCorrect');",
+									"    pm.expect(jsonData.isCorrect).to.be.a('boolean');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"questionId\": \"{{question_id}}\",\n    \"answerId\": \"{{answer_id}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/quiz/{{quiz_id}}/check-answer",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"quiz",
+								"{{quiz_id}}",
+								"check-answer"
+							]
+						},
+						"description": "Check if a submitted answer is correct.\n\n**Path Parameters:**\n- quizId (guid): Quiz ID\n\n**Request Body:**\n- questionId (guid, required): Question ID\n- answerId (guid, required): Answer ID to check\n\n**Success Response (200):**\n- Returns { isCorrect: boolean }\n\n**Error Responses:**\n- 404: Question or answer not found"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Quiz",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 201\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+									"});",
+									"",
+									"pm.test(\"Response has quiz data\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('id');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"id\": \"{{quiz_id}}\",\n    \"title\": \"Updated Quiz Title\",\n    \"slug\": \"updated-quiz\",\n    \"quizSourceId\": \"{{quiz_source_id}}\",\n    \"questions\": []\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/quiz/update",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"quiz",
+								"update"
+							]
+						},
+						"description": "Update an existing quiz or create if it doesn't exist.\n\n**Request Body:**\n- id (guid, required): Quiz ID\n- title (string): Quiz title\n- slug (string): URL-friendly identifier\n- quizSourceId (guid): Source document ID\n- questions (array): Array of question objects\n\n**Success Response:**\n- 200: Quiz updated\n- 201: Quiz created\n\n**Error Responses:**\n- 400: Validation error"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints for quiz generation, management, and student quiz-taking functionality."
+		},
+		{
+			"name": "Future Development",
+			"item": [
+				{
+					"name": "Get User Quiz Results",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/user/results",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"user",
+								"results"
+							]
+						},
+						"description": "**[FUTURE]** Get all quiz attempt results for the current user.\n\n**Headers:**\n- Authorization: Bearer {token}\n\n**Success Response (200):**\n- Returns array of quiz results with scores, timestamps, etc."
+					},
+					"response": []
+				},
+				{
+					"name": "Submit Quiz Attempt",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"quizId\": \"{{quiz_id}}\",\n    \"answers\": [\n        {\n            \"questionId\": \"{{question_id}}\",\n            \"answerId\": \"{{answer_id}}\"\n        }\n    ],\n    \"timeSpent\": 120\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/quiz/{{quiz_id}}/submit",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"quiz",
+								"{{quiz_id}}",
+								"submit"
+							]
+						},
+						"description": "**[FUTURE]** Submit a completed quiz attempt with all answers.\n\n**Request Body:**\n- quizId (guid): Quiz ID\n- answers (array): Array of { questionId, answerId }\n- timeSpent (int): Time spent in seconds\n\n**Success Response (200):**\n- Returns quiz result with score, correct answers, etc."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Quiz Leaderboard",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/quiz/{{quiz_id}}/leaderboard?limit=10",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"quiz",
+								"{{quiz_id}}",
+								"leaderboard"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						},
+						"description": "**[FUTURE]** Get top scores for a specific quiz.\n\n**Path Parameters:**\n- id (guid): Quiz ID\n\n**Query Parameters:**\n- limit (int): Number of results to return\n\n**Success Response (200):**\n- Returns array of top scores with user info"
+					},
+					"response": []
+				},
+				{
+					"name": "Get User Profile",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/user/profile",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"user",
+								"profile"
+							]
+						},
+						"description": "**[FUTURE]** Get detailed user profile with statistics.\n\n**Headers:**\n- Authorization: Bearer {token}\n\n**Success Response (200):**\n- Returns user profile with quiz stats, achievements, etc."
+					},
+					"response": []
+				},
+				{
+					"name": "Update User Profile",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"firstName\": \"Updated\",\n    \"lastName\": \"Name\",\n    \"bio\": \"Learning enthusiast\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/user/profile",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"user",
+								"profile"
+							]
+						},
+						"description": "**[FUTURE]** Update user profile information.\n\n**Headers:**\n- Authorization: Bearer {token}\n\n**Request Body:**\n- firstName (string): Updated first name\n- lastName (string): Updated last name\n- bio (string): User bio\n\n**Success Response (200):**\n- Returns updated user profile"
+					},
+					"response": []
+				},
+				{
+					"name": "Change Password",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"currentPassword\": \"{{test_password}}\",\n    \"newPassword\": \"NewPassword123!\",\n    \"confirmNewPassword\": \"NewPassword123!\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/change-password",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"change-password"
+							]
+						},
+						"description": "**[FUTURE]** Change user password.\n\n**Headers:**\n- Authorization: Bearer {token}\n\n**Request Body:**\n- currentPassword (string): Current password\n- newPassword (string): New password\n- confirmNewPassword (string): Confirm new password\n\n**Success Response (200):**\n- Password changed successfully\n\n**Error Responses:**\n- 400: Passwords don't match\n- 401: Current password incorrect"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Quiz Categories",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/categories",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"categories"
+							]
+						},
+						"description": "**[FUTURE]** Get all available quiz categories.\n\n**Success Response (200):**\n- Returns array of category objects"
+					},
+					"response": []
+				},
+				{
+					"name": "Search Quiz Sources",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/quizsource/search?query=javascript&limit=10",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"quizsource",
+								"search"
+							],
+							"query": [
+								{
+									"key": "query",
+									"value": "javascript"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						},
+						"description": "**[FUTURE]** Search quiz sources by title or content.\n\n**Query Parameters:**\n- query (string): Search term\n- limit (int): Max results to return\n\n**Success Response (200):**\n- Returns array of matching quiz sources"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Quiz Analytics",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/quiz/{{quiz_id}}/analytics",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"quiz",
+								"{{quiz_id}}",
+								"analytics"
+							]
+						},
+						"description": "**[FUTURE]** Get analytics for a quiz (admin/teacher only).\n\n**Headers:**\n- Authorization: Bearer {token}\n\n**Success Response (200):**\n- Returns analytics: average score, attempt count, question difficulty, etc."
+					},
+					"response": []
+				},
+				{
+					"name": "Export Quiz to PDF",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/quiz/{{quiz_id}}/export/pdf",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"quiz",
+								"{{quiz_id}}",
+								"export",
+								"pdf"
+							]
+						},
+						"description": "**[FUTURE]** Export quiz to PDF format.\n\n**Headers:**\n- Authorization: Bearer {token}\n\n**Success Response (200):**\n- Returns PDF file download"
+					},
+					"response": []
+				}
+			],
+			"description": "Future API endpoints planned for development. These endpoints are not yet implemented but are included for planning and documentation purposes."
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{auth_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"requests": {},
+				"exec": [
+					"// Global pre-request script",
+					"console.log('Request to:', pm.request.url);"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"requests": {},
+				"exec": [
+					"// Global test script",
+					"pm.test(\"Response has valid JSON\", function () {",
+					"    if (pm.response.headers.get('Content-Type')?.includes('application/json')) {",
+					"        pm.response.to.be.json;",
+					"    }",
+					"});"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:5000/api"
+		}
+	]
+}

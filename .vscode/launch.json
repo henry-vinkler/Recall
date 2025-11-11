@@ -1,0 +1,51 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": ".NET Core Launch (web - HTTPS)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/BackEnd/bin/Debug/net9.0/RecallApi.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/BackEnd",
+      "stopAtEntry": false,
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(https?://\\S+)",
+        "uriFormat": "%s/swagger"
+      },
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Testing",
+        "ASPNETCORE_URLS": "https://localhost:7295;http://localhost:5205",
+        "OPENAI_API_KEY":"sk-proj-testing-key-for-dev-only-1234567890"
+      },
+      "sourceFileMap": {
+        "/Views": "${workspaceFolder}/BackEnd/Views"
+      }
+    },
+    {
+      "name": ".NET Core Launch (web - HTTP)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/BackEnd/bin/Debug/net9.0/RecallApi.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/BackEnd",
+      "stopAtEntry": false,
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(https?://\\S+)",
+        "uriFormat": "%s/swagger"
+      },
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Testing",
+        "ASPNETCORE_URLS": "http://localhost:5205",
+        "OPENAI_API_KEY":"sk-proj-testing-key-for-dev-only-1234567890"
+      },
+      "sourceFileMap": {
+        "/Views": "${workspaceFolder}/BackEnd/Views"
+      }
+    }
+  ]
+}

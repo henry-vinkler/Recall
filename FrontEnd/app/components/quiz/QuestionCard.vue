@@ -2,7 +2,6 @@
 interface Props {
   question: Question
   questionNumber: number
-  showCorrectAnswer?: boolean
 }
 
 const _props = withDefaults(defineProps<Props>(), {})

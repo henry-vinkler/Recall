@@ -6,9 +6,10 @@ using RecallApi.Utils;
 
 namespace RecallApi.Services;
 
-public class QuizGenerator(ChatClient chatClient)
+public class QuizGenerator(ChatClient chatClient, IWebHostEnvironment environment)
 {
     private readonly ChatClient _chatClient = chatClient;
+    private readonly IWebHostEnvironment _environment = environment;
 
     private record AiGeneratedData(ICollection<Question> Questions);
 
@@ -17,6 +18,89 @@ public class QuizGenerator(ChatClient chatClient)
         int questionCnt = payload.QuestionCount;
         string title = payload.Title ?? $"{source.Title} -  Küsimustik";
         string slug = payload.Slug ?? SlugHelper.GenerateSlug(title);
+
+        if (_environment.EnvironmentName == "Testing")
+        {
+            var quizId = payload.QuizId ?? Guid.NewGuid();
+            var mockQuestions = new List<Question>
+            {
+                new Question
+                {
+                    Id = Guid.NewGuid(),
+                    Text = "What is JavaScript?",
+                    QuizId = quizId,
+                    Answers = new List<Answer>
+                    {
+                        new Answer { Id = Guid.NewGuid(), Text = "A programming language.", IsCorrect = true },
+                        new Answer { Id = Guid.NewGuid(), Text = "A markup language.", IsCorrect = false },
+                        new Answer { Id = Guid.NewGuid(), Text = "A database.", IsCorrect = false },
+                        new Answer { Id = Guid.NewGuid(), Text = "A web framework.", IsCorrect = false }
+                    }
+                },
+                new Question
+                {
+                    Id = Guid.NewGuid(),
+                    Text = "How can functions be defined in JavaScript?",
+                    QuizId = quizId,
+                    Answers = new List<Answer>
+                    {
+                        new Answer { Id = Guid.NewGuid(), Text = "Using the function keyword.", IsCorrect = false },
+                        new Answer { Id = Guid.NewGuid(), Text = "Using the function keyword or arrow syntax.", IsCorrect = true },
+                        new Answer { Id = Guid.NewGuid(), Text = "By writing HTML.", IsCorrect = false },
+                        new Answer { Id = Guid.NewGuid(), Text = "By styling with CSS.", IsCorrect = false }
+                    }
+                },
+                new Question
+                {
+                    Id = Guid.NewGuid(),
+                    Text = "What are arrays used for?",
+                    QuizId = quizId,
+                    Answers = new List<Answer>
+                    {
+                        new Answer { Id = Guid.NewGuid(), Text = "To define variables.", IsCorrect = false },
+                        new Answer { Id = Guid.NewGuid(), Text = "To connect to a database.", IsCorrect = false },
+                        new Answer { Id = Guid.NewGuid(), Text = "To style HTML.", IsCorrect = false },
+                        new Answer { Id = Guid.NewGuid(), Text = "To store multiple values.", IsCorrect = true }
+                    }
+                },
+                new Question
+                {
+                    Id = Guid.NewGuid(),
+                    Text = "What do objects store?",
+                    QuizId = quizId,
+                    Answers = new List<Answer>
+                    {
+                        new Answer { Id = Guid.NewGuid(), Text = "HTML markup.", IsCorrect = false },
+                        new Answer { Id = Guid.NewGuid(), Text = "Only numbers.", IsCorrect = false },
+                        new Answer { Id = Guid.NewGuid(), Text = "Key-value pairs.", IsCorrect = true },
+                        new Answer { Id = Guid.NewGuid(), Text = "Lists.", IsCorrect = false }
+                    }
+                },
+                new Question
+                {
+                    Id = Guid.NewGuid(),
+                    Text = "What does the DOM represent?",
+                    QuizId = quizId,
+                    Answers = new List<Answer>
+                    {
+                        new Answer { Id = Guid.NewGuid(), Text = "The HTML document structure.", IsCorrect = true },
+                        new Answer { Id = Guid.NewGuid(), Text = "The CSS stylesheet.", IsCorrect = false },
+                        new Answer { Id = Guid.NewGuid(), Text = "The server.", IsCorrect = false },
+                        new Answer { Id = Guid.NewGuid(), Text = "The database.", IsCorrect = false }
+                    }
+                }
+            };
+
+            return new Quiz
+            {
+                Id = quizId,
+                Title = title,
+                Slug = slug,
+                Questions = mockQuestions,
+                QuizSourceId = source.Id,
+                QuizSource = source
+            };
+        }
 
         string material = source.Content;
 
@@ -94,6 +178,11 @@ public class QuizGenerator(ChatClient chatClient)
         };
 
         var generatedData = JsonSerializer.Deserialize<AiGeneratedData>(completion.Content[0].Text, jsonOptions);
+
+        if (generatedData == null)
+        {
+            throw new InvalidOperationException("Failed to deserialize AI-generated quiz data.");
+        }
 
         var newQuiz = new Quiz
         {
