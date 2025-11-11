@@ -1,11 +1,8 @@
 {
 	"info": {
-		"_postman_id": "aeceebea-d016-443c-a487-d8603da94f15",
 		"name": "Recall API AUTH",
 		"description": "API test collection for the Recall Quiz application backend. This collection includes authentication, quiz management, and quiz source endpoints with environment variables and automated tests.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "48330172",
-		"_collection_link": "https://thetoom-5764648.postman.co/workspace/aadu's-Workspace~c03b6290-4031-43ef-8a24-cf9343c2d68c/collection/48330172-aeceebea-d016-443c-a487-d8603da94f15?action=share&source=collection_link&creator=48330172"
 	},
 	"item": [
 		{
@@ -340,6 +337,64 @@
 							]
 						},
 						"description": "Create a new quiz source document.\n\n**Request Body:**\n- title (string, required): Quiz source title\n- description (string, optional): Description of the content\n- content (string, required): The text content for quiz generation\n- slug (string, optional): URL-friendly identifier\n\n**Success Response (201):**\n- Returns created quiz source object with ID\n\n**Error Responses:**\n- 400: Validation error"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Source Title too long",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {\r",
+									"    pm.response.to.have.status(400);\r",
+									"});\r",
+									"\r",
+									"const json = pm.response.json();\r",
+									"\r",
+									"pm.test(\"ProblemDetails base fields\", function () {\r",
+									"  pm.expect(json).to.be.an(\"object\");\r",
+									"  pm.expect(json.title).to.equal(\"One or more validation errors occurred.\");\r",
+									"  pm.expect(json.status).to.equal(400);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Has errors for Title\", function () {\r",
+									"  pm.expect(json).to.have.property(\"errors\");\r",
+									"  pm.expect(json.errors).to.have.property(\"Title\");\r",
+									"  pm.expect(json.errors.Title).to.be.an(\"array\").that.is.not.empty;\r",
+									"\r",
+									"  const msg = json.errors.Title[0];\r",
+									"  pm.expect(msg).to.match(/maximum length.*255/i);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"title\": \"Too long of a title.Too long of a title.Too long of a title.Too long of a title.Too long of a title.Too long of a title.Too long of a title.Too long of a title.Too long of a title.Too long of a title.Too long of a title.Too long of a title.Too long of a title.Too long of a title.\",\r\n    \"description\": \"A test quiz source for API testing\",\r\n    \"category\": \"Random\",\r\n    \"content\": \"JavaScript is a programming language. Variables can be declared with let, const, or var. Functions can be defined using the function keyword or arrow syntax. Arrays are used to store multiple values. Objects store key-value pairs. The DOM represents the HTML document structure.\",\r\n    \"slug\": \"\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/quizsource",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"quizsource"
+							]
+						}
 					},
 					"response": []
 				},
@@ -984,6 +1039,5 @@
 				]
 			}
 		}
-	],
-	"variable": []
+	]
 }
