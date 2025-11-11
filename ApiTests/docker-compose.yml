@@ -42,7 +42,7 @@ services:
     volumes:
       - ./startup:/etc/startup
       - ./newman/:/etc/newman/
-    command: run /etc/newman/workout.postman_collection.json -e workout.postman_environment.json
+    command: run /etc/newman/recall_api.postman_collection.json -e recall_api.postman_environment.json
 networks:
   pg_net:
   api_net:
