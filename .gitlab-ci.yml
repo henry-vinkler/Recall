@@ -40,7 +40,7 @@ build:front-end:
     - docker push ${DOCKER_REGISTRY}/front:${CI_COMMIT_SHA}
   stage: build
 
-api_test:
+api_tests:
   image:
     name: docker:28.5.1-alpine3.22
     entrypoint: ["/bin/sh", "-c"]
@@ -53,4 +53,4 @@ api_test:
     - cd ApiTests
     - docker compose up --abort-on-container-exit --exit-code-from newman
     - docker compose down -v
-  stage: api_test
+  stage: api_tests
