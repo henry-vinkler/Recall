@@ -50,6 +50,15 @@ function toggleAnswerCorrect(answerId: string) {
   >
     <template #header>
       <h3 class="text-lg font-medium flex items-start gap-1 group">
+        <button
+          type="button"
+          class="question-drag-handle cursor-grab mt-1 mr-1 text-gray-400 hover:text-gray-600"
+        >
+          <UIcon
+            name="i-lucide-grip-vertical"
+            class="size-4"
+          />
+        </button>
         {{ questionNumber }}.
         <UTextarea
           :model-value="question.text"

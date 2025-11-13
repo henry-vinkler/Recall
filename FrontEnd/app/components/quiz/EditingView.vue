@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Draggable from 'vuedraggable'
 import { useQuizStore } from '~/stores/quizStore'
 
 const quizStore = useQuizStore()
@@ -21,6 +22,24 @@ const handleUpdateQuestion = (updatedQuestion: Question | undefined, index: numb
     emit('quiz-modified')
   }
 }
+
+const questions = computed({
+  get: () => currentQuiz.value?.questions ?? [],
+  set: val => {
+    if (!currentQuiz.value) return
+    currentQuiz.value.questions = val
+  }
+})
+
+const handleOrderChange = () => {
+  if (!currentQuiz.value) return
+
+  currentQuiz.value.questions.forEach((q, index) => {
+    q.orderNo = index + 1
+  })
+
+  emit('quiz-modified')
+}
 </script>
 
 <template>
@@ -39,13 +58,26 @@ const handleUpdateQuestion = (updatedQuestion: Question | undefined, index: numb
   </h2>
 
   <div class="mt-5 mb-2 text-sm text-muted">Küsimused</div>
+
   <div class="flex-1 min-h-0 h-full overflow-y-auto">
-    <QuizQuestionCard
-      v-for="(question, index) in currentQuiz?.questions"
-      :key="question.id"
-      :question="question"
-      :question-number="index + 1"
-      @update:question="handleUpdateQuestion($event, index)"
-    />
+    <ClientOnly>
+      <Draggable
+        v-model="questions"
+        item-key="id"
+        handle=".question-drag-handle"
+        ghost-class="opacity-50"
+        @change="handleOrderChange"
+      >
+        <template #item="{ element, index }">
+          <div class="mb-2">
+            <QuizQuestionCard
+              :question="element"
+              :question-number="index + 1"
+              @update:question="handleUpdateQuestion($event, index)"
+            />
+          </div>
+        </template>
+      </Draggable>
+    </ClientOnly>
   </div>
 </template>
