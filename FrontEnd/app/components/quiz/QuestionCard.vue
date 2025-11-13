@@ -60,15 +60,14 @@ function toggleAnswerCorrect(answerId: string) {
           class="flex-1 p-0 resize-none outline-none group-hover:border-gray-200"
           @update:model-value="setQuestionText($event)"
         />
-        <button
-          type="button"
-          class="question-drag-handle cursor-grab text-muted hover:text-default"
+        <div
+          class="question-drag-handle cursor-grab text-muted hover:text-default -mr-6 -m-2 p-2"
         >
           <UIcon
             name="i-lucide-grip-vertical"
             class="size-5"
           />
-        </button>
+        </div>
       </h3>
     </template>
 
