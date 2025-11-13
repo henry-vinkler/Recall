@@ -341,7 +341,7 @@
 					"response": []
 				},
 				{
-					"name": "Create Source Title too long",
+					"name": "Creating Source with long title should FAIL",
 					"event": [
 						{
 							"listen": "test",
@@ -1033,7 +1033,25 @@
 									"    pm.expect(jsonData).to.have.property('id');",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const quiz = pm.environment.get('generated_quiz_response');",
+									"",
+									"let updatedQuiz = JSON.parse(quiz);",
+									"updatedQuiz.title=\"UPDATED TITLE\";",
+									"",
+									"pm.environment.set('generated_quiz_response', JSON.stringify(updatedQuiz));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -1057,7 +1075,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"id\": \"{{quiz_id}}\",\n    \"title\": \"Updated Quiz Title\",\n    \"slug\": \"updated-quiz\",\n    \"quizSourceId\": \"{{quiz_source_id}}\",\n    \"questions\": []\n}",
+							"raw": "{{generated_quiz_response}}",
 							"options": {
 								"raw": {
 									"language": "json"
