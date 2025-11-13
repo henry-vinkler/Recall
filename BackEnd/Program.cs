@@ -58,6 +58,7 @@ builder.Services
     .AddScoped<QuizSourceRepo>()
     .AddScoped<QuizRepo>()
 <<<<<<< HEAD
+<<<<<<< HEAD
     .AddScoped<UserRepo>()
     .AddScoped<QuizSessionRepo>();
 =======
@@ -67,6 +68,10 @@ builder.Services
     .AddScoped<QuizSessionRepo>();
 >>>>>>> 3b9aa47 (WIP: feat: backend part done)
 >>>>>>> 570a022 (WIP: feat: backend part done)
+=======
+    .AddScoped<UserRepo>()
+    .AddScoped<QuizSessionRepo>();
+>>>>>>> ec608eb (fix: now the issue-related code works with the auth system + useless seeded user-related data from older commits removed from DataContext + fetching moved to quizSessionsStore)
 
 builder.Services.AddCors(o => o.AddPolicy("Development", builder =>
     {
