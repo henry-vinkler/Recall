@@ -50,15 +50,6 @@ function toggleAnswerCorrect(answerId: string) {
   >
     <template #header>
       <h3 class="text-lg font-medium flex items-start gap-1 group">
-        <button
-          type="button"
-          class="question-drag-handle cursor-grab mt-1 mr-1 text-gray-400 hover:text-gray-600"
-        >
-          <UIcon
-            name="i-lucide-grip-vertical"
-            class="size-4"
-          />
-        </button>
         {{ questionNumber }}.
         <UTextarea
           :model-value="question.text"
@@ -69,6 +60,15 @@ function toggleAnswerCorrect(answerId: string) {
           class="flex-1 p-0 resize-none outline-none group-hover:border-gray-200"
           @update:model-value="setQuestionText($event)"
         />
+        <button
+          type="button"
+          class="question-drag-handle cursor-grab text-muted hover:text-default"
+        >
+          <UIcon
+            name="i-lucide-grip-vertical"
+            class="size-5"
+          />
+        </button>
       </h3>
     </template>
 
