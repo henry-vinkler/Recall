@@ -11,8 +11,13 @@ export const useUserStore = defineStore('user', () => {
   const isLoading = ref(false)
 
   const isLoggedIn = computed(() => !!currentUser.value && !!token.value)
-  const userRole = computed(() => currentUser.value?.role)
+  const userRole = computed(() => (currentUser.value?.role === 0 ? 'Admin' : 'Basic'))
   const username = computed(() => currentUser.value?.username)
+  const userFullname = computed(() => {
+    if (currentUser.value?.firstName && currentUser.value?.lastName) {
+      return currentUser.value?.firstName + ' ' + currentUser.value?.lastName
+    } else return undefined
+  })
 
   async function register(request: RegisterRequest): Promise<void> {
     isLoading.value = true
@@ -89,6 +94,7 @@ export const useUserStore = defineStore('user', () => {
     isLoggedIn,
     userRole,
     username,
+    userFullname,
     register,
     login,
     fetchCurrentUser,
