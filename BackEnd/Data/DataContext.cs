@@ -83,6 +83,8 @@ public class DataContext(DbContextOptions options) : DbContext(options)
         var basicUser = new User
         {
             Id = Guid.Parse("00000000-0000-0000-0000-000000000001"),
+            FirstName = "Aadu",
+            LastName = "Metsataga",
             Username = "basic",
             Email = "basic@example.com",
             PasswordHash = new PasswordHashingService().HashPassword("asdf1234!"),
