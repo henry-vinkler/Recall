@@ -98,7 +98,7 @@ public class AuthService(UserRepo userRepo, IPasswordService passwordService, IJ
         return user != null ? MapToUserDto(user) : null;
     }
 
-    private UserDto MapToUserDto(User user)
+    private static UserDto MapToUserDto(User user)
     {
         return new UserDto
         {
