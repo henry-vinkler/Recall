@@ -46,7 +46,7 @@ function toggleAnswerCorrect(answerId: string) {
   <UCard
     class="outline-none mb-4"
     variant="soft"
-    :ui="{ header: 'border-b-0 pb-0' }"
+    :ui="{ header: 'border-b-0 pb-0 -mb-2' }"
   >
     <template #header>
       <h3 class="text-lg font-medium flex items-start gap-1 group">
@@ -60,14 +60,16 @@ function toggleAnswerCorrect(answerId: string) {
           class="flex-1 p-0 resize-none outline-none group-hover:border-gray-200"
           @update:model-value="setQuestionText($event)"
         />
-        <div
-          class="question-drag-handle cursor-grab text-muted hover:text-default -mr-6 -m-2 p-2"
+        <UButton
+          variant="link"
+          color="neutral"
+          class="question-drag-handle cursor-grab text-muted hover:text-default -mr-3 sm:-mr-4"
         >
           <UIcon
             name="i-lucide-grip-vertical"
             class="size-5"
           />
-        </div>
+        </UButton>
       </h3>
     </template>
 
