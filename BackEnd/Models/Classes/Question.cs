@@ -10,6 +10,8 @@ public class Question
 
     public string Text { get; set; } = "";
 
+    public int OrderNo { get; set; }
+
     [Required]
     public ICollection<Answer> Answers { get; set; } = new List<Answer>();
 

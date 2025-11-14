@@ -10,11 +10,15 @@ public class QuizRepo(DataContext context)
 {
     private readonly DataContext _context = context;
 
-    public async Task<Quiz?> GetByIdAsync(Guid id) =>
-        await _context.Quizzes
-            .Include(q => q.Questions)
+    public async Task<Quiz?> GetByIdAsync(Guid id)
+    {
+        var quiz = await _context.Quizzes
+            .Include(q => q.Questions.OrderBy(qu => qu.OrderNo))
                 .ThenInclude(q => q.Answers)
             .FirstOrDefaultAsync(q => q.Id == id);
+
+        return quiz;
+    }
 
     public async Task<bool> ExistsAsync(Guid id) =>
         await _context.Quizzes.AnyAsync(q => q.Id == id);
@@ -22,7 +26,7 @@ public class QuizRepo(DataContext context)
     public async Task<IEnumerable<Quiz>> GetAllAsync(Guid? quizSourceId)
     {
         var query = _context.Quizzes
-            .Include(q => q.Questions)
+            .Include(q => q.Questions.OrderBy(qu => qu.OrderNo))
                 .ThenInclude(q => q.Answers)
             .AsNoTracking();
 
@@ -118,6 +122,7 @@ public class QuizRepo(DataContext context)
             {
                 Id = question.Id,
                 Text = question.Text.Trim(),
+                OrderNo = question.OrderNo,
                 Explanation = question.Explanation.Trim(),
                 QuizId = quizId
             };
@@ -149,7 +154,7 @@ public class QuizRepo(DataContext context)
     {
         var quiz = await _context.Quizzes
             .AsNoTracking()
-            .Include(q => q.Questions)
+            .Include(q => q.Questions.OrderBy(qu => qu.OrderNo))
                 .ThenInclude(q => q.Answers)
             .SingleOrDefaultAsync(q => q.Id == quizId);
 

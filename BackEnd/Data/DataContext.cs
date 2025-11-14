@@ -142,6 +142,7 @@ public class DataContext(DbContextOptions options) : DbContext(options)
                     Id = question1Id,
                     Text = "In which year did the Titanic sink?",
                     Explanation = "The Titanic sank in 1912 after hitting an iceberg during its maiden voyage from Southampton to New York City.",
+                    OrderNo = 1,
                     QuizId = sampleQuizId
                 },
                 new Question
@@ -149,6 +150,7 @@ public class DataContext(DbContextOptions options) : DbContext(options)
                     Id = question2Id,
                     Text = "What is the capital of Australia?",
                     Explanation = "The capital of Australia is Canberra, which was selected as a compromise location between the two larger cities, Sydney and Melbourne.",
+                    OrderNo = 2,
                     QuizId = sampleQuizId
                 }
             );
