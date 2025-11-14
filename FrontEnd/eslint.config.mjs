@@ -7,7 +7,6 @@ export default withNuxt({
     'vue/max-attributes-per-line': ['error', { singleline: 3 }],
     'vue/singleline-html-element-content-newline': 'off',
     '@stylistic/arrow-parens': ['warn', 'as-needed'],
-    '@stylistic/operator-linebreak': ['error', 'before', { overrides: { '=': 'after' } }],
     '@stylistic/operator-linebreak': [
       'error',
       'before',
