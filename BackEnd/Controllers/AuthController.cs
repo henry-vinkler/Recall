@@ -1,8 +1,8 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RecallApi.Dtos.Auth;
 using RecallApi.Services;
+using RecallApi.Utils;
 
 namespace RecallApi.Controllers;
 
@@ -78,13 +78,7 @@ public class AuthController(AuthService authService) : ControllerBase
     {
         try
         {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value
-                           ?? User.FindFirst("sub")?.Value;
-
-            if (userIdClaim == null || !Guid.TryParse(userIdClaim, out var userId))
-            {
-                return Unauthorized(new { message = "Invalid token" });
-            }
+            var userId = AuthHelper.GetCurrentUserId(User);
 
             var user = await _authService.GetUserByIdAsync(userId);
 
