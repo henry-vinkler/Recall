@@ -149,7 +149,7 @@ function startQuiz() {
                     variant="outline"
                     color="info"
                   >
-                    Kategooria nimi
+                    {{ quiz.category || 'Kategooria nimi' }}
                   </UBadge>
                   <UBadge
                     variant="outline"

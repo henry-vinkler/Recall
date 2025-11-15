@@ -27,6 +27,8 @@ function handleStart() {
     </template>
 
     <template #body>
+      <div class="text-sm text-muted mb-1">Kategooria</div>
+      <p class="mb-4">{{ quiz.category || 'Kategooria puudub' }}</p>
       <div class="text-sm text-muted mb-1">Kirjeldus</div>
       <p class="mb-4">Kirjeldus puudub</p>
 
