@@ -151,7 +151,7 @@ async function startQuizAttempt() {
                     variant="outline"
                     color="info"
                   >
-                    Kategooria nimi
+                    {{ quiz.category || 'Kategooria nimi' }}
                   </UBadge>
                   <UBadge
                     variant="outline"

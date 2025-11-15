@@ -35,7 +35,10 @@ public class QuizController(
             var generatedQuiz = await _generator.GenerateQuiz(quizSource, request);
             generatedQuiz.UserId = userId;
 
-            var questions = QuizRepo.CreateQuestionsFromData(generatedQuiz.Questions, generatedQuiz.Id);
+        if (string.IsNullOrWhiteSpace(generatedQuiz.Category))
+            generatedQuiz.Category = quizSource.Category ?? string.Empty;
+
+        var questions = QuizRepo.CreateQuestionsFromData(generatedQuiz.Questions, generatedQuiz.Id, isNew: true);
 
             generatedQuiz.Questions = questions;
 
