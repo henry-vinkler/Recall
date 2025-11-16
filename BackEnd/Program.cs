@@ -47,7 +47,9 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services
-    .AddDbContext<DataContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("Default")))
+    .AddDbContext<DataContext>(options => options
+        .UseNpgsql(builder.Configuration.GetConnectionString("Default"),
+            npgsqlOptions => npgsqlOptions.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)))
     .AddScoped<QuizSourceRepo>()
     .AddScoped<QuizRepo>()
     .AddScoped<UserRepo>();
