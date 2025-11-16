@@ -68,7 +68,9 @@ onMounted(async () => {
         <DashboardNavigation />
       </template>
 
-      <template #footer />
+      <template #footer="{ collapsed }">
+        <UserMenu :collapsed="collapsed" />
+      </template>
     </UDashboardSidebar>
 
     <slot />

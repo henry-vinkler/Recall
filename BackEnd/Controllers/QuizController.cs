@@ -4,6 +4,7 @@ using RecallApi.Data.Repos;
 using RecallApi.Dtos;
 using RecallApi.Models.Classes;
 using RecallApi.Services;
+using RecallApi.Utils;
 
 namespace RecallApi.Controllers;
 
@@ -24,16 +25,30 @@ public class QuizController(
     {
         if (!ModelState.IsValid) return BadRequest(ModelState);
 
-        var quizSource = await _quizSourceRepo.GetByIdAsync(request.QuizSourceId);
-        if (quizSource == null) return NotFound($"Quiz source with ID {request.QuizSourceId} not found.");
+        try
+        {
+            var userId = User.GetCurrentUserId();
 
-        var generatedQuiz = await _generator.GenerateQuiz(quizSource, request);
+            var quizSource = await _quizSourceRepo.GetByIdAsync(request.QuizSourceId);
+            if (quizSource == null) return NotFound($"Quiz source with ID {request.QuizSourceId} not found.");
 
-        var questions = QuizRepo.CreateQuestionsFromData(generatedQuiz.Questions, generatedQuiz.Id);
+            var generatedQuiz = await _generator.GenerateQuiz(quizSource, request);
+            generatedQuiz.UserId = userId;
 
-        generatedQuiz.Questions = questions;
+            var questions = QuizRepo.CreateQuestionsFromData(generatedQuiz.Questions, generatedQuiz.Id);
 
-        return CreatedAtAction(nameof(GetQuizById), new { id = generatedQuiz.Id }, generatedQuiz);
+            generatedQuiz.Questions = questions;
+
+            return CreatedAtAction(nameof(GetQuizById), new { id = generatedQuiz.Id }, generatedQuiz);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return Forbid(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [HttpPut("update")]
