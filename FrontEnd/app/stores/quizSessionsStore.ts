@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { useApi } from '~/composables/useApi'
 import { ANSWER_LABELS, type AnswerHighlightColor } from '~/constants/quiz'
+import type { StartSessionResponse } from '~/types/StartSessionResponse'
 
 export const useQuizSessionsStore = defineStore('quizSessions', () => {
   const { customFetch } = useApi()
@@ -144,13 +145,10 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
   }
 
   async function startSession(quizId: string) {
-    const res = await customFetch<{ sessionId: string; createdAt: string }>(
-      'quiz-sessions/start',
-      {
-        method: 'POST',
-        body: { quizId }
-      }
-    )
+    const res = await customFetch<StartSessionResponse>('quiz-sessions/start', {
+      method: 'POST',
+      body: { quizId }
+    })
 
     setSession(res.sessionId, res.createdAt)
   }
