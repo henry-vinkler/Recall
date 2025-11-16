@@ -164,18 +164,6 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
     setSession(res.sessionId, res.createdAt)
   }
 
-  async function startSession(quizId: string) {
-    const res = await customFetch<{ sessionId: string; createdAt: string }>(
-      'quiz-sessions/start',
-      {
-        method: 'POST',
-        body: { quizId }
-      }
-    )
-
-    setSession(res.sessionId, res.createdAt)
-  }
-
   return {
     // State
     quiz,
