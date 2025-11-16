@@ -8,6 +8,7 @@ export type QuestionDto = {
   id: string
   text: string
   options: AnswerOptionDto[]
+  quizId: string
 }
 
 export type QuizDto = {
