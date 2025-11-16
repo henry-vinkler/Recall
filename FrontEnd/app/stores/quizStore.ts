@@ -65,23 +65,17 @@ export const useQuizStore = defineStore('quiz', () => {
   async function saveQuiz() {
     if (!currentQuiz.value) return
 
-    const index = quizzes.value.findIndex(q => q.id === currentQuiz.value?.id)
-    const sourceindex = quizzesBySource.value.findIndex(
-      q => q.id === currentQuiz.value?.id
-    )
-
     isSaving.value = true
     try {
       const savedQuiz = await api.customFetch<Quiz>('/quiz/update', {
         method: 'PUT',
         body: currentQuiz.value
       })
+
       currentQuiz.value = savedQuiz
-      quizzesBySource.value[sourceindex] = savedQuiz
-      if (sourceindex === -1) {
-        quizzesBySource.value.push(savedQuiz)
-      }
-      quizzes.value[index] = savedQuiz
+      updateOrPushQuiz(quizzes, savedQuiz)
+      updateOrPushQuiz(quizzesBySource, savedQuiz)
+
       isSaved.value = true
     } finally {
       isSaving.value = false
@@ -94,6 +88,15 @@ export const useQuizStore = defineStore('quiz', () => {
 
   function clearCurrentQuiz() {
     currentQuiz.value = null
+  }
+
+  function updateOrPushQuiz(array: Ref<Quiz[]>, quiz: Quiz) {
+    const index = array.value.findIndex(q => q.id === quiz.id)
+    if (index === -1) {
+      array.value.push(quiz)
+    } else {
+      array.value[index] = quiz
+    }
   }
 
   return {
