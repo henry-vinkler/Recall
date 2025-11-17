@@ -23,3 +23,15 @@ Full stack quiz generator: .NET & PostgreSQL backend, Nuxt 4 frontend.
    ```sh
    cd FrontEnd && pnpm i && pnpm dev
    ```
+
+**Optional Setup:**
+
+1. Copy `.env.example` to `.env` and fill in your OpenAI API key:
+
+   ```sh
+   cp .env.example .env
+   ```
+
+   Then edit `.env` and add your actual API key.
+
+   Now you wont need to set enviromental variables before running backend
