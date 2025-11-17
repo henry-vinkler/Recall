@@ -80,7 +80,7 @@ deploy:
 
   script:
     # loeme GitLabi muutujatest private key
-    - echo "("$SSH_PRIVATE_KEY" | tr -d '\r')"
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r'
     - ssh-add <(echo "$SSH_PRIVATE_KEY" | tr -d '\r')
 
     # loome ssh ühenduse
