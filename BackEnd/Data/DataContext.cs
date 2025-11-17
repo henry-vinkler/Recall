@@ -104,8 +104,8 @@ public class DataContext(DbContextOptions options) : DbContext(options)
                 {
                     Id = quizSource1Id,
                     UserId = basicUser.Id,
-                    Title = "Sample Quiz Source 1 - Küsimustik",
-                    Slug = SlugHelper.GenerateSlug("Sample Quiz Source 1 - Küsimustik"),
+                    Title = "Sample Quiz Source 1",
+                    Slug = SlugHelper.GenerateSlug("Sample Quiz Source 1"),
                     Content = "General knowledge covers a wide range of topics. For instance, in history, the famous ship Titanic sank on its maiden voyage in the year 1912. In geography, a common point of confusion is the capital of Australia, which is actually Canberra, not the more populous city of Sydney. Science provides many facts, such as the chemical symbol for gold being Au, derived from its Latin name 'aurum'. Moving to the arts, the iconic Mona Lisa, known for its enigmatic smile, was painted by the Italian Renaissance artist Leonardo da Vinci. Finally, in the realm of pop culture, the dark and gritty fictional metropolis protected by the superhero Batman is known as Gotham City.",
                     Description = "General knowledge test material covering history, geography, science, arts, and pop culture",
                     Category = "General Knowledge",
@@ -116,8 +116,8 @@ public class DataContext(DbContextOptions options) : DbContext(options)
                 {
                     Id = quizSource2Id,
                     UserId = basicUser.Id,
-                    Title = "Sample Quiz Source 2 - Küsimustik",
-                    Slug = SlugHelper.GenerateSlug("Sample Quiz Source 2 - Küsimustik"),
+                    Title = "Sample Quiz Source 2",
+                    Slug = SlugHelper.GenerateSlug("Sample Quiz Source 2"),
                     Content = "General knowledge covers a wide range of topics. For instance, in history, the famous ship Titanic sank on its maiden voyage in the year 1912. In geography, a common point of confusion is the capital of Australia, which is actually Canberra, not the more populous city of Sydney. Science provides many facts, such as the chemical symbol for gold being Au, derived from its Latin name 'aurum'. Moving to the arts, the iconic Mona Lisa, known for its enigmatic smile, was painted by the Italian Renaissance artist Leonardo da Vinci. Finally, in the realm of pop culture, the dark and gritty fictional metropolis protected by the superhero Batman is known as Gotham City.",
                     Description = "Description for sample quiz source 2",
                     Category = "Science",
@@ -131,8 +131,8 @@ public class DataContext(DbContextOptions options) : DbContext(options)
                 {
                     Id = sampleQuizId,
                     UserId = basicUser.Id,
-                    Title = "Sample Quiz Source 1 - Küsimustik - Küsimused",
-                    Slug = SlugHelper.GenerateSlug("Sample Quiz Source 1 - Küsimustik - Küsimused"),
+                    Title = "Sample Quiz Source 1 - Küsimustik",
+                    Slug = SlugHelper.GenerateSlug("Sample Quiz Source 1 - Küsimustik"),
                     QuizSourceId = quizSource1Id, // Connected to first quiz source
                     CreatedAt = DateTime.UtcNow
                 }

@@ -1,27 +1,32 @@
 using System.Text;
 using AspNetCoreRateLimit;
+using DotNetEnv;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using OpenAI.Chat;
 using RecallApi.Data;
 using RecallApi.Data.Repos;
+using RecallApi.Interfaces;
 using RecallApi.Services;
+using RecallApi.Services.QuizGeneration;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddSingleton(serviceProvider =>
-{
-    var apiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
-    var model = "gpt-5-nano-2025-08-07";
+Env.Load();
 
-    if (string.IsNullOrWhiteSpace(apiKey))
-    {
-        throw new InvalidOperationException(
-            "OPENAI_API_KEY environment variable is not set. Please set the OPENAI_API_KEY environment variable with your OpenAI API key.");
-    }
-    return new ChatClient(model, apiKey);
-});
+// Quiz Generation services
+var apiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
+
+if (!string.IsNullOrWhiteSpace(apiKey))
+{
+    builder.Services.AddSingleton(new ChatClient(builder.Configuration["QuizGeneration:Model"], apiKey));
+    builder.Services.AddScoped<IQuestionGenerator, AiQuestionGenerator>();
+}
+else
+{
+    builder.Services.AddScoped<IQuestionGenerator, DummyQuestionGenerator>();
+}
 
 builder.Services.AddTransient<QuizGenerator>();
 
