@@ -1,8 +1,8 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RecallApi.Data.Repos;
 using RecallApi.Mappers;
+using RecallApi.Utils;
 
 namespace RecallApi.Controllers;
 
@@ -16,16 +16,23 @@ public class QuizSessionsController(QuizSessionRepo sessionRepo) : ControllerBas
     [HttpPost("start")]
     public async Task<ActionResult<StartQuizSessionResponse>> Start([FromBody] StartQuizSessionRequest body)
     {
-        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value
-                          ?? User.FindFirst("sub")?.Value;
+        try
+        {
+            var userId = User.GetCurrentUserId();
 
-        if (userIdClaim is null || !Guid.TryParse(userIdClaim, out var userId))
-            return Unauthorized();
+            var session = await _sessionRepo.StartAsync(body.QuizId, userId);
+            if (session == null)
+                return NotFound();
 
-        var session = await _sessionRepo.StartAsync(body.QuizId, userId);
-        if (session == null)
-            return NotFound();
-
-        return Ok(session.ToStartResponse());
+            return Ok(session.ToStartResponse());
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return Forbid(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 }
