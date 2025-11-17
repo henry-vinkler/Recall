@@ -65,6 +65,7 @@ deploy:
     - master
     - main
   before_script:
+    - echo ${DOMAIN}
     # teeme kindlaks, et ssh on installitud
     - "which ssh-agent || ( apt-get update -y && apt-get install openssh-client git -y )"
 
