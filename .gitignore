@@ -16,6 +16,7 @@ Thumbs.db
 # .NET
 **/bin/
 **/obj/
+**/appsettings.Local.json
 
 # Nuxt
 FrontEnd/node_modules/

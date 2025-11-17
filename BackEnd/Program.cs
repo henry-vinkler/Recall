@@ -12,14 +12,19 @@ using RecallApi.Services.QuizGeneration;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
+
 // Quiz Generation services
 var useAI = builder.Configuration.GetSection("QuizGeneration").GetValue<bool>("UseAI");
-var apiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
 
-if (useAI && !string.IsNullOrWhiteSpace(apiKey))
+if (useAI)
 {
-    var model = builder.Configuration.GetSection("QuizGeneration").GetValue<string>("Model");
-    builder.Services.AddSingleton(new ChatClient(model, apiKey));
+    var apiKey =
+        Environment.GetEnvironmentVariable("OPENAI_API_KEY") ??
+        builder.Configuration["OpenAI:ApiKey"] ??
+        throw new InvalidOperationException("AI is enabled but no API key is provided.");
+
+    builder.Services.AddSingleton(new ChatClient(builder.Configuration["QuizGeneration:Model"], apiKey));
     builder.Services.AddScoped<IQuestionGenerator, AiQuestionGenerator>();
 }
 else
