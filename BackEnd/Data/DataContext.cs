@@ -95,6 +95,9 @@ public class DataContext(DbContextOptions options) : DbContext(options)
         modelBuilder.Entity<QuizSession>(entity =>
         {
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 21b970d (fix: small refactoring and renaming in AnswerAttempt.cs and QuizSession.cs; UpdatedAt added to QuizSession.cs; navigational properties added to QuizSession.cs, AnswerAttempt.cs, Question.cs and Answer.cs; relationship for AnswerAttempt and QuizSession updated in DataContext; QuizSession.ts now represents QuizSession.cs instead of Quiz.cs; QuizSessionsStore.ts now uses both Quiz.ts and QuizSession.ts depending on which is needed.)
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Id).ValueGeneratedOnAdd();
             entity.HasIndex(e => e.QuizId);
@@ -110,6 +113,7 @@ public class DataContext(DbContextOptions options) : DbContext(options)
                   .HasForeignKey(s => s.UserId)
                   .OnDelete(DeleteBehavior.Restrict);
 
+<<<<<<< HEAD
             entity.HasMany(s => s.AnswerAttempts)
                   .WithOne(a => a.QuizSession!)
                   .HasForeignKey(a => a.QuizSessionId)
@@ -135,12 +139,36 @@ public class DataContext(DbContextOptions options) : DbContext(options)
                   .OnDelete(DeleteBehavior.Restrict);
         });
 =======
+=======
+>>>>>>> 21b970d (fix: small refactoring and renaming in AnswerAttempt.cs and QuizSession.cs; UpdatedAt added to QuizSession.cs; navigational properties added to QuizSession.cs, AnswerAttempt.cs, Question.cs and Answer.cs; relationship for AnswerAttempt and QuizSession updated in DataContext; QuizSession.ts now represents QuizSession.cs instead of Quiz.cs; QuizSessionsStore.ts now uses both Quiz.ts and QuizSession.ts depending on which is needed.)
             entity.HasMany(s => s.AnswerAttempts)
                   .WithOne(a => a.QuizSession!)
-                  .HasForeignKey(a => a.QuizSessionId);
+                  .HasForeignKey(a => a.QuizSessionId)
+                  .OnDelete(DeleteBehavior.Cascade);
         });
 
+<<<<<<< HEAD
 >>>>>>> 570a022 (WIP: feat: backend part done)
+=======
+        modelBuilder.Entity<AnswerAttempt>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
+            entity.HasIndex(e => e.QuizSessionId);
+            entity.HasIndex(e => e.QuestionId);
+            entity.HasIndex(e => e.SelectedAnswerId);
+
+            entity.HasOne(a => a.Question)
+                  .WithMany()
+                  .HasForeignKey(a => a.QuestionId)
+                  .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(a => a.SelectedAnswer)
+                  .WithMany()
+                  .HasForeignKey(a => a.SelectedAnswerId)
+                  .OnDelete(DeleteBehavior.Restrict);
+        });
+>>>>>>> 21b970d (fix: small refactoring and renaming in AnswerAttempt.cs and QuizSession.cs; UpdatedAt added to QuizSession.cs; navigational properties added to QuizSession.cs, AnswerAttempt.cs, Question.cs and Answer.cs; relationship for AnswerAttempt and QuizSession updated in DataContext; QuizSession.ts now represents QuizSession.cs instead of Quiz.cs; QuizSessionsStore.ts now uses both Quiz.ts and QuizSession.ts depending on which is needed.)
 
 
         var basicUser = new User
