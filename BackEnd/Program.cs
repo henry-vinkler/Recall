@@ -1,5 +1,6 @@
 using System.Text;
 using AspNetCoreRateLimit;
+using DotNetEnv;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -12,18 +13,13 @@ using RecallApi.Services.QuizGeneration;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
+Env.Load();
 
 // Quiz Generation services
-var useAI = builder.Configuration.GetSection("QuizGeneration").GetValue<bool>("UseAI");
+var apiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
 
-if (useAI)
+if (!string.IsNullOrWhiteSpace(apiKey))
 {
-    var apiKey =
-        Environment.GetEnvironmentVariable("OPENAI_API_KEY") ??
-        builder.Configuration["OpenAI:ApiKey"] ??
-        throw new InvalidOperationException("AI is enabled but no API key is provided.");
-
     builder.Services.AddSingleton(new ChatClient(builder.Configuration["QuizGeneration:Model"], apiKey));
     builder.Services.AddScoped<IQuestionGenerator, AiQuestionGenerator>();
 }

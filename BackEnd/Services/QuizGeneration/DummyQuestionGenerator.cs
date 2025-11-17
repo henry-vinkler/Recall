@@ -11,7 +11,6 @@ public class DummyQuestionGenerator : IQuestionGenerator
         GenerateQuizRequest payload,
         CancellationToken cancellationToken = default)
     {
-        var quizId = payload.QuizId ?? Guid.NewGuid();
 
         var questions = new List<Question>
         {

@@ -12,7 +12,6 @@ public class QuizGenerator(IQuestionGenerator questionGenerator)
     public async Task<Quiz> GenerateQuiz(QuizSourceDocument source, GenerateQuizRequest payload,
         CancellationToken cancellationToken = default)
     {
-        int questionCnt = payload.QuestionCount;
         string title = payload.Title ?? $"{source.Title} - Küsimustik";
         string category = source.Category;
         string slug = payload.Slug ?? SlugHelper.GenerateSlug(title);
