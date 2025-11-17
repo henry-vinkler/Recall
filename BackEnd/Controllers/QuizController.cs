@@ -4,6 +4,7 @@ using RecallApi.Data.Repos;
 using RecallApi.Dtos;
 using RecallApi.Models.Classes;
 using RecallApi.Services;
+using RecallApi.Services.QuizGeneration;
 using RecallApi.Utils;
 
 namespace RecallApi.Controllers;

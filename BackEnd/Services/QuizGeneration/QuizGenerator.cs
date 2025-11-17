@@ -1,17 +1,13 @@
 ﻿using RecallApi.Dtos;
+using RecallApi.Interfaces;
 using RecallApi.Models.Classes;
 using RecallApi.Utils;
 
-namespace RecallApi.Services;
+namespace RecallApi.Services.QuizGeneration;
 
-public class QuizGenerator
+public class QuizGenerator(IQuestionGenerator questionGenerator)
 {
-    private readonly IQuestionGenerator _questionGenerator;
-
-    public QuizGenerator(IQuestionGenerator questionGenerator)
-    {
-        _questionGenerator = questionGenerator;
-    }
+    private readonly IQuestionGenerator _questionGenerator = questionGenerator;
 
     public async Task<Quiz> GenerateQuiz(QuizSourceDocument source, GenerateQuizRequest payload,
         CancellationToken cancellationToken = default)

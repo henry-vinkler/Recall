@@ -6,37 +6,27 @@ using Microsoft.IdentityModel.Tokens;
 using OpenAI.Chat;
 using RecallApi.Data;
 using RecallApi.Data.Repos;
+using RecallApi.Interfaces;
 using RecallApi.Services;
+using RecallApi.Services.QuizGeneration;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var useAI = builder.Configuration.GetSection("QuizGeneration").GetValue<bool>("UseAI");
-
 // Quiz Generation services
-if (useAI)
+var useAI = builder.Configuration.GetSection("QuizGeneration").GetValue<bool>("UseAI");
+var apiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
+
+if (useAI && !string.IsNullOrWhiteSpace(apiKey))
 {
-    builder.Services.AddSingleton(serviceProvider =>
-    {
-        var apiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
-        var model = "gpt-5-nano-2025-08-07";
-
-        if (string.IsNullOrWhiteSpace(apiKey))
-        {
-            throw new InvalidOperationException(
-                "OPENAI_API_KEY environment variable is not set. " +
-                "Please set the OPENAI_API_KEY environment variable with your OpenAI API key.");
-        }
-
-        return new ChatClient(model, apiKey);
-    });
-
+    var model = builder.Configuration.GetSection("QuizGeneration").GetValue<string>("Model");
+    builder.Services.AddSingleton(new ChatClient(model, apiKey));
     builder.Services.AddScoped<IQuestionGenerator, AiQuestionGenerator>();
 }
 else
 {
-    // Dummy implementation, no ChatClient needed
     builder.Services.AddScoped<IQuestionGenerator, DummyQuestionGenerator>();
 }
+
 builder.Services.AddTransient<QuizGenerator>();
 
 // Authentication services

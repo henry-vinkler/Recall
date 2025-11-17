@@ -1,20 +1,16 @@
 using System.Text.Json;
 using OpenAI.Chat;
 using RecallApi.Dtos;
+using RecallApi.Interfaces;
 using RecallApi.Models.Classes;
 
-namespace RecallApi.Services;
+namespace RecallApi.Services.QuizGeneration;
 
-public class AiQuestionGenerator : IQuestionGenerator
+public class AiQuestionGenerator(ChatClient chatClient) : IQuestionGenerator
 {
-    private readonly ChatClient _chatClient;
+    private readonly ChatClient _chatClient = chatClient;
 
     private record AiGeneratedData(ICollection<Question> Questions);
-
-    public AiQuestionGenerator(ChatClient chatClient)
-    {
-        _chatClient = chatClient;
-    }
 
     public async Task<ICollection<Question>> GenerateQuestionsAsync(
         QuizSourceDocument source,

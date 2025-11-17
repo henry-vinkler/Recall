@@ -1,7 +1,7 @@
 using RecallApi.Dtos;
 using RecallApi.Models.Classes;
 
-namespace RecallApi.Services;
+namespace RecallApi.Interfaces;
 
 public interface IQuestionGenerator
 {

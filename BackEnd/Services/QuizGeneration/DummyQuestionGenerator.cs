@@ -1,7 +1,8 @@
 using RecallApi.Dtos;
+using RecallApi.Interfaces;
 using RecallApi.Models.Classes;
 
-namespace RecallApi.Services;
+namespace RecallApi.Services.QuizGeneration;
 
 public class DummyQuestionGenerator : IQuestionGenerator
 {
