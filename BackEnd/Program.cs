@@ -23,6 +23,15 @@ builder.Services.AddSingleton(serviceProvider =>
     return new ChatClient(model, apiKey);
 });
 
+// Quiz Generation
+if (!builder.Configuration.GetSection("QuizGeneration").GetValue<bool>("UseAI"))
+{
+    builder.Services.AddScoped<IQuestionGenerator, DummyQuestionGenerator>();
+}
+else
+{
+    builder.Services.AddScoped<IQuestionGenerator, AiQuestionGenerator>();
+}
 builder.Services.AddTransient<QuizGenerator>();
 
 // Authentication services
