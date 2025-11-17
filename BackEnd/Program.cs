@@ -10,27 +10,32 @@ using RecallApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddSingleton(serviceProvider =>
-{
-    var apiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
-    var model = "gpt-5-nano-2025-08-07";
+var useAI = builder.Configuration.GetSection("QuizGeneration").GetValue<bool>("UseAI");
 
-    if (string.IsNullOrWhiteSpace(apiKey))
+// Quiz Generation services
+if (useAI)
+{
+    builder.Services.AddSingleton(serviceProvider =>
     {
-        throw new InvalidOperationException(
-            "OPENAI_API_KEY environment variable is not set. Please set the OPENAI_API_KEY environment variable with your OpenAI API key.");
-    }
-    return new ChatClient(model, apiKey);
-});
+        var apiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
+        var model = "gpt-5-nano-2025-08-07";
 
-// Quiz Generation
-if (!builder.Configuration.GetSection("QuizGeneration").GetValue<bool>("UseAI"))
-{
-    builder.Services.AddScoped<IQuestionGenerator, DummyQuestionGenerator>();
+        if (string.IsNullOrWhiteSpace(apiKey))
+        {
+            throw new InvalidOperationException(
+                "OPENAI_API_KEY environment variable is not set. " +
+                "Please set the OPENAI_API_KEY environment variable with your OpenAI API key.");
+        }
+
+        return new ChatClient(model, apiKey);
+    });
+
+    builder.Services.AddScoped<IQuestionGenerator, AiQuestionGenerator>();
 }
 else
 {
-    builder.Services.AddScoped<IQuestionGenerator, AiQuestionGenerator>();
+    // Dummy implementation, no ChatClient needed
+    builder.Services.AddScoped<IQuestionGenerator, DummyQuestionGenerator>();
 }
 builder.Services.AddTransient<QuizGenerator>();
 
