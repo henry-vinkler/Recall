@@ -45,7 +45,7 @@ public class User
     //TBA
     //public ICollection<Group> Groups { get; set; } = [];
 
-    //public ICollection<QuizSession> QuizSessions { get; set; } = [];
+    public ICollection<QuizSession> QuizSessions { get; set; } = [];
 
     [Required]
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

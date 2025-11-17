@@ -84,11 +84,45 @@ public class DataContext(DbContextOptions options) : DbContext(options)
 
         modelBuilder.Entity<QuizSession>(entity =>
         {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
+            entity.HasIndex(e => e.QuizId);
+            entity.HasIndex(e => e.UserId);
+
+            entity.HasOne(s => s.Quiz)
+                  .WithMany()
+                  .HasForeignKey(s => s.QuizId)
+                  .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(s => s.User)
+                  .WithMany(u => u.QuizSessions)
+                  .HasForeignKey(s => s.UserId)
+                  .OnDelete(DeleteBehavior.Restrict);
+
             entity.HasMany(s => s.AnswerAttempts)
                   .WithOne(a => a.QuizSession!)
-                  .HasForeignKey(a => a.QuizSessionId);
+                  .HasForeignKey(a => a.QuizSessionId)
+                  .OnDelete(DeleteBehavior.Cascade);
         });
 
+        modelBuilder.Entity<AnswerAttempt>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
+            entity.HasIndex(e => e.QuizSessionId);
+            entity.HasIndex(e => e.QuestionId);
+            entity.HasIndex(e => e.SelectedAnswerId);
+
+            entity.HasOne(a => a.Question)
+                  .WithMany()
+                  .HasForeignKey(a => a.QuestionId)
+                  .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(a => a.SelectedAnswer)
+                  .WithMany()
+                  .HasForeignKey(a => a.SelectedAnswerId)
+                  .OnDelete(DeleteBehavior.Restrict);
+        });
 
 
         var basicUser = new User

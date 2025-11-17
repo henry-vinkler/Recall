@@ -1,13 +1,17 @@
 import { defineStore } from 'pinia'
 import { useApi } from '~/composables/useApi'
 import { ANSWER_LABELS, type AnswerHighlightColor } from '~/constants/quiz'
+import type { Quiz } from '~/types/Quiz'
+import type { QuizSession } from '~/types/QuizSession'
 import type { StartSessionResponse } from '~/types/StartSessionResponse'
 
 export const useQuizSessionsStore = defineStore('quizSessions', () => {
   const { customFetch } = useApi()
 
-  const quiz = ref<QuizSession | null>(null)
+  const quiz = ref<Quiz | null>(null)
   const quizId = ref<string | null>(null)
+
+  const quizSession = ref<QuizSession | null>(null)
 
   const currentQuestionIndex = ref(0)
   const selectedAnswerId = ref<string | null>(null)
@@ -83,17 +87,20 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
       quiz.value = {
         id: dto.id,
         title: dto.title,
-        questions: dto.questions.map<Question>(q => ({
+        slug: '',
+        questions: dto.questions.map<Question>((q, index) => ({
           id: q.id,
           quizId: q.quizId,
           text: q.text,
+          orderNo: index,
           answers: q.options.map(opt => ({
             id: opt.id,
             text: opt.text,
             isCorrect: false,
             questionId: q.id
           }))
-        }))
+        })),
+        quizSourceId: ''
       }
 
       quizId.value = id
@@ -139,9 +146,13 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
   }
 
   function setSession(sessionId: string, createdAt: string) {
-    if (!quiz.value) return
-    quiz.value.sessionId = sessionId
-    quiz.value.sessionStartedAt = createdAt
+    if (!quiz.value || !quizId.value) return
+    quizSession.value = {
+      id: sessionId,
+      quizId: quizId.value,
+      quizTitle: quiz.value.title,
+      createdAt
+    }
   }
 
   async function startSession(quizId: string) {
@@ -156,6 +167,8 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
   return {
     // State
     quiz,
+    quizId,
+    quizSession,
     currentQuestionIndex,
     selectedAnswerId,
     isSubmitted,

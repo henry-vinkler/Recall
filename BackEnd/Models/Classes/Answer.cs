@@ -16,4 +16,6 @@ public class Answer
 
     [JsonIgnore]
     public Question? Question { get; set; }
+
+    public ICollection<AnswerAttempt> AnswerAttempts { get; set; } = [];
 }
