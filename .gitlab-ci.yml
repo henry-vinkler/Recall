@@ -7,8 +7,8 @@ variables:
   DOCKER_PUBLIC_REGISTRY: 662032419283.dkr.ecr.eu-north-1.amazonaws.com/public
   DOCKER_TLS_CERTDIR: ""
   DOCKER_HOST: tcp://docker:2375
-  # DOMAIN: recall.itb2203.tautar.ee
-  DOMAIN: 16.170.238.204
+  DOMAIN: recall.itb2203.tautar.ee
+  # DOMAIN: 16.170.238.204
 
 stages:
   - build
@@ -68,7 +68,7 @@ deploy:
     - main
   before_script:
     - echo ${DOMAIN}
-    - echo ${SSH_PRIVATE_KEY}
+
     # teeme kindlaks, et ssh on installitud
     - "which ssh-agent || ( apt-get update -y && apt-get install openssh-client git -y )"
 
