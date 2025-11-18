@@ -143,7 +143,6 @@ public class DataContext(DbContextOptions options) : DbContext(options)
         var sampleQuizId = Guid.Parse("33333333-3333-3333-3333-333333333333");
         var question1Id = Guid.Parse("44444444-4444-4444-4444-444444444444");
         var question2Id = Guid.Parse("55555555-5555-5555-5555-555555555555");
-        var demoUserId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
 
         modelBuilder.Entity<QuizSourceDocument>().HasData(
                 new QuizSourceDocument
