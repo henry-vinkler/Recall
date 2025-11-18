@@ -1,15 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using RecallApi.Models.Classes;
-<<<<<<< HEAD
-<<<<<<< HEAD
-using RecallApi.Models.Enums;
-=======
-<<<<<<< HEAD
->>>>>>> 570a022 (WIP: feat: backend part done)
-using RecallApi.Services;
-=======
-=======
->>>>>>> ec608eb (fix: now the issue-related code works with the auth system + useless seeded user-related data from older commits removed from DataContext + fetching moved to quizSessionsStore)
 using RecallApi.Models.Enums;
 using RecallApi.Services;
 using RecallApi.Utils;
@@ -94,10 +84,6 @@ public class DataContext(DbContextOptions options) : DbContext(options)
 
         modelBuilder.Entity<QuizSession>(entity =>
         {
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> 21b970d (fix: small refactoring and renaming in AnswerAttempt.cs and QuizSession.cs; UpdatedAt added to QuizSession.cs; navigational properties added to QuizSession.cs, AnswerAttempt.cs, Question.cs and Answer.cs; relationship for AnswerAttempt and QuizSession updated in DataContext; QuizSession.ts now represents QuizSession.cs instead of Quiz.cs; QuizSessionsStore.ts now uses both Quiz.ts and QuizSession.ts depending on which is needed.)
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Id).ValueGeneratedOnAdd();
             entity.HasIndex(e => e.QuizId);
@@ -113,7 +99,6 @@ public class DataContext(DbContextOptions options) : DbContext(options)
                   .HasForeignKey(s => s.UserId)
                   .OnDelete(DeleteBehavior.Restrict);
 
-<<<<<<< HEAD
             entity.HasMany(s => s.AnswerAttempts)
                   .WithOne(a => a.QuizSession!)
                   .HasForeignKey(a => a.QuizSessionId)
@@ -138,37 +123,6 @@ public class DataContext(DbContextOptions options) : DbContext(options)
                   .HasForeignKey(a => a.SelectedAnswerId)
                   .OnDelete(DeleteBehavior.Restrict);
         });
-=======
-=======
->>>>>>> 21b970d (fix: small refactoring and renaming in AnswerAttempt.cs and QuizSession.cs; UpdatedAt added to QuizSession.cs; navigational properties added to QuizSession.cs, AnswerAttempt.cs, Question.cs and Answer.cs; relationship for AnswerAttempt and QuizSession updated in DataContext; QuizSession.ts now represents QuizSession.cs instead of Quiz.cs; QuizSessionsStore.ts now uses both Quiz.ts and QuizSession.ts depending on which is needed.)
-            entity.HasMany(s => s.AnswerAttempts)
-                  .WithOne(a => a.QuizSession!)
-                  .HasForeignKey(a => a.QuizSessionId)
-                  .OnDelete(DeleteBehavior.Cascade);
-        });
-
-<<<<<<< HEAD
->>>>>>> 570a022 (WIP: feat: backend part done)
-=======
-        modelBuilder.Entity<AnswerAttempt>(entity =>
-        {
-            entity.HasKey(e => e.Id);
-            entity.Property(e => e.Id).ValueGeneratedOnAdd();
-            entity.HasIndex(e => e.QuizSessionId);
-            entity.HasIndex(e => e.QuestionId);
-            entity.HasIndex(e => e.SelectedAnswerId);
-
-            entity.HasOne(a => a.Question)
-                  .WithMany()
-                  .HasForeignKey(a => a.QuestionId)
-                  .OnDelete(DeleteBehavior.Restrict);
-
-            entity.HasOne(a => a.SelectedAnswer)
-                  .WithMany()
-                  .HasForeignKey(a => a.SelectedAnswerId)
-                  .OnDelete(DeleteBehavior.Restrict);
-        });
->>>>>>> 21b970d (fix: small refactoring and renaming in AnswerAttempt.cs and QuizSession.cs; UpdatedAt added to QuizSession.cs; navigational properties added to QuizSession.cs, AnswerAttempt.cs, Question.cs and Answer.cs; relationship for AnswerAttempt and QuizSession updated in DataContext; QuizSession.ts now represents QuizSession.cs instead of Quiz.cs; QuizSessionsStore.ts now uses both Quiz.ts and QuizSession.ts depending on which is needed.)
 
 
         var basicUser = new User
@@ -189,6 +143,7 @@ public class DataContext(DbContextOptions options) : DbContext(options)
         var sampleQuizId = Guid.Parse("33333333-3333-3333-3333-333333333333");
         var question1Id = Guid.Parse("44444444-4444-4444-4444-444444444444");
         var question2Id = Guid.Parse("55555555-5555-5555-5555-555555555555");
+        var demoUserId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
 
         modelBuilder.Entity<QuizSourceDocument>().HasData(
                 new QuizSourceDocument
