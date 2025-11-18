@@ -156,7 +156,7 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
   }
 
   async function startSession(quizId: string) {
-    const res = await customFetch<StartSessionResponse>('quiz-sessions/start', {
+    const res = await customFetch<StartSessionResponse>('/quiz-sessions/start', {
       method: 'POST',
       body: { quizId }
     })
