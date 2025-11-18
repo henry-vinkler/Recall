@@ -5,10 +5,10 @@ variables:
   DOCKER_REGISTRY: 662032419283.dkr.ecr.eu-north-1.amazonaws.com/recall
   # Dockeri imageid on kopeeritud AWS registrisse, et vältida limiite imageite pullimisel Docker Hubist
   DOCKER_PUBLIC_REGISTRY: 662032419283.dkr.ecr.eu-north-1.amazonaws.com/public
-
   DOCKER_TLS_CERTDIR: ""
   DOCKER_HOST: tcp://docker:2375
-  DOMAIN: recall.itb2203.tautar.ee
+  # DOMAIN: recall.itb2203.tautar.ee
+  DOMAIN: 16.170.238.204
 
 stages:
   - build
@@ -31,6 +31,7 @@ default:
 
 build:back-end:
   only:
+    - master
     - main
   script:
     - docker build -t ${DOCKER_REGISTRY}/back:${CI_COMMIT_SHA} --build-arg REGISTRY=${DOCKER_PUBLIC_REGISTRY} ./BackEnd/
@@ -39,7 +40,8 @@ build:back-end:
 
 build:front-end:
   only:
-    - main
+     - master
+     - main
   script:
     - docker build -t ${DOCKER_REGISTRY}/front:${CI_COMMIT_SHA} --build-arg REGISTRY=${DOCKER_PUBLIC_REGISTRY} ./FrontEnd/
     - docker push ${DOCKER_REGISTRY}/front:${CI_COMMIT_SHA}
@@ -89,6 +91,7 @@ deploy:
     - ssh-add <(echo "$SSH_PRIVATE_KEY" | tr -d '\r')
 
     # loome ssh ühenduse
+    - echo trying to log in to ubuntu@${DOMAIN}
     - ssh ubuntu@${DOMAIN} "(aws ecr get-login-password --region eu-north-1 | docker login --username AWS --password-stdin ${DOCKER_REGISTRY}) && CI_COMMIT_SHA=${CI_COMMIT_SHA} docker compose -f ~/app/compose.yml up -d"
   after_script:
     - exit
