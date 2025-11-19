@@ -15,11 +15,10 @@ onMounted(async () => {
 })
 
 async function startQuizAttempt() {
-  const quizId = currentQuiz.value?.id
-  if (!quizId) return
-
-  await sessions.startSession(quizId)
-  navigateTo(`/quiz-attempt/${quizId}`)
+  if (currentQuiz.value) {
+    await sessions.startSession(currentQuiz.value.id)
+    navigateTo(`/quiz-attempt/${currentQuiz.value.id}`)
+  }
 }
 </script>
 
