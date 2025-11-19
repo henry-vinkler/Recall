@@ -34,7 +34,7 @@ async function selectQuiz(qId: string) {
 }
 
 function startQuiz() {
-  if (currentQuiz.value?.id) {
+  if (currentQuiz.value) {
     navigateTo(`/quiz-attempt/${currentQuiz.value.id}`)
   }
 }

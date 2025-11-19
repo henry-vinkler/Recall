@@ -10,14 +10,14 @@ public class Quiz
 
     public string Title { get; set; } = "";
 
+    public string Category { get; set; } = "";
+
     public string Slug { get; set; } = "";
 
     [Required]
-    public ICollection<Question> Questions { get; set; } = new List<Question>();
+    public ICollection<Question> Questions { get; set; } = [];
 
     public Guid QuizSourceId { get; set; }
-
-    public string? Category { get; set; } = "";
 
     [JsonIgnore]
     public QuizSourceDocument? QuizSource { get; set; }

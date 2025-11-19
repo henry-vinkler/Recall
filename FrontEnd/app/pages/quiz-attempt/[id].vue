@@ -12,12 +12,18 @@ onMounted(() => {
 })
 
 function handlePrimaryAction() {
-  if (!quiz.isSubmitted) {
+  if (!quiz.isAnswerSubmitted) {
     quiz.submitAnswer()
   } else {
     quiz.goToNextQuestion()
   }
 }
+
+const isDisabled = computed(
+  () =>
+    (!quiz.isAnswerSubmitted && !quiz.canSubmitAnswer) ||
+    (quiz.isAnswerSubmitted && !quiz.canGoToNext)
+)
 </script>
 
 <template>
@@ -109,11 +115,8 @@ function handlePrimaryAction() {
               <UButton
                 size="xl"
                 block
-                :color="quiz.isSubmitted ? 'success' : 'primary'"
-                :disabled="
-                  (!quiz.isSubmitted && !quiz.canSubmitAnswer)
-                    || (quiz.isSubmitted && !quiz.canGoToNext)
-                "
+                :color="quiz.isAnswerSubmitted ? 'success' : 'primary'"
+                :disabled="isDisabled"
                 @click="handlePrimaryAction"
               >
                 {{ quiz.primaryActionLabel }}

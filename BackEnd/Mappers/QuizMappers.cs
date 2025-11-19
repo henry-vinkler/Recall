@@ -14,9 +14,7 @@ public static class QuizMappers
             Id = quiz.Id,
             Title = quiz.Title,
             Category = quiz.Category,
-            Questions = quiz.Questions
-                .Select(ToQuestionDto)
-                .ToList()
+            Questions = [.. quiz.Questions.Select(ToQuestionDto)]
         };
     }
 

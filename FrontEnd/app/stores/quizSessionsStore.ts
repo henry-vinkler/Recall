@@ -1,25 +1,17 @@
 import { defineStore } from 'pinia'
 import { useApi } from '~/composables/useApi'
 import { ANSWER_LABELS, type AnswerHighlightColor } from '~/constants/quiz'
-import type { Quiz } from '~/types/Quiz'
-import type { QuizSession } from '~/types/QuizSession'
-import type { StartSessionResponse } from '~/types/StartSessionResponse'
 
 export const useQuizSessionsStore = defineStore('quizSessions', () => {
   const { customFetch } = useApi()
 
   const quiz = ref<Quiz | null>(null)
-  const quizId = ref<string | null>(null)
-
   const quizSession = ref<QuizSession | null>(null)
-
   const currentQuestionIndex = ref(0)
   const selectedAnswerId = ref<string | null>(null)
-  const isSubmitted = ref(false)
+  const isAnswerSubmitted = ref(false)
   const wasAnswerCorrect = ref<boolean | null>(null)
-
   const correctAnswersCount = ref(0)
-
   const isLoading = ref(false)
 
   const questions = computed<Question[]>(() => quiz.value?.questions ?? [])
@@ -34,17 +26,17 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
   )
 
   const canSubmitAnswer = computed(
-    () => selectedAnswerId.value !== null && !isSubmitted.value
+    () => selectedAnswerId.value !== null && !isAnswerSubmitted.value
   )
 
-  const canGoToNext = computed(() => isSubmitted.value)
+  const canGoToNext = computed(() => isAnswerSubmitted.value)
 
   const isLastQuestion = computed(
-    () => currentQuestionIndex.value >= questions.value.length - 1
+    () => currentQuestionIndex.value === questions.value.length - 1
   )
 
   const primaryActionLabel = computed(() => {
-    if (!isSubmitted.value) return 'Kontrolli'
+    if (!isAnswerSubmitted.value) return 'Kontrolli'
     return isLastQuestion.value ? 'Lõpeta' : 'Järgmine'
   })
 
@@ -53,28 +45,26 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
   }
 
   function getHighlightColor(answerId: string): AnswerHighlightColor {
-    if (!isSubmitted.value) {
+    if (!isAnswerSubmitted.value) {
       return selectedAnswerId.value === answerId ? 'info' : undefined
     }
 
-    const isSelected = selectedAnswerId.value === answerId
-    if (isSelected && wasAnswerCorrect.value === true) return 'success'
-    if (isSelected && wasAnswerCorrect.value === false) return 'error'
-
-    return undefined
+    if (selectedAnswerId.value === answerId) {
+      return wasAnswerCorrect.value ? 'success' : 'error'
+    }
   }
 
   function resetQuizState() {
     currentQuestionIndex.value = 0
     selectedAnswerId.value = null
-    isSubmitted.value = false
+    isAnswerSubmitted.value = false
     wasAnswerCorrect.value = null
     correctAnswersCount.value = 0
   }
 
   function resetQuestionState() {
     selectedAnswerId.value = null
-    isSubmitted.value = false
+    isAnswerSubmitted.value = false
     wasAnswerCorrect.value = null
   }
 
@@ -90,7 +80,7 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
         slug: '',
         questions: dto.questions.map<Question>((q, index) => ({
           id: q.id,
-          quizId: q.quizId,
+          quizId: dto.id,
           text: q.text,
           orderNo: index,
           answers: q.options.map(opt => ({
@@ -103,7 +93,6 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
         quizSourceId: ''
       }
 
-      quizId.value = id
       resetQuizState()
     } finally {
       isLoading.value = false
@@ -111,34 +100,35 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
   }
 
   function selectAnswer(answerId: string) {
-    if (isSubmitted.value) return
+    if (isAnswerSubmitted.value) return
     selectedAnswerId.value = answerId
   }
 
   async function submitAnswer() {
-    const question = currentQuestion.value
-    const id = quizId.value
-
-    if (!question?.id || !id || !selectedAnswerId.value) return
-    if (isSubmitted.value) return
+    const quizId = currentQuestion.value?.quizId
+    if (!currentQuestion.value?.id || !selectedAnswerId.value) return
+    if (isAnswerSubmitted.value) return
 
     const body: CheckAnswerRequest = {
-      questionId: question.id,
+      questionId: currentQuestion.value.id,
       answerId: selectedAnswerId.value
     }
 
-    const response = await customFetch<CheckAnswerResponse>(`quiz/${id}/check-answer`, {
-      method: 'POST',
-      body
-    })
+    const response = await customFetch<CheckAnswerResponse>(
+      `quiz/${quizId}/check-answer`,
+      {
+        method: 'POST',
+        body
+      }
+    )
 
     wasAnswerCorrect.value = response.isCorrect
     if (response.isCorrect) correctAnswersCount.value++
-    isSubmitted.value = true
+    isAnswerSubmitted.value = true
   }
 
   function goToNextQuestion() {
-    if (!isSubmitted.value) return
+    if (!isAnswerSubmitted.value) return
     if (isLastQuestion.value) return
 
     currentQuestionIndex.value++
@@ -146,32 +136,31 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
   }
 
   function setSession(sessionId: string, createdAt: string) {
-    if (!quiz.value || !quizId.value) return
+    if (!quiz.value) return
     quizSession.value = {
       id: sessionId,
-      quizId: quizId.value,
+      quizId: quiz.value.id,
       quizTitle: quiz.value.title,
       createdAt
     }
   }
 
   async function startSession(quizId: string) {
-    const res = await customFetch<StartSessionResponse>('/quiz-sessions/start', {
+    const response = await customFetch<StartSessionResponse>('/quiz-sessions/start', {
       method: 'POST',
       body: { quizId }
     })
 
-    setSession(res.sessionId, res.createdAt)
+    setSession(response.sessionId, response.createdAt)
   }
 
   return {
     // State
     quiz,
-    quizId,
     quizSession,
     currentQuestionIndex,
     selectedAnswerId,
-    isSubmitted,
+    isAnswerSubmitted,
     wasAnswerCorrect,
     correctAnswersCount,
     isLoading,
