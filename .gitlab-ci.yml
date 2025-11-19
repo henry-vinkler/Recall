@@ -47,19 +47,19 @@ build:front-end:
     - docker push ${DOCKER_REGISTRY}/front:${CI_COMMIT_SHA}
   stage: build
 
-# api_tests:
-#   image:
-#     name: docker:28.5.1-alpine3.22
-#     entrypoint: ["/bin/sh", "-c"]
-#   only:
-#     - master
-#     - main
-#   script:
-#     - cd ApiTests
-#     - export OPENAI_API_KEY=${OPENAI_API_KEY}
-#     - docker compose up --abort-on-container-exit --exit-code-from newman
-#     - docker compose down -v
-#   stage: api_tests
+api_tests:
+  image:
+    name: docker:28.5.1-alpine3.22
+    entrypoint: ["/bin/sh", "-c"]
+  only:
+    - master
+    - main
+  script:
+    - cd ApiTests
+    # - export OPENAI_API_KEY=${OPENAI_API_KEY}
+    - docker compose up --abort-on-container-exit --exit-code-from newman
+    - docker compose down -v
+  stage: api_tests
 
 deploy:
   when: manual
@@ -82,9 +82,7 @@ deploy:
     # leiame kõik serveri public key-d ja usaldame neid runneri keskkonnas
     - ssh-keyscan ${DOMAIN} >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
-    # leiame kõik serveri public key-d ja usaldame neid runneri keskkonnas
-    - ssh-keyscan ${DOMAIN} >> ~/.ssh/known_hosts
-    - chmod 644 ~/.ssh/known_hosts
+
   script:
     # loeme GitLabi muutujatest private key
     - echo "("$SSH_PRIVATE_KEY" | tr -d '\r')"
@@ -92,7 +90,7 @@ deploy:
 
     # loome ssh ühenduse
     - echo trying to log in to ubuntu@${DOMAIN}
-    - ssh ubuntu@${DOMAIN} "(aws ecr get-login-password --region eu-north-1 | docker login --username AWS --password-stdin ${DOCKER_REGISTRY}) && CI_COMMIT_SHA=${CI_COMMIT_SHA} docker compose -f ~/app/compose.yml up -d"
+    - ssh ubuntu@${DOMAIN} "(aws ecr get-login-password --region eu-north-1 | docker login --username AWS --password-stdin ${DOCKER_REGISTRY}) && CI_COMMIT_SHA=${CI_COMMIT_SHA} OPENAI_API_KEY=${OPENAI_API_KEY} docker compose -f ~/app/compose.yml up -d"
   after_script:
     - exit
   stage: deploy
