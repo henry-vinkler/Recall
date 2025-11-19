@@ -14,6 +14,7 @@ export type QuestionDto = {
 export type QuizDto = {
   id: string
   title: string
+  category: string
   questions: QuestionDto[]
 }
 

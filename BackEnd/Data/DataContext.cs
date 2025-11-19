@@ -178,6 +178,7 @@ public class DataContext(DbContextOptions options) : DbContext(options)
                     UserId = basicUser.Id,
                     Title = "Sample Quiz Source 1 - Küsimustik",
                     Slug = SlugHelper.GenerateSlug("Sample Quiz Source 1 - Küsimustik"),
+                    Category = "General Knowledge",
                     QuizSourceId = quizSource1Id, // Connected to first quiz source
                     CreatedAt = DateTime.UtcNow
                 }
