@@ -16,7 +16,7 @@
         "uriFormat": "%s/swagger"
       },
       "env": {
-        "ASPNETCORE_ENVIRONMENT": "Testing",
+        "ASPNETCORE_ENVIRONMENT": "Development",
         "ASPNETCORE_URLS": "https://localhost:7295;http://localhost:5205",
         "OPENAI_API_KEY":"sk-proj-testing-key-for-dev-only-1234567890"
       },
