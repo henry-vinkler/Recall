@@ -57,7 +57,8 @@ builder.Services
             npgsqlOptions => npgsqlOptions.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)))
     .AddScoped<QuizSourceRepo>()
     .AddScoped<QuizRepo>()
-    .AddScoped<UserRepo>();
+    .AddScoped<UserRepo>()
+    .AddScoped<QuizSessionRepo>();
 
 builder.Services.AddCors(o => o.AddPolicy("Development", builder =>
     {

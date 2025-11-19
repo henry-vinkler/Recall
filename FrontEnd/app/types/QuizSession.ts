@@ -1,6 +1,9 @@
 export type QuizSession = {
   id: string
-  title: string
-  questions: Question[]
-  sessionStartedAt?: string
+  quizId: string
+  quizTitle: string
+  userId?: string
+  createdAt: string
+  updatedAt?: string
+  endedAt?: string | null
 }
