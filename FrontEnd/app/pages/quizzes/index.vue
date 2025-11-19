@@ -148,11 +148,13 @@ async function startQuizAttempt() {
 
                 <template #footer>
                   <UBadge
+                    v-if="quiz.category"
                     variant="outline"
                     color="info"
                   >
-                    Kategooria nimi
+                    {{ quiz.category }}
                   </UBadge>
+
                   <UBadge
                     variant="outline"
                     color="neutral"

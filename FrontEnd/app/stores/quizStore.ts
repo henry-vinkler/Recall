@@ -73,8 +73,8 @@ export const useQuizStore = defineStore('quiz', () => {
       })
 
       currentQuiz.value = savedQuiz
-      updateOrPushQuiz(quizzes, savedQuiz)
-      updateOrPushQuiz(quizzesBySource, savedQuiz)
+      updateOrPushQuiz(quizzes.value, savedQuiz)
+      updateOrPushQuiz(quizzesBySource.value, savedQuiz)
 
       isSaved.value = true
     } finally {
@@ -90,12 +90,12 @@ export const useQuizStore = defineStore('quiz', () => {
     currentQuiz.value = null
   }
 
-  function updateOrPushQuiz(array: Ref<Quiz[]>, quiz: Quiz) {
-    const index = array.value.findIndex(q => q.id === quiz.id)
+  function updateOrPushQuiz(array: Quiz[], quiz: Quiz) {
+    const index = array.findIndex(q => q.id === quiz.id)
     if (index === -1) {
-      array.value.push(quiz)
+      array.push(quiz)
     } else {
-      array.value[index] = quiz
+      array[index] = quiz
     }
   }
 

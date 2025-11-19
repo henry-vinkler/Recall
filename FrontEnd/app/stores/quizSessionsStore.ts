@@ -77,6 +77,7 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
       quiz.value = {
         id: dto.id,
         title: dto.title,
+        category: dto.category,
         slug: '',
         questions: dto.questions.map<Question>((q, index) => ({
           id: q.id,
