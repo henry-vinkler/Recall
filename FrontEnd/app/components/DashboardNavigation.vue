@@ -8,11 +8,11 @@ const items = ref<NavigationMenuItem[][]>([
       icon: 'i-lucide-house',
       to: '/'
     },
-    {
-      label: 'Õppematerjalid',
-      icon: 'i-lucide-book-open',
-      to: '/quiz-sources'
-    },
+    // {
+    //   label: 'Õppematerjalid',
+    //   icon: 'i-lucide-book-open',
+    //   to: '/quiz-sources'
+    // },
     {
       label: 'Küsimustikud',
       icon: 'i-lucide-square-check-big',

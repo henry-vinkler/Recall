@@ -1,12 +1,17 @@
 export const useQuizStore = defineStore('quiz', () => {
   const api = useApi()
   const currentQuiz = ref<Quiz | null>(null)
+  const quizSnapshot = ref<Quiz | null>(null)
   const isGenerating = ref(false)
   const isSaving = ref(false)
-  const isSaved = ref(true)
   const quizzes = ref<Quiz[]>([])
   const quizzesBySource = ref<Quiz[]>([])
   const isLoading = ref(false)
+
+  const hasUnsavedChanges = computed(() => {
+    if (!currentQuiz.value || !quizSnapshot.value) return false
+    return JSON.stringify(currentQuiz.value) !== JSON.stringify(quizSnapshot.value)
+  })
 
   async function getAllQuizzes() {
     const data = await api.customFetch<Quiz[]>('/quiz')
@@ -22,11 +27,11 @@ export const useQuizStore = defineStore('quiz', () => {
     try {
       const data = await api.customFetch<Quiz>(`/quiz/by-source/${quizSourceId}`)
       currentQuiz.value = data
-      isSaved.value = true
+      quizSnapshot.value = JSON.parse(JSON.stringify(data))
     } catch (error) {
       console.error('No saved quiz found for this source.')
       currentQuiz.value = null
-      isSaved.value = false
+      quizSnapshot.value = null
       throw error
     }
   }
@@ -36,6 +41,9 @@ export const useQuizStore = defineStore('quiz', () => {
       isLoading.value = true
       const data = await api.customFetch<Quiz>(`/quiz/${quizId}`)
       currentQuiz.value = data || null
+      if (currentQuiz.value) {
+        quizSnapshot.value = JSON.parse(JSON.stringify(currentQuiz.value))
+      }
     } finally {
       isLoading.value = false
     }
@@ -56,7 +64,8 @@ export const useQuizStore = defineStore('quiz', () => {
       })
 
       currentQuiz.value = data
-      isSaved.value = false
+      // Assuming generated quiz is considered 'saved' initially or at least the baseline
+      quizSnapshot.value = JSON.parse(JSON.stringify(data))
     } finally {
       isGenerating.value = false
     }
@@ -73,10 +82,10 @@ export const useQuizStore = defineStore('quiz', () => {
       })
 
       currentQuiz.value = savedQuiz
+      quizSnapshot.value = JSON.parse(JSON.stringify(savedQuiz))
+
       updateOrPushQuiz(quizzes.value, savedQuiz)
       updateOrPushQuiz(quizzesBySource.value, savedQuiz)
-
-      isSaved.value = true
     } finally {
       isSaving.value = false
     }
@@ -84,10 +93,29 @@ export const useQuizStore = defineStore('quiz', () => {
 
   function setCurrentQuiz(quizId: string) {
     currentQuiz.value = quizzesBySource.value.find(q => q.id === quizId) || null
+    if (currentQuiz.value) {
+      quizSnapshot.value = JSON.parse(JSON.stringify(currentQuiz.value))
+    }
   }
 
   function clearCurrentQuiz() {
     currentQuiz.value = null
+    quizSnapshot.value = null
+  }
+
+  function resetUnsavedChanges() {
+    if (currentQuiz.value) {
+      quizSnapshot.value = JSON.parse(JSON.stringify(currentQuiz.value))
+    }
+  }
+
+  function restoreFromSnapshot() {
+    if (quizSnapshot.value) {
+      const restoredQuiz = JSON.parse(JSON.stringify(quizSnapshot.value))
+      currentQuiz.value = restoredQuiz
+      updateOrPushQuiz(quizzes.value, restoredQuiz)
+      updateOrPushQuiz(quizzesBySource.value, restoredQuiz)
+    }
   }
 
   function updateOrPushQuiz(array: Quiz[], quiz: Quiz) {
@@ -103,7 +131,7 @@ export const useQuizStore = defineStore('quiz', () => {
     currentQuiz,
     isGenerating,
     isSaving,
-    isSaved,
+    hasUnsavedChanges,
     quizzes,
     quizzesBySource,
     isLoading,
@@ -114,6 +142,8 @@ export const useQuizStore = defineStore('quiz', () => {
     generateQuiz,
     saveQuiz,
     setCurrentQuiz,
-    clearCurrentQuiz
+    clearCurrentQuiz,
+    resetUnsavedChanges,
+    restoreFromSnapshot
   }
 })
