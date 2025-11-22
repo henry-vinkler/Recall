@@ -93,6 +93,10 @@ const handleQuizModified = () => {
   isSaved.value = false
 }
 
+const handleDeleteQuiz = async (quizId: string) => {
+  await quizStore.deleteQuiz(quizId)
+}
+
 const getButtonLabel = (label: string) => {
   return isMobile.value ? undefined : label
 }
@@ -257,10 +261,7 @@ const getButtonLabel = (label: string) => {
             </template>
 
             <template #related-quizzes>
-              <UPageList
-                :items="quizzesBySource"
-                class="grid grid-cols-1 gap-2 md:gap-3 mt-1 mx-0.5"
-              >
+              <UPageList class="grid grid-cols-1 gap-2 md:gap-3 mt-1 mx-0.5">
                 <UPageCard
                   v-for="quiz in quizzesBySource"
                   :key="quiz.id"
@@ -268,13 +269,18 @@ const getButtonLabel = (label: string) => {
                   :highlight="quiz.id === currentQuiz?.id"
                   :ui="{
                     container: 'md:px-6 md:py-4',
-                    body: '',
+                    body: 'flex items-center gap-2 w-full',
                     footer: 'flex space-x-2 pt-0 text-muted'
                   }"
                   @click="handleSetCurrentQuiz(quiz.id)"
                 >
                   <template #body>
                     {{ quiz.title }}
+
+                    <QuizItemDropdown
+                      :quiz="quiz"
+                      @delete="handleDeleteQuiz"
+                    />
                   </template>
 
                   <template #footer />

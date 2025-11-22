@@ -102,4 +102,11 @@ public class QuizController(
         if (isCorrect is null) return NotFound();
         return Ok(new CheckAnswerResponse(isCorrect.Value));
     }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> DeleteQuiz([FromRoute] Guid id)
+    {
+        var deleted = await _quizRepo.SoftDeleteAsync(id);
+        return deleted ? NoContent() : NotFound();
+    }
 }

@@ -15,19 +15,20 @@ public class QuizRepo(DataContext context)
         var quiz = await _context.Quizzes
             .Include(q => q.Questions.OrderBy(qu => qu.OrderNo))
                 .ThenInclude(q => q.Answers)
-            .FirstOrDefaultAsync(q => q.Id == id);
+            .FirstOrDefaultAsync(q => q.Id == id && q.DeletedAt == null);
 
         return quiz;
     }
 
     public async Task<bool> ExistsAsync(Guid id) =>
-        await _context.Quizzes.AnyAsync(q => q.Id == id);
+        await _context.Quizzes.AnyAsync(q => q.Id == id && q.DeletedAt == null);
 
     public async Task<IEnumerable<Quiz>> GetAllAsync(Guid? quizSourceId)
     {
         var query = _context.Quizzes
             .Include(q => q.Questions.OrderBy(qu => qu.OrderNo))
                 .ThenInclude(q => q.Answers)
+            .Where(q => q.DeletedAt == null)
             .AsNoTracking();
 
         if (quizSourceId.HasValue)
@@ -156,9 +157,19 @@ public class QuizRepo(DataContext context)
             .AsNoTracking()
             .Include(q => q.Questions.OrderBy(qu => qu.OrderNo))
                 .ThenInclude(q => q.Answers)
-            .SingleOrDefaultAsync(q => q.Id == quizId);
+            .SingleOrDefaultAsync(q => q.Id == quizId && q.DeletedAt == null);
 
         if (quiz is null) return null;
         return quiz.ToQuizDto();
+    }
+
+    public async Task<bool> SoftDeleteAsync(Guid id)
+    {
+        var quiz = await _context.Quizzes.FirstOrDefaultAsync(q => q.Id == id);
+        if (quiz == null) return false;
+
+        quiz.DeletedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+        return true;
     }
 }
