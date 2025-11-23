@@ -10,7 +10,8 @@ const {
   addCategory,
   validateForm,
   handleFormError,
-  submitQuizSourceForm
+  submitQuizSourceForm,
+  resetForm
 } = useQuizSourceForm()
 
 const parentElement = ref<HTMLElement>()
@@ -42,6 +43,11 @@ async function onSubmit() {
 async function onError(event: FormErrorEvent) {
   await handleFormError(event)
 }
+
+async function handleClose() {
+  resetForm()
+  isModalopen.value = false
+}
 </script>
 
 <template>
@@ -51,7 +57,11 @@ async function onError(event: FormErrorEvent) {
     description="Add a new quiz source to the database"
     :ui="{ content: 'h-full xl:min-w-1/2 md:min-w-2/3' }"
   >
-    <UButton size="md" label="New quiz source" icon="i-lucide-plus" />
+    <UButton
+      size="md"
+      label="New source"
+      icon="i-lucide-plus"
+    />
     <template #body>
       <UForm
         :validate="validateForm"
@@ -60,8 +70,12 @@ async function onError(event: FormErrorEvent) {
         @submit="onSubmit"
         @error="onError"
       >
-        <div class="flex gap-8 w-full">
-          <UFormField label="Pealkiri" name="title" class="w-full">
+        <div class="flex sm:gap-8 gap-4 w-full sm:flex-row flex-col">
+          <UFormField
+            label="Pealkiri"
+            name="title"
+            class="w-full"
+          >
             <UInput
               v-model="formState.title"
               variant="soft"
@@ -69,7 +83,11 @@ async function onError(event: FormErrorEvent) {
               class="w-full"
             />
           </UFormField>
-          <UFormField label="Valdkond" name="category" class="w-full">
+          <UFormField
+            label="Valdkond"
+            name="category"
+            class="w-full"
+          >
             <USelectMenu
               v-model="formState.category"
               variant="soft"
@@ -81,7 +99,11 @@ async function onError(event: FormErrorEvent) {
             />
           </UFormField>
         </div>
-        <UFormField ref="parentElement" label="Kirjeldus" name="description">
+        <UFormField
+          ref="parentElement"
+          label="Kirjeldus"
+          name="description"
+        >
           <UTextarea
             v-model="formState.description"
             variant="soft"
@@ -110,10 +132,26 @@ async function onError(event: FormErrorEvent) {
             :ui="{ base: 'resize-none' }"
           />
         </UFormField>
-        <UButton type="submit" class="w-fit justify-center">
-          <RecallLogo color="default" size="size-6" />
-          <span> Genereeri küsimused </span>
-        </UButton>
+        <div class="flex gap-4 pt-3">
+          <UButton
+            type="submit"
+            class="w-full justify-center"
+          >
+            <RecallLogo
+              color="default"
+              size="size-6"
+            />
+            <span> Loo küsimused </span>
+          </UButton>
+          <UButton
+            label="Tühista"
+            icon="i-lucide-x"
+            variant="ghost"
+            color="neutral"
+            class="w-full justify-center"
+            @click="handleClose"
+          />
+        </div>
       </UForm>
     </template>
   </UModal>

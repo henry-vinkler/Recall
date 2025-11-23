@@ -116,7 +116,7 @@ function toggleAnswerCorrect(answerId: string) {
             name="i-lucide-lightbulb"
             class="size-5"
           />
-          Selgitus õigele vastusele
+          Selgitus
         </div>
         <UCard
           class="transition-transform hover:outline-1 hover:outline-gray-300"

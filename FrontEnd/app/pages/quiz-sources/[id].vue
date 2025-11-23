@@ -219,7 +219,7 @@ onBeforeRouteLeave((to, from, next) => {
         :ui="{
           root: 'md:min-h-full ',
           left: 'pt-0 overflow-auto',
-          right: 'px-2 overflow-auto'
+          right: ' overflow-auto'
         }"
       >
         <template #left>

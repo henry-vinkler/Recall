@@ -36,22 +36,22 @@ const fields = ref([
   }
 ])
 
-const providers = [
-  {
-    label: 'Google',
-    icon: 'i-simple-icons-google',
-    onClick: () => {
-      toast.add({ title: 'Google', description: 'Google login coming soon' })
-    }
-  },
-  {
-    label: 'GitHub',
-    icon: 'i-simple-icons-github',
-    onClick: () => {
-      toast.add({ title: 'GitHub', description: 'GitHub login coming soon' })
-    }
-  }
-]
+// const providers = [
+//   {
+//     label: 'Google',
+//     icon: 'i-simple-icons-google',
+//     onClick: () => {
+//       toast.add({ title: 'Google', description: 'Google login coming soon' })
+//     }
+//   },
+//   {
+//     label: 'GitHub',
+//     icon: 'i-simple-icons-github',
+//     onClick: () => {
+//       toast.add({ title: 'GitHub', description: 'GitHub login coming soon' })
+//     }
+//   }
+// ]
 
 const schema = z.object({
   emailOrUsername: z.string().min(1, 'Email or username is required'),
@@ -99,7 +99,6 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
     <UAuthForm
       :schema="schema"
       :fields="fields"
-      :providers="providers"
       title="Welcome back!"
       icon="i-lucide-lock"
       @submit="onSubmit"
