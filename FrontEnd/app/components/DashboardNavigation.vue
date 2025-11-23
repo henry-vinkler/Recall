@@ -8,26 +8,16 @@ const items = ref<NavigationMenuItem[][]>([
       icon: 'i-lucide-house',
       to: '/'
     },
-    {
-      label: 'Õppematerjalid',
-      icon: 'i-lucide-book-open',
-      to: '/quiz-sources'
-    },
+    // {
+    //   label: 'Õppematerjalid',
+    //   icon: 'i-lucide-book-open',
+    //   to: '/quiz-sources'
+    // },
     {
       label: 'Küsimustikud',
       icon: 'i-lucide-square-check-big',
       to: '/quizzes'
     }
-    // {
-    //   label: 'Harjutused',
-    //   icon: 'i-lucide-list',
-    //   to: '/exercises'
-    // },
-    // {
-    //   label: 'Lisa harjutus',
-    //   icon: 'i-lucide-pencil',
-    //   to: '/add-exercise'
-    // }
   ]
 ])
 </script>
@@ -38,7 +28,11 @@ const items = ref<NavigationMenuItem[][]>([
     color="neutral"
     :items="items"
     class="w-full"
-    :ui="{ item: 'pb-1' }"
+    :ui="{
+      item: ' pb-1',
+      link: 'text-xl sm:text-sm',
+      linkLeadingIcon: 'size-6 sm:size-5 mr-2 sm:mr-1'
+    }"
     tooltip
     popover
   />

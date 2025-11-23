@@ -4,6 +4,7 @@ import { useQuizSourceForm } from '~/composables/useQuizSourceForm'
 import { useQuizStore } from '~/stores/quizStore'
 
 const route = useRoute()
+const router = useRouter()
 const quizStore = useQuizStore()
 const { setCurrentQuiz, clearCurrentQuiz } = quizStore
 const { getQuizSourceBySlug } = useQuizSourceStore()
@@ -21,11 +22,13 @@ const {
   submitQuizSourceForm
 } = useQuizSourceForm(quizSource)
 
-const { quizzesBySource, currentQuiz, isGenerating, isSaving, isSaved } =
+const { quizzesBySource, currentQuiz, isGenerating, isSaving, hasUnsavedChanges } =
   storeToRefs(quizStore)
 
 const formRef = ref()
 const isFormEditingDisabled = ref<boolean>(true)
+const showUnsavedChangesModal = ref(false)
+const pendingAction = ref<(() => void) | null>(null)
 
 onMounted(async () => {
   if (quizSource.value?.id) {
@@ -72,30 +75,88 @@ async function handleSourceFormSubmit() {
 const createdAt = useDate(quizSource.value?.createdAt)
 
 const handleGenerateQuiz = async () => {
-  if (!quizSource.value?.id) return
-  await quizStore.generateQuiz(quizSource.value.id)
+  const executeGeneration = async () => {
+    if (!quizSource.value?.id) return
+    await quizStore.generateQuiz(quizSource.value.id)
+  }
+
+  if (hasUnsavedChanges.value) {
+    pendingAction.value = executeGeneration
+    showUnsavedChangesModal.value = true
+  } else {
+    await executeGeneration()
+  }
 }
 
 const handleGenerateNewQuiz = async () => {
-  clearCurrentQuiz()
-  await handleGenerateQuiz()
+  const executeGeneration = async () => {
+    clearCurrentQuiz()
+    await handleGenerateQuiz()
+  }
+
+  if (hasUnsavedChanges.value) {
+    pendingAction.value = executeGeneration
+    showUnsavedChangesModal.value = true
+  } else {
+    await executeGeneration()
+  }
 }
 
 const handleSaveQuiz = async () => {
   await quizStore.saveQuiz()
+  quizStore.resetUnsavedChanges()
 }
 
 const handleSetCurrentQuiz = (quizId: string) => {
-  setCurrentQuiz(quizId)
-}
-
-const handleQuizModified = () => {
-  isSaved.value = false
+  if (hasUnsavedChanges.value) {
+    pendingAction.value = () => {
+      setCurrentQuiz(quizId)
+    }
+    showUnsavedChangesModal.value = true
+  } else {
+    setCurrentQuiz(quizId)
+  }
 }
 
 const getButtonLabel = (label: string) => {
   return isMobile.value ? undefined : label
 }
+
+const handleModalSave = async () => {
+  await handleSaveQuiz()
+  if (pendingAction.value) {
+    pendingAction.value()
+    pendingAction.value = null
+  }
+  showUnsavedChangesModal.value = false
+}
+
+const handleModalDiscard = () => {
+  quizStore.restoreFromSnapshot()
+
+  if (pendingAction.value) {
+    pendingAction.value()
+    pendingAction.value = null
+  }
+  showUnsavedChangesModal.value = false
+}
+
+const handleModalCancel = () => {
+  pendingAction.value = null
+  showUnsavedChangesModal.value = false
+}
+
+onBeforeRouteLeave((to, from, next) => {
+  if (hasUnsavedChanges.value) {
+    pendingAction.value = () => {
+      router.push(to)
+    }
+    showUnsavedChangesModal.value = true
+    next(false)
+  } else {
+    next()
+  }
+})
 </script>
 
 <template>
@@ -144,7 +205,7 @@ const getButtonLabel = (label: string) => {
         <template #right>
           <QuizActionsToolbar
             :is-saving="isSaving"
-            :is-saved="isSaved"
+            :is-saved="!hasUnsavedChanges"
             :is-generating="isGenerating"
             @save="handleSaveQuiz"
             @generate="handleGenerateQuiz"
@@ -158,7 +219,7 @@ const getButtonLabel = (label: string) => {
         :ui="{
           root: 'md:min-h-full ',
           left: 'pt-0 overflow-auto',
-          right: 'px-2 overflow-auto'
+          right: ' overflow-auto'
         }"
       >
         <template #left>
@@ -309,10 +370,18 @@ const getButtonLabel = (label: string) => {
             v-else-if="currentQuiz"
             class="h-full flex flex-col"
           >
-            <QuizEditingView @quiz-modified="handleQuizModified" />
+            <QuizEditingView />
           </div>
         </template>
       </TwoColumns>
     </template>
   </UDashboardPanel>
+
+  <QuizUnsavedChangesModal
+    v-model:open="showUnsavedChangesModal"
+    :is-saving="isSaving"
+    @save="handleModalSave"
+    @discard="handleModalDiscard"
+    @cancel="handleModalCancel"
+  />
 </template>

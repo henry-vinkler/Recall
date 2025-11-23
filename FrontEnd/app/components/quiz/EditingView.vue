@@ -5,21 +5,15 @@ import { useQuizStore } from '~/stores/quizStore'
 const quizStore = useQuizStore()
 const { currentQuiz } = storeToRefs(quizStore)
 
-const emit = defineEmits<{
-  'quiz-modified': []
-}>()
-
 const handleUpdateQuizTitle = (newTitle: string) => {
   if (currentQuiz.value) {
     currentQuiz.value.title = newTitle
-    emit('quiz-modified')
   }
 }
 
 const handleUpdateQuestion = (updatedQuestion: Question | undefined, index: number) => {
   if (currentQuiz.value && updatedQuestion) {
     currentQuiz.value.questions.splice(index, 1, updatedQuestion)
-    emit('quiz-modified')
   }
 }
 
@@ -37,8 +31,6 @@ const handleOrderChange = () => {
   currentQuiz.value.questions.forEach((q, index) => {
     q.orderNo = index + 1
   })
-
-  emit('quiz-modified')
 }
 </script>
 

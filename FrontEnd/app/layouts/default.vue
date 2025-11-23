@@ -51,7 +51,7 @@ onMounted(async () => {
           class="no-underline text-default"
           :active="false"
         >
-          <div class="flex mx-3 gap-3">
+          <div class="flex mx-3 gap-3 m-auto items-center">
             <RecallLogo
               color="#00DC82"
               size="size-7"
