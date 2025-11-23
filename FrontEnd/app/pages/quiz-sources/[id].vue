@@ -27,9 +27,6 @@ const { quizzesBySource, currentQuiz, isGenerating, isSaving, isSaved } =
 const formRef = ref()
 const isFormEditingDisabled = ref<boolean>(true)
 
-const isDeleteModalOpen = ref(false)
-const quizToDeleteId = ref<string>('')
-
 onMounted(async () => {
   if (quizSource.value?.id) {
     await quizStore.getAllQuizzesBySource(quizSource.value.id)
@@ -94,15 +91,6 @@ const handleSetCurrentQuiz = (quizId: string) => {
 
 const handleQuizModified = () => {
   isSaved.value = false
-}
-
-const handleDeleteQuiz = (quizId: string) => {
-  quizToDeleteId.value = quizId
-  isDeleteModalOpen.value = true
-}
-
-const confirmDeleteQuiz = async () => {
-  await quizStore.deleteQuiz(quizToDeleteId.value)
 }
 
 const getButtonLabel = (label: string) => {
@@ -284,11 +272,7 @@ const getButtonLabel = (label: string) => {
                 >
                   <template #body>
                     {{ quiz.title }}
-
-                    <QuizItemDropdown
-                      :quiz="quiz"
-                      @delete="handleDeleteQuiz"
-                    />
+                    <QuizItemDropdown :quiz="quiz" />
                   </template>
 
                   <template #footer />
@@ -331,12 +315,4 @@ const getButtonLabel = (label: string) => {
       </TwoColumns>
     </template>
   </UDashboardPanel>
-
-  <QuizDeleteModal
-    v-if="quizToDeleteId"
-    v-model:open="isDeleteModalOpen"
-    :quiz-id="quizToDeleteId"
-    :quiz-title="quizzesBySource.find(q => q.id === quizToDeleteId)?.title || ''"
-    @confirm="confirmDeleteQuiz"
-  />
 </template>

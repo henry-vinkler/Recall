@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import type { DropdownMenuItem } from '@nuxt/ui'
 import type { Quiz } from '~/types/Quiz'
 
@@ -7,20 +6,20 @@ const props = defineProps<{
   quiz: Quiz
 }>()
 
-const emit = defineEmits<{
-  (e: 'delete', quizId: string): void
-}>()
+const isDeleteOpen = ref(false)
 
-const items = computed<DropdownMenuItem[][]>(() => [
+const items: DropdownMenuItem[][] = [
   [
     {
       label: 'Kustuta',
       icon: 'i-lucide-trash-2',
       color: 'error',
-      onSelect: () => emit('delete', props.quiz.id)
+      onSelect: () => {
+        isDeleteOpen.value = true
+      }
     }
   ]
-])
+]
 </script>
 
 <template>
@@ -41,5 +40,10 @@ const items = computed<DropdownMenuItem[][]>(() => [
         class="rounded-full text-muted hover:text-default -mr-2"
       />
     </UDropdownMenu>
+
+    <QuizDeleteModal
+      v-model:open="isDeleteOpen"
+      :quiz="props.quiz"
+    />
   </div>
 </template>

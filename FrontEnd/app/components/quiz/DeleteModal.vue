@@ -1,17 +1,17 @@
 <script setup lang="ts">
+import type { Quiz } from '~/types/Quiz'
+import { useQuizStore } from '~/stores/quizStore'
+
 const props = defineProps<{
-  quizId: string
-  quizTitle: string
+  quiz: Quiz
 }>()
 
-const emit = defineEmits<{
-  confirm: []
-}>()
+const open = defineModel<boolean>('open')
+const quizStore = useQuizStore()
 
-const open = defineModel<boolean>('open', { default: false })
-
-function onConfirm() {
-  emit('confirm')
+const onSubmit = async () => {
+  if (!props.quiz.id) return
+  await quizStore.deleteQuiz(props.quiz.id)
   open.value = false
 }
 </script>
@@ -19,17 +19,18 @@ function onConfirm() {
 <template>
   <UModal
     v-model:open="open"
-    :title="`Kustuta: ${quizTitle}`"
-    description="Kas oled kindel, et soovid selle küsimustiku kustutada?"
-    :ui="{ body: 'pt-0', header: 'pb-2 border-b-0', title: 'pr-8' }"
+    :title="`Kustuta küsimustik '${quiz.title}'`"
+    description="Kas oled kindel, et soovid selle küsimustiku kustutada? Seda tegevust ei saa tagasi võtta."
+    :ui="{ title: 'pr-12' }"
   >
     <template #body>
-      <div class="flex gap-3">
+      <div class="flex gap-4 mt-4">
         <UButton
           label="Kustuta"
           icon="i-lucide-trash-2"
           color="error"
-          @click="onConfirm"
+          size="md"
+          @click="onSubmit"
         />
         <UButton
           label="Tühista"
