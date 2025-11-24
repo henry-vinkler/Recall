@@ -318,10 +318,7 @@ onBeforeRouteLeave((to, from, next) => {
             </template>
 
             <template #related-quizzes>
-              <UPageList
-                :items="quizzesBySource"
-                class="grid grid-cols-1 gap-2 md:gap-3 mt-1 mx-0.5"
-              >
+              <UPageList class="grid grid-cols-1 gap-2 md:gap-3 mt-1 mx-0.5">
                 <UPageCard
                   v-for="quiz in quizzesBySource"
                   :key="quiz.id"
@@ -329,13 +326,14 @@ onBeforeRouteLeave((to, from, next) => {
                   :highlight="quiz.id === currentQuiz?.id"
                   :ui="{
                     container: 'md:px-6 md:py-4',
-                    body: '',
+                    body: 'flex items-center gap-2 w-full',
                     footer: 'flex space-x-2 pt-0 text-muted'
                   }"
                   @click="handleSetCurrentQuiz(quiz.id)"
                 >
                   <template #body>
                     {{ quiz.title }}
+                    <QuizItemDropdown :quiz="quiz" />
                   </template>
 
                   <template #footer />

@@ -120,6 +120,19 @@ export const useQuizStore = defineStore('quiz', () => {
     }
   }
 
+  async function deleteQuiz(quizId: string) {
+    await api.customFetch(`/quiz/${quizId}`, {
+      method: 'DELETE'
+    })
+
+    quizzes.value = quizzes.value.filter(q => q.id !== quizId)
+    quizzesBySource.value = quizzesBySource.value.filter(q => q.id !== quizId)
+
+    if (currentQuiz.value?.id === quizId) {
+      currentQuiz.value = null
+    }
+  }
+
   function updateOrPushQuiz(array: Quiz[], quiz: Quiz) {
     const index = array.findIndex(q => q.id === quiz.id)
     if (index === -1) {
@@ -145,6 +158,7 @@ export const useQuizStore = defineStore('quiz', () => {
     saveQuiz,
     setCurrentQuiz,
     clearCurrentQuiz,
+    deleteQuiz,
     resetUnsavedChanges,
     restoreFromSnapshot
   }
