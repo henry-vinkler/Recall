@@ -106,7 +106,9 @@ public class QuizController(
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> DeleteQuiz([FromRoute] Guid id)
     {
-        var userId = User.GetCurrentUserId();
+        var userId = User.TryGetCurrentUserId();
+        if (userId == null) return Forbid();
+
         var quiz = await _quizRepo.GetByIdAsync(id);
 
         if (quiz == null) return NotFound();
