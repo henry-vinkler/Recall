@@ -107,8 +107,10 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
 
   async function submitAnswer() {
     const quizId = currentQuestion.value?.quizId
-    if (!currentQuestion.value?.id || !selectedAnswerId.value) return
+    const questionId = currentQuestion.value?.id
+    if (!quizId || !questionId || !selectedAnswerId.value) return
     if (isAnswerSubmitted.value) return
+    if (!quizSession.value?.id) return
 
     const body: CheckAnswerRequest = {
       questionId: currentQuestion.value.id,
@@ -116,7 +118,7 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
     }
 
     const response = await customFetch<CheckAnswerResponse>(
-      `quiz/${quizId}/check-answer`,
+      `quiz-sessions/${quizSession.value.id}/check-answer`,
       {
         method: 'POST',
         body
@@ -155,6 +157,11 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
     setSession(response.sessionId, response.createdAt)
   }
 
+  async function initializeSession(quizId: string) {
+    await loadByQuizId(quizId)
+    await startSession(quizId)
+  }
+
   return {
     // State
     quiz,
@@ -183,6 +190,7 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
     setSession,
     startSession,
     loadByQuizId,
+    initializeSession,
     selectAnswer,
     submitAnswer,
     goToNextQuestion,
