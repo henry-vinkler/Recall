@@ -1,14 +1,11 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
 import { useQuizStore } from '~/stores/quizStore'
-import { useQuizSessionsStore } from '~/stores/quizSessionsStore'
 
 const store = useQuizStore()
 const { getQuizById } = store
 const { currentQuiz, isLoading } = storeToRefs(store)
 const route = useRoute()
-
-const sessions = useQuizSessionsStore()
 
 onMounted(async () => {
   await getQuizById(route.params.id as string)
@@ -16,7 +13,6 @@ onMounted(async () => {
 
 async function startQuizAttempt() {
   if (currentQuiz.value) {
-    await sessions.startSession(currentQuiz.value.id)
     navigateTo(`/quiz-attempt/${currentQuiz.value.id}`)
   }
 }

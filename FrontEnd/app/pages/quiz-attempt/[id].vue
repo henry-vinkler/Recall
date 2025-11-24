@@ -1,28 +1,27 @@
 <script setup lang="ts">
 import { useQuizSessionsStore } from '~/stores/quizSessionsStore'
 
-const quiz = useQuizSessionsStore()
+const quizSession = useQuizSessionsStore()
 const route = useRoute()
 
-onMounted(() => {
+onMounted(async () => {
   const id = String(route.params.id ?? route.query.quizId ?? '')
-  if (id) {
-    quiz.loadByQuizId(id)
-  }
+  if (!id) return
+  await quizSession.initializeSession(id)
 })
 
 function handlePrimaryAction() {
-  if (!quiz.isAnswerSubmitted) {
-    quiz.submitAnswer()
+  if (!quizSession.isAnswerSubmitted) {
+    quizSession.submitAnswer()
   } else {
-    quiz.goToNextQuestion()
+    quizSession.goToNextQuestion()
   }
 }
 
 const isDisabled = computed(
   () =>
-    (!quiz.isAnswerSubmitted && !quiz.canSubmitAnswer) ||
-    (quiz.isAnswerSubmitted && !quiz.canGoToNext)
+    (!quizSession.isAnswerSubmitted && !quizSession.canSubmitAnswer) ||
+    (quizSession.isAnswerSubmitted && !quizSession.canGoToNext)
 )
 </script>
 
@@ -33,7 +32,7 @@ const isDisabled = computed(
   >
     <template #header>
       <UDashboardNavbar
-        :title="quiz.quiz?.title ?? 'Küsimustik'"
+        :title="quizSession.quiz?.title ?? 'Küsimustik'"
         :ui="{ right: 'gap-3' }"
       >
         <template #leading>
@@ -48,12 +47,12 @@ const isDisabled = computed(
       <UDashboardToolbar :ui="{ root: 'border-none min-h-fit' }">
         <div class="w-full">
           <UProgress
-            :model-value="quiz.currentQuestionIndex"
-            :max="quiz.questions.length || 1"
+            :model-value="quizSession.currentQuestionIndex"
+            :max="quizSession.questions.length || 1"
             size="sm"
           />
           <div class="absolute top-17 right-8 text-xs md:text-sm">
-            {{ quiz.progressLabel }}
+            {{ quizSession.progressLabel }}
           </div>
         </div>
       </UDashboardToolbar>
@@ -67,7 +66,7 @@ const isDisabled = computed(
         }"
       >
         <template
-          v-if="quiz.currentQuestion"
+          v-if="quizSession.currentQuestion"
           #left
         >
           <!-- Question card -->
@@ -81,28 +80,28 @@ const isDisabled = computed(
           >
             <template #header>
               <UAvatar
-                :text="String(quiz.currentQuestionIndex + 1)"
+                :text="String(quizSession.currentQuestionIndex + 1)"
                 size="lg"
               />
               <p class="text-lg font-medium">
-                {{ quiz.currentQuestion.text }}
+                {{ quizSession.currentQuestion.text }}
               </p>
             </template>
 
             <!-- Answers -->
             <UPageList class="gap-3">
               <UPageCard
-                v-for="(opt, i) in quiz.currentQuestion.answers"
+                v-for="(opt, i) in quizSession.currentQuestion.answers"
                 :key="opt.id"
                 variant="soft"
                 :ui="{ body: 'flex items-center gap-4' }"
                 class="cursor-pointer"
-                :highlight="quiz.selectedAnswerId === opt.id"
-                :highlight-color="quiz.getHighlightColor(opt.id!)"
-                @click="quiz.selectAnswer(opt.id!)"
+                :highlight="quizSession.selectedAnswerId === opt.id"
+                :highlight-color="quizSession.getHighlightColor(opt.id!)"
+                @click="quizSession.selectAnswer(opt.id!)"
               >
                 <template #body>
-                  <UAvatar :text="quiz.getLabelForIndex(i)" />
+                  <UAvatar :text="quizSession.getLabelForIndex(i)" />
                   <span>
                     {{ opt.text }}
                   </span>
@@ -115,11 +114,11 @@ const isDisabled = computed(
               <UButton
                 size="xl"
                 block
-                :color="quiz.isAnswerSubmitted ? 'success' : 'primary'"
+                :color="quizSession.isAnswerSubmitted ? 'success' : 'primary'"
                 :disabled="isDisabled"
                 @click="handlePrimaryAction"
               >
-                {{ quiz.primaryActionLabel }}
+                {{ quizSession.primaryActionLabel }}
               </UButton>
             </template>
           </UCard>

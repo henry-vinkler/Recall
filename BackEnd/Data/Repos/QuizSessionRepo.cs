@@ -14,8 +14,7 @@ public class QuizSessionRepo(DataContext context, QuizRepo quizRepo)
     public async Task<QuizSession?> StartAsync(Guid quizId, Guid userId)
     {
         var quiz = await _quizRepo.GetByIdAsync(quizId);
-        if (quiz == null)
-            return null;
+        if (quiz == null) return null;
 
         var session = new QuizSession
         {
@@ -28,4 +27,43 @@ public class QuizSessionRepo(DataContext context, QuizRepo quizRepo)
         await _context.SaveChangesAsync();
         return session;
     }
+
+    public async Task<bool> ExistsAsync(Guid quizSessionId, Guid userId) =>
+    await _context.QuizSessions.AnyAsync(s =>
+        s.Id == quizSessionId &&
+        s.UserId == userId);
+
+    public async Task<AnswerAttempt?> RecordAnswerAttemptAsync(
+    Guid quizSessionId,
+    Guid questionId,
+    Guid selectedAnswerId,
+    Guid userId)
+    {
+        var exists = await ExistsAsync(quizSessionId, userId);
+        if (!exists) return null;
+
+        var answer = await _context.Answers
+            .Include(a => a.Question)
+            .FirstOrDefaultAsync(a =>
+                a.Id == selectedAnswerId &&
+                a.QuestionId == questionId);
+
+        if (answer == null) return null;
+
+        var attempt = new AnswerAttempt
+        {
+            QuestionId = questionId,
+            SelectedAnswerId = selectedAnswerId,
+            UserId = userId,
+            QuizSessionId = quizSessionId,
+            IsCorrect = answer.IsCorrect,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        _context.AnswerAttempts.Add(attempt);
+        await _context.SaveChangesAsync();
+
+        return attempt;
+    }
+
 }

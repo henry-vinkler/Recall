@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RecallApi.Data.Repos;
+using RecallApi.Dtos;
 using RecallApi.Mappers;
 using RecallApi.Utils;
 
@@ -16,23 +17,32 @@ public class QuizSessionsController(QuizSessionRepo sessionRepo) : ControllerBas
     [HttpPost("start")]
     public async Task<ActionResult<StartQuizSessionResponse>> Start([FromBody] StartQuizSessionRequest body)
     {
-        try
-        {
-            var userId = User.GetCurrentUserId();
+        var userId = User.TryGetCurrentUserId();
+        if (userId == null) return Forbid();
 
-            var session = await _sessionRepo.StartAsync(body.QuizId, userId);
-            if (session == null)
-                return NotFound();
+        var session = await _sessionRepo.StartAsync(body.QuizId, userId.Value);
+        if (session == null) return NotFound();
 
-            return Ok(session.ToStartResponse());
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            return Forbid(ex.Message);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        return Ok(session.ToStartResponse());
+    }
+
+    [HttpPost("{quizSessionId:guid}/check-answer")]
+    public async Task<ActionResult<CheckAnswerResponse>> CheckAnswer(
+        [FromRoute] Guid quizSessionId,
+        [FromBody] CheckAnswerRequest body)
+    {
+        var userId = User.TryGetCurrentUserId();
+        if (userId == null) return Forbid();
+
+        var attempt = await _sessionRepo.RecordAnswerAttemptAsync(
+            quizSessionId,
+            body.QuestionId,
+            body.AnswerId,
+            userId.Value);
+
+        if (attempt is null) return NotFound();
+
+        var isCorrect = attempt.IsCorrect == true;
+        return Ok(new CheckAnswerResponse(isCorrect));
     }
 }

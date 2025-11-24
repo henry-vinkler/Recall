@@ -2,7 +2,6 @@
 import { storeToRefs } from 'pinia'
 import { useQuizStore } from '~/stores/quizStore'
 
-const sessions = useQuizSessionsStore()
 const store = useQuizStore()
 const { quizzes, currentQuiz } = storeToRefs(store)
 const { getQuizById } = store
@@ -36,7 +35,6 @@ async function selectQuiz(qId: string) {
 
 async function startQuizAttempt() {
   if (currentQuiz.value) {
-    await sessions.startSession(currentQuiz.value.id)
     navigateTo(`/quiz-attempt/${currentQuiz.value.id}`)
   }
 }
