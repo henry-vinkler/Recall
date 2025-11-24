@@ -9,7 +9,7 @@ const props = defineProps<{
 const open = defineModel<boolean>('open')
 const quizStore = useQuizStore()
 
-const onSubmit = async () => {
+const handleDeleteQuiz = async () => {
   if (!props.quiz.id) return
   await quizStore.deleteQuiz(props.quiz.id)
   open.value = false
@@ -30,7 +30,7 @@ const onSubmit = async () => {
           icon="i-lucide-trash-2"
           color="error"
           size="md"
-          @click="onSubmit"
+          @click="handleDeleteQuiz"
         />
         <UButton
           label="Tühista"
