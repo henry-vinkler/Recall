@@ -82,11 +82,11 @@ export const useQuizStore = defineStore('quiz', () => {
         body: currentQuiz.value
       })
 
-      currentQuiz.value = savedQuiz
-      quizSnapshot.value = JSON.parse(JSON.stringify(savedQuiz))
+      currentQuiz.value = { ...savedQuiz, id: savedQuiz.id }
+      quizSnapshot.value = JSON.parse(JSON.stringify(currentQuiz.value))
 
-      updateOrPushQuiz(quizzes.value, savedQuiz)
-      updateOrPushQuiz(quizzesBySource.value, savedQuiz)
+      updateOrPushQuiz(quizzes.value, currentQuiz.value)
+      updateOrPushQuiz(quizzesBySource.value, currentQuiz.value)
     } finally {
       isSaving.value = false
     }
