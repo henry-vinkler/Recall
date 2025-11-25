@@ -66,4 +66,19 @@ public class QuizSessionRepo(DataContext context, QuizRepo quizRepo)
         return attempt;
     }
 
+    public async Task<QuizSession?> GetWithDetailsAsync(Guid quizSessionId, Guid userId)
+    {
+        var session = await _context.QuizSessions
+            .Include(s => s.Quiz!)
+                .ThenInclude(q => q.Questions)
+                    .ThenInclude(q => q.Answers)
+            .Include(s => s.AnswerAttempts)
+                .ThenInclude(a => a.SelectedAnswer)
+            .Include(s => s.AnswerAttempts)
+                .ThenInclude(a => a.Question)
+            .FirstOrDefaultAsync(s => s.Id == quizSessionId && s.UserId == userId);
+
+        return session;
+    }
+
 }
