@@ -40,7 +40,8 @@ public class QuizController(
 
             var questions = QuizRepo.CreateQuestionsFromData(generatedQuiz.Questions, generatedQuiz.Id);
 
-            generatedQuiz.Questions = questions;
+            generatedQuiz.Questions = questions; ;
+            generatedQuiz.Variant = await _quizRepo.VariantCountAsync(quizSource.Id) + 1;
 
             return CreatedAtAction(nameof(GetQuizById), new { id = generatedQuiz.Id }, generatedQuiz);
         }
@@ -60,18 +61,8 @@ public class QuizController(
         if (quiz == null) return BadRequest("Quiz data is required");
         if (!ModelState.IsValid) return BadRequest(ModelState);
 
-        var exists = await _quizRepo.ExistsAsync(quiz.Id);
-
-        if (!exists)
-        {
-            var createdQuiz = await _quizRepo.CreateQuizAsync(quiz);
-            return CreatedAtAction(nameof(GetQuizById), new { id = createdQuiz.Id }, createdQuiz);
-        }
-        else
-        {
-            var savedQuiz = await _quizRepo.UpdateQuizAsync(quiz);
-            return Ok(savedQuiz);
-        }
+        var createdQuiz = await _quizRepo.CreateQuizAsync(quiz);
+        return CreatedAtAction(nameof(GetQuizById), new { id = createdQuiz.Id }, createdQuiz);
     }
 
     [HttpGet]

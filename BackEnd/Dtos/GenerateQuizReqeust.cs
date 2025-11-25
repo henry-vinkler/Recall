@@ -10,4 +10,5 @@ public class GenerateQuizRequest
     public Guid? QuizId { get; set; } = null;
     public string? Title { get; set; } = null;
     public string? Slug { get; set; } = null;
+    public int? Variant { get; set; } = null;
 }

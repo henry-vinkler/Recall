@@ -60,7 +60,8 @@ export const useQuizStore = defineStore('quiz', () => {
           questionCount,
           quizId: currentQuiz.value?.id,
           title: currentQuiz.value?.title,
-          slug: currentQuiz.value?.slug
+          slug: currentQuiz.value?.slug,
+          variant: currentQuiz.value?.variant
         }
       })
 
@@ -134,12 +135,12 @@ export const useQuizStore = defineStore('quiz', () => {
   }
 
   function updateOrPushQuiz(array: Quiz[], quiz: Quiz) {
-    const index = array.findIndex(q => q.id === quiz.id)
-    if (index === -1) {
-      array.push(quiz)
-    } else {
+    const index = array.findIndex(q => q.variant === quiz.variant)
+    if (index !== -1) {
       array[index] = quiz
+      return
     }
+    array.push(quiz)
   }
 
   return {
