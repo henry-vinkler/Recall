@@ -18,7 +18,7 @@ const filteredQuizzes = computed(() => {
 })
 
 onMounted(async () => {
-  if (quizzes.value.length === 0) await store.getAllQuizzes()
+  await store.getAllQuizzes()
 })
 
 onUnmounted(() => {

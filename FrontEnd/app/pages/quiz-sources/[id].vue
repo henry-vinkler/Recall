@@ -206,9 +206,7 @@ onBeforeRouteLeave((to, from, next) => {
           <QuizActionsToolbar
             :is-saving="isSaving"
             :is-saved="!hasUnsavedChanges"
-            :is-generating="isGenerating"
             @save="handleSaveQuiz"
-            @generate="handleGenerateQuiz"
           />
         </template>
       </UDashboardToolbar>

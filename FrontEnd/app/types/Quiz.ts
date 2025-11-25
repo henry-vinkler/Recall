@@ -5,6 +5,7 @@ export type Quiz = {
   slug: string
   questions: Question[]
   quizSourceId: string
+  variant?: number
   createdAt?: string
   updatedAt?: string | null
 }
