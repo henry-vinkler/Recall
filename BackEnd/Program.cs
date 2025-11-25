@@ -14,6 +14,7 @@ using RecallApi.Services.QuizGeneration;
 var builder = WebApplication.CreateBuilder(args);
 
 Env.Load();
+var isDevelopment = builder.Environment.IsDevelopment();
 
 // Quiz Generation services
 var apiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
@@ -60,15 +61,29 @@ builder.Services
     .AddScoped<UserRepo>()
     .AddScoped<QuizSessionRepo>();
 
-builder.Services.AddCors(o => o.AddPolicy("Development", builder =>
+builder.Services.AddCors(options =>
+{
+    var policyName = isDevelopment ? "Development" : "Production";
+
+    options.AddPolicy(policyName, policy =>
     {
-        builder
-        .SetIsOriginAllowed(_ => true)
-        .AllowCredentials()
-        .AllowAnyMethod()
-        .AllowAnyHeader()
-        .WithExposedHeaders("X-Rate-Limit-Limit", "X-Rate-Limit-Remaining", "X-Rate-Limit-Reset");
-    }));
+        if (isDevelopment)
+        {
+            policy.SetIsOriginAllowed(_ => true);
+        }
+        else
+        {
+            var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+                ?? throw new InvalidOperationException("Cors:AllowedOrigins not configured");
+            policy.WithOrigins(allowedOrigins);
+        }
+
+        policy.AllowCredentials()
+              .AllowAnyMethod()
+              .AllowAnyHeader()
+              .WithExposedHeaders("X-Rate-Limit-Limit", "X-Rate-Limit-Remaining", "X-Rate-Limit-Reset");
+    });
+});
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 .AddJwtBearer(options =>
@@ -102,7 +117,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseCors("Development");
+app.UseCors(isDevelopment ? "Development" : "Production");
 app.UseHttpsRedirection();
 
 // Rate limiting middleware
