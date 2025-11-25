@@ -5,10 +5,10 @@
 ## Project Architecture Overview
 
 This is a full-stack AI-powered quiz application with:
-- **Backend**: .NET 9 Web API with PostgreSQL (Entity Framework Code-First with migrations, JWT auth, rate limiting)
+- **Backend**: .NET 9 Web API with PostgreSQL (Entity Framework, JWT auth, rate limiting)
 - **Frontend**: Nuxt 4 SPA with TypeScript, Pinia stores, NuxtUI components
 - **AI Integration**: OpenAI GPT for automatic quiz generation from text content
-- **Database**: PostgreSQL with EF Code-First migrations
+- **Database**: PostgreSQL with EF Code-First approach (no migrations)
 
 ### Key Business Logic
 Teachers create quiz sources (learning materials), generate AI-powered quizzes, and students take interactive quiz sessions with immediate feedback. Core entities: `User` → `QuizSourceDocument` → `Quiz` → `Question`/`Answer` → `QuizSession`/`AnswerAttempt`.
@@ -30,6 +30,7 @@ cd FrontEnd && pnpm dev
 ### Important Project Constraints
 - **No unit tests** (project explicitly excludes testing)
 - **No SSR/server API routes** (pure client-side SPA - use `$fetch` not `useFetch`)
+- **No database migrations** (uses `EnsureCreated()` with seeded data)
 - **No documentation during development** (focus on code functionality)
 - **On Backend: Let global exception handlers manage 500 errors** do not use try/catch blocks in controllers unless handling a specific expected business logic failure.
 ## Backend Patterns (.NET)
@@ -108,8 +109,8 @@ JWT tokens handled by `utils/tokenManager.ts` with automatic expiry checking. Au
 ### Rate Limiting
 Configured for auth endpoints: 3 registrations/hour, 5 login attempts/minute via `AspNetCoreRateLimit`.
 
-### Database Connection & Migrations
-Uses `Host=db` (Docker service name) with credentials `postgres/postgres`. Database schema managed via EF Core migrations - run `dotnet ef migrations add <name>` for schema changes and `dotnet ef database update` to apply them.
+### Database Connection
+Uses `Host=db` (Docker service name) with credentials `postgres/postgres`. No manual schema setup required.
 
 ## UI/Component Patterns
 
