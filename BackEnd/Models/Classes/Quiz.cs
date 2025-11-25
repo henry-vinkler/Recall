@@ -32,4 +32,8 @@ public class Quiz
     public DateTime? UpdatedAt { get; set; }
 
     public DateTime? DeletedAt { get; set; }
+
+    public int Variant { get; set; }
+
+    public bool? IsActive { get; set; } = true;
 }

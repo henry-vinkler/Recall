@@ -180,7 +180,8 @@ public class DataContext(DbContextOptions options) : DbContext(options)
                     Slug = SlugHelper.GenerateSlug("Sample Quiz Source 1 - Küsimustik"),
                     Category = "General Knowledge",
                     QuizSourceId = quizSource1Id, // Connected to first quiz source
-                    CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+                    CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+                    Variant = 1
                 }
             );
 

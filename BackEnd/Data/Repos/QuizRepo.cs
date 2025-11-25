@@ -28,7 +28,7 @@ public class QuizRepo(DataContext context)
         var query = _context.Quizzes
             .Include(q => q.Questions.OrderBy(qu => qu.OrderNo))
                 .ThenInclude(q => q.Answers)
-            .Where(q => q.DeletedAt == null)
+            .Where(q => q.DeletedAt == null && q.IsActive == true)
             .AsNoTracking();
 
         if (quizSourceId.HasValue)
@@ -42,19 +42,22 @@ public class QuizRepo(DataContext context)
     public async Task<Quiz> CreateQuizAsync(Quiz quiz)
     {
         ValidateQuizData(quiz);
+        await ToggleInactiveVariantsAsync(quiz.QuizSourceId, quiz.Variant);
+
+        Guid quizId = Guid.NewGuid();
+        quiz.Id = quizId;
 
         if (string.IsNullOrEmpty(quiz.Title))
         {
             quiz.Title = $"Quiz for {DateTime.UtcNow:yyyy-MM-dd HH:mm}";
         }
-
         var baseSlug = SlugHelper.GenerateSlug(quiz.Title);
-        quiz.Slug = $"{baseSlug}-{quiz.Id.ToString()[..8]}";
+        quiz.Slug = $"{baseSlug}-{quizId.ToString()[..8]}";
 
         quiz.CreatedAt = DateTime.UtcNow;
         quiz.UpdatedAt = null;
 
-        var questions = CreateQuestionsFromData(quiz.Questions, quiz.Id);
+        var questions = CreateQuestionsFromData(quiz.Questions, quizId);
         quiz.Questions = questions;
 
         await _context.AddAsync(quiz);
@@ -121,7 +124,7 @@ public class QuizRepo(DataContext context)
         {
             var newQuestion = new Question
             {
-                Id = question.Id,
+                Id = Guid.NewGuid(),
                 Text = question.Text.Trim(),
                 OrderNo = question.OrderNo,
                 Explanation = question.Explanation.Trim(),
@@ -130,7 +133,7 @@ public class QuizRepo(DataContext context)
 
             newQuestion.Answers = question.Answers.Select(a => new Answer
             {
-                Id = a.Id,
+                Id = Guid.NewGuid(),
                 Text = a.Text.Trim(),
                 IsCorrect = a.IsCorrect,
                 QuestionId = newQuestion.Id
@@ -163,4 +166,17 @@ public class QuizRepo(DataContext context)
         await _context.SaveChangesAsync();
         return true;
     }
+
+    public async Task<int> VariantCountAsync(Guid quizSourceId) =>
+        await _context.Quizzes
+            .AsNoTracking()
+            .Where(q => q.QuizSourceId == quizSourceId)
+            .Select(q => q.Variant)
+            .Distinct()
+            .CountAsync();
+
+    private async Task ToggleInactiveVariantsAsync(Guid quizSourceId, int variant) =>
+        await _context.Quizzes
+            .Where(q => q.QuizSourceId == quizSourceId && q.Variant == variant)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(q => q.IsActive, false));
 }

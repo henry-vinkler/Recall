@@ -696,16 +696,16 @@
 							}
 						},
 						"url": {
-							"raw": "{{base_url}}/quiz/update",
+							"raw": "{{base_url}}/quiz/save",
 							"host": [
 								"{{base_url}}"
 							],
 							"path": [
 								"quiz",
-								"update"
+								"save"
 							]
 						},
-						"description": "Persist the generated quiz to the database using the /update endpoint. Uses the full quiz response stored from the Generate Quiz request."
+						"description": "Persist the generated quiz to the database using the /save endpoint. Uses the full quiz response stored from the Generate Quiz request."
 					},
 					"response": []
 				},
@@ -1083,13 +1083,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{base_url}}/quiz/update",
+							"raw": "{{base_url}}/quiz/save",
 							"host": [
 								"{{base_url}}"
 							],
 							"path": [
 								"quiz",
-								"update"
+								"save"
 							]
 						},
 						"description": "Update an existing quiz or create if it doesn't exist.\n\n**Request Body:**\n- id (guid, required): Quiz ID\n- title (string): Quiz title\n- slug (string): URL-friendly identifier\n- quizSourceId (guid): Source document ID\n- questions (array): Array of question objects\n\n**Success Response:**\n- 200: Quiz updated\n- 201: Quiz created\n\n**Error Responses:**\n- 400: Validation error"
