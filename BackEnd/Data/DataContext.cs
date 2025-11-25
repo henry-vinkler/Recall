@@ -114,12 +114,12 @@ public class DataContext(DbContextOptions options) : DbContext(options)
             entity.HasIndex(e => e.SelectedAnswerId);
 
             entity.HasOne(a => a.Question)
-                  .WithMany()
+                  .WithMany(q => q.AnswerAttempts)
                   .HasForeignKey(a => a.QuestionId)
                   .OnDelete(DeleteBehavior.Restrict);
 
             entity.HasOne(a => a.SelectedAnswer)
-                  .WithMany()
+                  .WithMany(a => a.AnswerAttempts)
                   .HasForeignKey(a => a.SelectedAnswerId)
                   .OnDelete(DeleteBehavior.Restrict);
         });
@@ -133,7 +133,7 @@ public class DataContext(DbContextOptions options) : DbContext(options)
             Username = "basic",
             Email = "basic@example.com",
             PasswordHash = new PasswordHashingService().HashPassword("asdf1234!"),
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc)
         };
 
         modelBuilder.Entity<User>().HasData(basicUser);
@@ -154,7 +154,7 @@ public class DataContext(DbContextOptions options) : DbContext(options)
                     Content = "General knowledge covers a wide range of topics. For instance, in history, the famous ship Titanic sank on its maiden voyage in the year 1912. In geography, a common point of confusion is the capital of Australia, which is actually Canberra, not the more populous city of Sydney. Science provides many facts, such as the chemical symbol for gold being Au, derived from its Latin name 'aurum'. Moving to the arts, the iconic Mona Lisa, known for its enigmatic smile, was painted by the Italian Renaissance artist Leonardo da Vinci. Finally, in the realm of pop culture, the dark and gritty fictional metropolis protected by the superhero Batman is known as Gotham City.",
                     Description = "General knowledge test material covering history, geography, science, arts, and pop culture",
                     Category = "General Knowledge",
-                    CreatedAt = DateTime.UtcNow,
+                    CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc),
                     IsActive = true
                 },
                 new QuizSourceDocument
@@ -166,7 +166,7 @@ public class DataContext(DbContextOptions options) : DbContext(options)
                     Content = "General knowledge covers a wide range of topics. For instance, in history, the famous ship Titanic sank on its maiden voyage in the year 1912. In geography, a common point of confusion is the capital of Australia, which is actually Canberra, not the more populous city of Sydney. Science provides many facts, such as the chemical symbol for gold being Au, derived from its Latin name 'aurum'. Moving to the arts, the iconic Mona Lisa, known for its enigmatic smile, was painted by the Italian Renaissance artist Leonardo da Vinci. Finally, in the realm of pop culture, the dark and gritty fictional metropolis protected by the superhero Batman is known as Gotham City.",
                     Description = "Description for sample quiz source 2",
                     Category = "Science",
-                    CreatedAt = DateTime.UtcNow,
+                    CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc),
                     IsActive = true
                 }
             );
@@ -180,7 +180,7 @@ public class DataContext(DbContextOptions options) : DbContext(options)
                     Slug = SlugHelper.GenerateSlug("Sample Quiz Source 1 - Küsimustik"),
                     Category = "General Knowledge",
                     QuizSourceId = quizSource1Id, // Connected to first quiz source
-                    CreatedAt = DateTime.UtcNow
+                    CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc)
                 }
             );
 
@@ -205,16 +205,16 @@ public class DataContext(DbContextOptions options) : DbContext(options)
 
         modelBuilder.Entity<Answer>().HasData(
                 // Answers for Question 1 (Titanic)
-                new Answer { Id = Guid.NewGuid(), Text = "1910", IsCorrect = false, QuestionId = question1Id },
-                new Answer { Id = Guid.NewGuid(), Text = "1912", IsCorrect = true, QuestionId = question1Id },
-                new Answer { Id = Guid.NewGuid(), Text = "1914", IsCorrect = false, QuestionId = question1Id },
-                new Answer { Id = Guid.NewGuid(), Text = "1916", IsCorrect = false, QuestionId = question1Id },
+                new Answer { Id = Guid.Parse("00000000-0000-0000-0000-000000000011"), Text = "1910", IsCorrect = false, QuestionId = question1Id },
+                new Answer { Id = Guid.Parse("00000000-0000-0000-0000-000000000012"), Text = "1912", IsCorrect = true, QuestionId = question1Id },
+                new Answer { Id = Guid.Parse("00000000-0000-0000-0000-000000000013"), Text = "1914", IsCorrect = false, QuestionId = question1Id },
+                new Answer { Id = Guid.Parse("00000000-0000-0000-0000-000000000014"), Text = "1916", IsCorrect = false, QuestionId = question1Id },
 
                 // Answers for Question 2 (Australia capital)
-                new Answer { Id = Guid.NewGuid(), Text = "Sydney", IsCorrect = false, QuestionId = question2Id },
-                new Answer { Id = Guid.NewGuid(), Text = "Melbourne", IsCorrect = false, QuestionId = question2Id },
-                new Answer { Id = Guid.NewGuid(), Text = "Canberra", IsCorrect = true, QuestionId = question2Id },
-                new Answer { Id = Guid.NewGuid(), Text = "Perth", IsCorrect = false, QuestionId = question2Id }
+                new Answer { Id = Guid.Parse("00000000-0000-0000-0000-000000000021"), Text = "Sydney", IsCorrect = false, QuestionId = question2Id },
+                new Answer { Id = Guid.Parse("00000000-0000-0000-0000-000000000022"), Text = "Melbourne", IsCorrect = false, QuestionId = question2Id },
+                new Answer { Id = Guid.Parse("00000000-0000-0000-0000-000000000023"), Text = "Canberra", IsCorrect = true, QuestionId = question2Id },
+                new Answer { Id = Guid.Parse("00000000-0000-0000-0000-000000000024"), Text = "Perth", IsCorrect = false, QuestionId = question2Id }
             );
     }
 }
