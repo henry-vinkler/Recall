@@ -24,7 +24,7 @@ const items: DropdownMenuItem[][] = [
 
 <template>
   <div
-    class="ml-auto flex-shrink-0"
+    class="ml-auto shrink-0"
     @click.stop
   >
     <UDropdownMenu

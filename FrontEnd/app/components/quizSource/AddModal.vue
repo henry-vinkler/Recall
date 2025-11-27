@@ -2,7 +2,7 @@
 import type { FormErrorEvent } from '@nuxt/ui'
 import { useElementSize } from '@vueuse/core'
 
-const isModalopen = ref(false)
+const isOpen = defineModel<boolean>('open')
 
 const {
   formState,
@@ -36,7 +36,7 @@ onMounted(() => {
 
 async function onSubmit() {
   await submitQuizSourceForm(() => {
-    isModalopen.value = false
+    isOpen.value = false
   })
 }
 
@@ -46,22 +46,17 @@ async function onError(event: FormErrorEvent) {
 
 async function handleClose() {
   resetForm()
-  isModalopen.value = false
+  isOpen.value = false
 }
 </script>
 
 <template>
   <UModal
-    v-model:open="isModalopen"
-    :title="formState.title || 'New Quiz Source'"
-    description="Add a new quiz source to the database"
+    v-model:open="isOpen"
+    :title="formState.title || 'Uus allikas'"
+    description="Lisa uus allikas, et alustada küsimuste genereerimist."
     :ui="{ content: 'h-full xl:min-w-1/2 md:min-w-2/3' }"
   >
-    <UButton
-      size="md"
-      label="New source"
-      icon="i-lucide-plus"
-    />
     <template #body>
       <UForm
         :validate="validateForm"
@@ -79,7 +74,7 @@ async function handleClose() {
             <UInput
               v-model="formState.title"
               variant="soft"
-              placeholder="Add title"
+              placeholder="Lisa pealkiri"
               class="w-full"
             />
           </UFormField>
@@ -91,7 +86,7 @@ async function handleClose() {
             <USelectMenu
               v-model="formState.category"
               variant="soft"
-              placeholder="Choose or create category"
+              placeholder="Vali või loo uus valdkond"
               create-item
               :items="availableCategories"
               class="w-full"
@@ -107,7 +102,7 @@ async function handleClose() {
           <UTextarea
             v-model="formState.description"
             variant="soft"
-            placeholder="Add short description of the document"
+            placeholder="Lisa lühike allika kirjeldus"
             :rows="1"
             :maxrows="3"
             autoresize
@@ -125,7 +120,7 @@ async function handleClose() {
           <UTextarea
             v-model="formState.content"
             variant="soft"
-            placeholder="Add comprehensive text for generating quoestions"
+            placeholder="Lisa allika tekst"
             :rows="textareaRows"
             min-rows="6"
             class="w-full h-full"
