@@ -43,6 +43,30 @@ async function onSelect(row: TableRow<QuizSource>) {
   await navigateTo('/quiz-sources/' + row.original.slug)
 }
 
+async function onSelectMobile(quizSource: QuizSource) {
+  await navigateTo('/quiz-sources/' + quizSource.slug)
+}
+
+const filteredQuizSources = computed(() => {
+  let filtered = quizSources.value
+
+  if (selectedCategories.value) {
+    filtered = filtered.filter(source => source.category === selectedCategories.value)
+  }
+
+  if (filter.value) {
+    const searchLower = filter.value.toLowerCase()
+    filtered = filtered.filter(
+      source =>
+        source.title.toLowerCase().includes(searchLower) ||
+        source.description?.toLowerCase().includes(searchLower) ||
+        source.category.toLowerCase().includes(searchLower)
+    )
+  }
+
+  return filtered
+})
+
 watch(
   () => selectedCategories.value,
   newVal => {
@@ -93,13 +117,14 @@ watch(
     </UInput>
   </div>
 
+  <!-- Desktop Table View -->
   <UTable
     ref="table"
     v-model:global-filter="filter"
     v-model:row-selection="rowSelection"
     :columns="columnItems"
     :data="quizSources"
-    class="h-full"
+    class="hidden sm:block h-full"
     :ui="{
       base: 'table-fixed border-separate border-spacing-0',
       thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
@@ -112,4 +137,46 @@ watch(
     :loading="isLoading"
     @select="onSelect"
   />
+
+  <!-- Mobile List View -->
+  <UPageList
+    v-if="!isLoading"
+    class="block sm:hidden"
+    divide
+  >
+    <UPageCard
+      v-for="quizSource in filteredQuizSources"
+      :key="quizSource.id"
+      :title="quizSource.title"
+      :description="quizSource.description"
+      variant="ghost"
+      @click="onSelectMobile(quizSource)"
+    >
+      <template #default>
+        <div class="flex items-center justify-between w-full gap-3">
+          <span class="text-xs text-muted">
+            {{ new Date(quizSource.createdAt).toLocaleDateString() }}
+          </span>
+          <UBadge
+            color="neutral"
+            variant="subtle"
+          >
+            {{ quizSource.category }}
+          </UBadge>
+        </div>
+      </template>
+    </UPageCard>
+  </UPageList>
+
+  <!-- Mobile Loading State -->
+  <div
+    v-if="isLoading"
+    class="block sm:hidden space-y-4"
+  >
+    <USkeleton
+      v-for="i in 5"
+      :key="i"
+      class="h-20 w-full"
+    />
+  </div>
 </template>
