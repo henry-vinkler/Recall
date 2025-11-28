@@ -19,7 +19,8 @@ public static class QuizMappers
             Slug = quiz.Slug,
             Questions = [.. quiz.Questions.Select(ToQuestionDto)],
             CreatedAt = quiz.CreatedAt,
-            UpdatedAt = quiz.UpdatedAt
+            UpdatedAt = quiz.UpdatedAt,
+            Variant = quiz.Variant
         };
     }
 
