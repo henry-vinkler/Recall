@@ -11,4 +11,5 @@ public class QuizDto
     public List<QuestionDto> Questions { get; set; } = [];
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
+    public int Variant { get; set; }
 }

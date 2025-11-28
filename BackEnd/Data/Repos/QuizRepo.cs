@@ -167,12 +167,16 @@ public class QuizRepo(DataContext context)
         return true;
     }
 
-    public async Task<int> GetVariantAsync(Guid quizSourceId) =>
-        await _context.Quizzes
+    public async Task<int> GetVariantAsync(Guid quizSourceId)
+    {
+        var maxVariant = await _context.Quizzes
             .AsNoTracking()
             .Where(q => q.QuizSourceId == quizSourceId)
             .Select(q => q.Variant)
-            .MaxAsync();
+            .MaxAsync(q => (int?)q);
+
+        return maxVariant ?? 0;
+    }
 
     private async Task ToggleInactiveVariantsAsync(Guid quizSourceId, int variant) =>
         await _context.Quizzes
