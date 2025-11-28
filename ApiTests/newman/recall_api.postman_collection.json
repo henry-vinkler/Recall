@@ -679,7 +679,7 @@
 								}
 							]
 						},
-						"method": "PUT",
+						"method": "POST",
 						"header": [
 							{
 								"key": "Content-Type",
@@ -955,7 +955,204 @@
 					"response": []
 				},
 				{
-					"name": "Check Answer",
+					"name": "Delete Quiz",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 204\", function () {",
+									"    pm.response.to.have.status(204);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/quiz/{{quiz_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"quiz",
+								"{{quiz_id}}"
+							]
+						},
+						"description": "Delete a quiz (soft delete).\n\n**Path Parameters:**\n- id (guid): Quiz ID\n\n**Success Response (204):**\n- Quiz deleted successfully\n\n**Error Responses:**\n- 404: Quiz not found\n- 403: User is not the quiz owner"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Quiz",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 or 201\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+									"});",
+									"",
+									"pm.test(\"Response has quiz data\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('id');",
+									"    pm.environment.set(\"quiz_id\", jsonData.id);",
+									"});",
+									"",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const quiz = pm.environment.get('generated_quiz_response');",
+									"",
+									"let updatedQuiz = JSON.parse(quiz);",
+									"updatedQuiz.title=\"UPDATED TITLE\";",
+									"",
+									"pm.environment.set('generated_quiz_response', JSON.stringify(updatedQuiz));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{{generated_quiz_response}}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/quiz/save",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"quiz",
+								"save"
+							]
+						},
+						"description": "Update an existing quiz or create if it doesn't exist.\n\n**Request Body:**\n- id (guid, required): Quiz ID\n- title (string): Quiz title\n- slug (string): URL-friendly identifier\n- quizSourceId (guid): Source document ID\n- questions (array): Array of question objects\n\n**Success Response:**\n- 200: Quiz updated\n- 201: Quiz created\n\n**Error Responses:**\n- 400: Validation error"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints for quiz generation, management, and student quiz-taking functionality."
+		},
+		{
+			"name": "Quiz Sessions",
+			"item": [
+				{
+					"name": "Start Quiz Session",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response has session data\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('sessionId');",
+									"    pm.expect(jsonData).to.have.property('createdAt');",
+									"});",
+									"",
+									"pm.test(\"Store quiz session ID\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"quiz_session_id\", jsonData.sessionId);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"quizId\": \"{{quiz_id}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/quiz-sessions/start",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"quiz-sessions",
+								"start"
+							]
+						},
+						"description": "Start a new quiz session for a student.\n\n**Request Body:**\n- quizId (guid, required): ID of the quiz to start\n\n**Success Response (200):**\n- Returns session ID and creation timestamp\n\n**Error Responses:**\n- 404: Quiz not found\n- 403: Unauthorized"
+					},
+					"response": []
+				},
+				{
+					"name": "Check Answer in Session",
 					"event": [
 						{
 							"listen": "test",
@@ -1003,101 +1200,22 @@
 							}
 						},
 						"url": {
-							"raw": "{{base_url}}/quiz/{{quiz_id}}/check-answer",
+							"raw": "{{base_url}}/quiz-sessions/{{quiz_session_id}}/check-answer",
 							"host": [
 								"{{base_url}}"
 							],
 							"path": [
-								"quiz",
-								"{{quiz_id}}",
+								"quiz-sessions",
+								"{{quiz_session_id}}",
 								"check-answer"
 							]
 						},
-						"description": "Check if a submitted answer is correct.\n\n**Path Parameters:**\n- quizId (guid): Quiz ID\n\n**Request Body:**\n- questionId (guid, required): Question ID\n- answerId (guid, required): Answer ID to check\n\n**Success Response (200):**\n- Returns { isCorrect: boolean }\n\n**Error Responses:**\n- 404: Question or answer not found"
-					},
-					"response": []
-				},
-				{
-					"name": "Update Quiz",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 200 or 201\", function () {",
-									"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
-									"});",
-									"",
-									"pm.test(\"Response has quiz data\", function () {",
-									"    var jsonData = pm.response.json();",
-									"    pm.expect(jsonData).to.have.property('id');",
-									"});"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						},
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									"const quiz = pm.environment.get('generated_quiz_response');",
-									"",
-									"let updatedQuiz = JSON.parse(quiz);",
-									"updatedQuiz.title=\"UPDATED TITLE\";",
-									"",
-									"pm.environment.set('generated_quiz_response', JSON.stringify(updatedQuiz));"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{auth_token}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "PUT",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{{generated_quiz_response}}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{base_url}}/quiz/save",
-							"host": [
-								"{{base_url}}"
-							],
-							"path": [
-								"quiz",
-								"save"
-							]
-						},
-						"description": "Update an existing quiz or create if it doesn't exist.\n\n**Request Body:**\n- id (guid, required): Quiz ID\n- title (string): Quiz title\n- slug (string): URL-friendly identifier\n- quizSourceId (guid): Source document ID\n- questions (array): Array of question objects\n\n**Success Response:**\n- 200: Quiz updated\n- 201: Quiz created\n\n**Error Responses:**\n- 400: Validation error"
+						"description": "Check if a submitted answer is correct within a quiz session and record the attempt.\n\n**Path Parameters:**\n- quizSessionId (guid): Quiz session ID\n\n**Request Body:**\n- questionId (guid, required): Question ID\n- answerId (guid, required): Answer ID to check\n\n**Success Response (200):**\n- Returns { isCorrect: boolean }\n\n**Error Responses:**\n- 404: Quiz session, question, or answer not found\n- 403: Unauthorized (user doesn't own this session)"
 					},
 					"response": []
 				}
 			],
-			"description": "Endpoints for quiz generation, management, and student quiz-taking functionality."
+			"description": "Endpoints for managing quiz sessions and recording student answer attempts."
 		}
 	],
 	"auth": {

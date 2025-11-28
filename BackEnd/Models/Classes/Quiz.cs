@@ -22,12 +22,12 @@ public class Quiz
     [JsonIgnore]
     public QuizSourceDocument? QuizSource { get; set; }
 
-    public Guid? UserId { get; set; }
+    public Guid UserId { get; set; }
 
     public User? User { get; set; }
 
     [Required]
-    public DateTime? CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public DateTime? UpdatedAt { get; set; }
 

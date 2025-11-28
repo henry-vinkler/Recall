@@ -14,7 +14,7 @@ public class QuizGenerator(IQuestionGenerator questionGenerator)
     {
         string title = payload.Title ?? $"{source.Title} - Küsimustik";
         string category = source.Category;
-        string slug = payload.Slug ?? SlugHelper.GenerateSlug(title);
+        string slug = string.IsNullOrEmpty(payload.Slug) ? SlugHelper.GenerateSlug(title) : payload.Slug;
 
         var quizId = payload.QuizId ?? Guid.NewGuid();
 
