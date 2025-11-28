@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using RecallApi.Data.Repos;
 using RecallApi.Dtos;
+using RecallApi.Mappers;
 using RecallApi.Models.Classes;
 using RecallApi.Services.QuizGeneration;
 using RecallApi.Utils;
@@ -21,7 +22,7 @@ public class QuizController(
     private readonly QuizSourceRepo _quizSourceRepo = quizSourceRepo;
 
     [HttpPost("generate")]
-    public async Task<ActionResult<Quiz>> GenerateQuiz([FromBody] GenerateQuizRequest request)
+    public async Task<ActionResult<QuizDto>> GenerateQuiz([FromBody] GenerateQuizRequest request)
     {
         if (!ModelState.IsValid) return BadRequest(ModelState);
 
@@ -41,9 +42,9 @@ public class QuizController(
             var questions = QuizRepo.CreateQuestionsFromData(generatedQuiz.Questions, generatedQuiz.Id);
 
             generatedQuiz.Questions = questions; ;
-            generatedQuiz.Variant = await _quizRepo.VariantCountAsync(quizSource.Id) + 1;
+            generatedQuiz.Variant = await _quizRepo.GetVariantAsync(quizSource.Id) + 1;
 
-            return CreatedAtAction(nameof(GetQuizById), new { id = generatedQuiz.Id }, generatedQuiz);
+            return CreatedAtAction(nameof(GetQuizById), new { id = generatedQuiz.Id }, generatedQuiz.ToQuizDto());
         }
         catch (UnauthorizedAccessException ex)
         {
@@ -56,7 +57,7 @@ public class QuizController(
     }
 
     [HttpPost("save")]
-    public async Task<IActionResult> UpdateQuiz([FromBody] Quiz quiz)
+    public async Task<ActionResult<QuizDto>> SaveQuiz([FromBody] Quiz quiz)
     {
         if (quiz == null) return BadRequest("Quiz data is required");
         if (!ModelState.IsValid) return BadRequest(ModelState);
@@ -73,16 +74,16 @@ public class QuizController(
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<Quiz>> GetQuizById([FromRoute] Guid id)
+    public async Task<ActionResult<QuizDto>> GetQuizById([FromRoute] Guid id)
     {
         var quiz = await _quizRepo.GetByIdAsync(id);
-        return quiz == null ? NotFound() : Ok(quiz);
+        return quiz == null ? NotFound() : Ok(quiz.ToQuizDto());
     }
 
     [HttpGet("{id:guid}/take")]
-    public async Task<ActionResult<QuizDto>> Take(Guid id)
+    public async Task<ActionResult<QuizAttemptDto>> Take(Guid id)
     {
-        var dto = await _quizRepo.GetStudentQuizDtoByIdAsync(id);
+        var dto = await _quizRepo.TakeQuizAsync(id);
         return dto is null ? NotFound() : Ok(dto);
     }
 

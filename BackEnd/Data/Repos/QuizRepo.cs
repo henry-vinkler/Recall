@@ -39,7 +39,7 @@ public class QuizRepo(DataContext context)
         return await query.ToListAsync();
     }
 
-    public async Task<Quiz> CreateQuizAsync(Quiz quiz)
+    public async Task<QuizDto> CreateQuizAsync(Quiz quiz)
     {
         ValidateQuizData(quiz);
         await ToggleInactiveVariantsAsync(quiz.QuizSourceId, quiz.Variant);
@@ -62,7 +62,7 @@ public class QuizRepo(DataContext context)
 
         await _context.AddAsync(quiz);
         await _context.SaveChangesAsync();
-        return quiz;
+        return quiz.ToQuizDto();
     }
 
     public async Task<Quiz> UpdateQuizAsync(Quiz quiz)
@@ -145,7 +145,7 @@ public class QuizRepo(DataContext context)
         return questions;
     }
 
-    public async Task<QuizDto?> GetStudentQuizDtoByIdAsync(Guid quizId)
+    public async Task<QuizAttemptDto?> TakeQuizAsync(Guid quizId)
     {
         var quiz = await _context.Quizzes
             .AsNoTracking()
@@ -154,7 +154,7 @@ public class QuizRepo(DataContext context)
             .SingleOrDefaultAsync(q => q.Id == quizId && q.DeletedAt == null);
 
         if (quiz is null) return null;
-        return quiz.ToQuizDto();
+        return quiz.ToQuizAttemptDto();
     }
 
     public async Task<bool> SoftDeleteAsync(Guid id)
@@ -167,13 +167,12 @@ public class QuizRepo(DataContext context)
         return true;
     }
 
-    public async Task<int> VariantCountAsync(Guid quizSourceId) =>
+    public async Task<int> GetVariantAsync(Guid quizSourceId) =>
         await _context.Quizzes
             .AsNoTracking()
             .Where(q => q.QuizSourceId == quizSourceId)
             .Select(q => q.Variant)
-            .Distinct()
-            .CountAsync();
+            .MaxAsync();
 
     private async Task ToggleInactiveVariantsAsync(Guid quizSourceId, int variant) =>
         await _context.Quizzes
