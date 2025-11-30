@@ -31,11 +31,9 @@ function toggleAnswerCorrect(answerId: string) {
   const clickedAnswer = questionModel.value.answers.find(a => a.id === answerId)
   if (!clickedAnswer) return
 
-  const newCorrectState = !clickedAnswer.isCorrect
-
   const updatedAnswers = questionModel.value.answers.map(answer =>
     answer.id === answerId
-      ? { ...answer, isCorrect: newCorrectState }
+      ? { ...answer, isCorrect: true }
       : { ...answer, isCorrect: false }
   )
   questionModel.value = { ...questionModel.value, answers: updatedAnswers }
