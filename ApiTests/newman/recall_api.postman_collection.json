@@ -1106,7 +1106,9 @@
 									"    pm.environment.set(\"quiz_session_id\", jsonData.sessionId);",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -1164,11 +1166,13 @@
 									"",
 									"pm.test(\"Response has isCorrect property\", function () {",
 									"    var jsonData = pm.response.json();",
-									"    pm.expect(jsonData).to.have.property('isCorrect');",
-									"    pm.expect(jsonData.isCorrect).to.be.a('boolean');",
+									"    pm.expect(jsonData).to.have.property('correctAnswerId');",
+									"    pm.expect(jsonData).to.have.property('explanation');",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
