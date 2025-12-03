@@ -12,13 +12,12 @@ public class QuizGenerator(IQuestionGenerator questionGenerator)
     public async Task<Quiz> GenerateQuiz(QuizSourceDocument source, GenerateQuizRequest payload,
         CancellationToken cancellationToken = default)
     {
-        string title = payload.Title ?? $"{source.Title} - Küsimustik";
-        string category = source.Category;
-        string slug = string.IsNullOrEmpty(payload.Slug) ? SlugHelper.GenerateSlug(title) : payload.Slug;
-
         var quizId = payload.QuizId ?? Guid.NewGuid();
 
-        var questions = await _questionGenerator.GenerateQuestionsAsync(source, payload, cancellationToken);
+        var (title, questions) = await _questionGenerator.GenerateQuestionsAsync(source, payload, cancellationToken);
+
+        string category = source.Category;
+        string slug = string.IsNullOrEmpty(payload.Slug) ? SlugHelper.GenerateSlug(title) : payload.Slug;
 
         int orderNo = 1;
         foreach (var question in questions)

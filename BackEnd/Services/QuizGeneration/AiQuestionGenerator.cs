@@ -10,9 +10,9 @@ public class AiQuestionGenerator(ChatClient chatClient) : IQuestionGenerator
 {
     private readonly ChatClient _chatClient = chatClient;
 
-    private record AiGeneratedData(ICollection<Question> Questions);
+    private record AiGeneratedData(string Title, ICollection<Question> Questions);
 
-    public async Task<ICollection<Question>> GenerateQuestionsAsync(
+    public async Task<(string Title, ICollection<Question> Questions)> GenerateQuestionsAsync(
         QuizSourceDocument source,
         GenerateQuizRequest payload,
         CancellationToken cancellationToken = default)
@@ -20,17 +20,41 @@ public class AiQuestionGenerator(ChatClient chatClient) : IQuestionGenerator
         int questionCnt = payload.QuestionCount;
         string material = source.Content;
 
+        string difficultyLevel = payload.Difficulty switch
+        {
+            0 => "easy (simple, straightforward questions suitable for beginners)",
+            1 => "medium (moderate complexity, requiring some understanding)",
+            2 => "hard (challenging, requiring deep understanding and critical thinking)",
+            _ => "medium"
+        };
+
+        string language = payload.Language switch
+        {
+            "en" => "English",
+            "ru" => "Russian",
+            _ => "Estonian"
+        };
+
+        string creativityInstruction = payload.Creativity switch
+        {
+            < 0.33 => "Be precise and stick strictly to the material. Only use information directly stated in the source.",
+            >= 0.33 and < 0.67 => "Be balanced - base questions on the material but you may include reasonable inferences.",
+            _ => "Be creative and imaginative. You may create interesting scenarios and thought-provoking questions inspired by the material."
+        };
+
         List<ChatMessage> messages =
         [
             new UserChatMessage($@"
                 You are generating a multiple-choice questionnaire.
 
                 Requirements:
-                - Each question must have exactly 4 answers.
-                - At least one answer must have ""isCorrect"": true.
-                - Other answers must have ""isCorrect"": false.
-                - The correct asnwers must be in a random spot for each question.
-                - If the material does not contain enough information to answer a question, make up a plausible question and answer.
+                - Generate a concise, descriptive title for the quiz based on the material.
+                - Generate questions in {language} language.
+                - Difficulty level: {difficultyLevel}
+                - Creativity approach: {creativityInstruction}
+                - Only one correct answer per question.
+                - The correct answers must be in a random spot for each question.
+                - If the material lacks sufficient information for {questionCnt} unique questions, generate variations of existing concepts within your allowed creativity level. Ensure each question remains distinct and valuable for learning.
                 - Create an explanation for each correct answer.
                 - The explanation should be clear, concise, educational, and not have any direct references to the source material.
                 - Base the questions and answers on the following material:
@@ -43,6 +67,7 @@ public class AiQuestionGenerator(ChatClient chatClient) : IQuestionGenerator
         {{
         ""type"": ""object"",
         ""properties"": {{
+            ""Title"": {{ ""type"": ""string"" }},
             ""Questions"": {{
             ""type"": ""array"",
             ""items"": {{
@@ -72,7 +97,7 @@ public class AiQuestionGenerator(ChatClient chatClient) : IQuestionGenerator
             ""maxItems"": {questionCnt}
             }}
         }},
-        ""required"": [""Questions""],
+        ""required"": [""Title"", ""Questions""],
         ""additionalProperties"": false
         }}
         ";
@@ -102,6 +127,6 @@ public class AiQuestionGenerator(ChatClient chatClient) : IQuestionGenerator
             throw new InvalidOperationException("Failed to deserialize AI-generated quiz data.");
         }
 
-        return generatedData.Questions;
+        return (generatedData.Title, generatedData.Questions);
     }
 }

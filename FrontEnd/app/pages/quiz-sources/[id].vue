@@ -74,10 +74,15 @@ async function handleSourceFormSubmit() {
 
 const createdAt = useDate(quizSource.value?.createdAt)
 
-const handleGenerateQuiz = async () => {
+const handleGenerateQuiz = async (settings?: {
+  questionCount: number
+  difficulty: number
+  language: string
+  creativity: number
+}) => {
   const executeGeneration = async () => {
     if (!quizSource.value?.id) return
-    await quizStore.generateQuiz(quizSource.value.id)
+    await quizStore.generateQuiz(quizSource.value.id, settings)
   }
 
   if (hasUnsavedChanges.value) {
@@ -88,17 +93,16 @@ const handleGenerateQuiz = async () => {
   }
 }
 
-const handleGenerateNewQuiz = async () => {
-  const executeGeneration = async () => {
+const handleGenerateNewQuiz = () => {
+  const executeAction = () => {
     clearCurrentQuiz()
-    await handleGenerateQuiz()
   }
 
   if (hasUnsavedChanges.value) {
-    pendingAction.value = executeGeneration
+    pendingAction.value = executeAction
     showUnsavedChangesModal.value = true
   } else {
-    await executeGeneration()
+    executeAction()
   }
 }
 
@@ -359,7 +363,7 @@ onBeforeRouteLeave((to, from, next) => {
 
           <div
             v-else-if="isGenerating"
-            class="h-full"
+            class="h-full py-4"
           >
             <QuizGeneratingState />
           </div>

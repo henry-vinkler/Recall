@@ -5,7 +5,7 @@ namespace RecallApi.Interfaces;
 
 public interface IQuestionGenerator
 {
-    Task<ICollection<Question>> GenerateQuestionsAsync(
+    Task<(string Title, ICollection<Question> Questions)> GenerateQuestionsAsync(
         QuizSourceDocument source,
         GenerateQuizRequest payload,
         CancellationToken cancellationToken = default);

@@ -6,11 +6,12 @@ namespace RecallApi.Services.QuizGeneration;
 
 public class DummyQuestionGenerator : IQuestionGenerator
 {
-    public Task<ICollection<Question>> GenerateQuestionsAsync(
+    public Task<(string Title, ICollection<Question> Questions)> GenerateQuestionsAsync(
         QuizSourceDocument source,
         GenerateQuizRequest payload,
         CancellationToken cancellationToken = default)
     {
+        string title = $"{source.Title} - Dummy Quiz";
 
         var questions = new List<Question>
         {
@@ -86,6 +87,6 @@ public class DummyQuestionGenerator : IQuestionGenerator
             }
         };
 
-        return Task.FromResult<ICollection<Question>>(questions);
+        return Task.FromResult((title, (ICollection<Question>)questions));
     }
 }
