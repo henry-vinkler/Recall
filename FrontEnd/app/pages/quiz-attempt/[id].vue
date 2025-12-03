@@ -94,17 +94,40 @@ const isDisabled = computed(
                 v-for="(opt, i) in quizSession.currentQuestion.answers"
                 :key="opt.id"
                 variant="soft"
-                :ui="{ body: 'flex items-center gap-4' }"
-                class="cursor-pointer"
-                :highlight="quizSession.selectedAnswerId === opt.id"
+                :ui="{
+                  body: 'flex items-center gap-4',
+                  footer: 'pt-2'
+                }"
+                :class="{
+                  'opacity-40': quizSession.isAnswerMuted(opt.id!),
+                  'pointer-events-none': quizSession.isAnswerSubmitted,
+                  'cursor-pointer': !quizSession.isAnswerSubmitted,
+                  'translate-all duration-250': true
+                }"
+                :highlight="quizSession.isAnswerHighlighted(opt.id!)"
                 :highlight-color="quizSession.getHighlightColor(opt.id!)"
-                @click="quizSession.selectAnswer(opt.id!)"
+                @click="
+                  !quizSession.isAnswerSubmitted && quizSession.selectAnswer(opt.id!)
+                "
               >
                 <template #body>
                   <UAvatar :text="quizSession.getLabelForIndex(i)" />
                   <span>
                     {{ opt.text }}
                   </span>
+                </template>
+
+                <template
+                  v-if="
+                    quizSession.isAnswerSubmitted
+                      && opt.id === quizSession.correctAnswerId
+                      && quizSession.explanation
+                  "
+                  #footer
+                >
+                  <div class="text-sm text-gray-600 dark:text-gray-400">
+                    {{ quizSession.explanation }}
+                  </div>
                 </template>
               </UPageCard>
             </UPageList>
@@ -114,7 +137,6 @@ const isDisabled = computed(
               <UButton
                 size="xl"
                 block
-                :color="quizSession.isAnswerSubmitted ? 'success' : 'primary'"
                 :disabled="isDisabled"
                 @click="handlePrimaryAction"
               >
@@ -123,9 +145,6 @@ const isDisabled = computed(
             </template>
           </UCard>
         </template>
-
-        <!-- Answer explanation area -->
-        <!-- <template #right></template> -->
       </TwoColumns>
     </template>
   </UDashboardPanel>
