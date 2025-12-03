@@ -50,16 +50,26 @@ export const useQuizStore = defineStore('quiz', () => {
     }
   }
 
-  async function generateQuiz(quizSourceId: string, questionCount: number = 5) {
+  async function generateQuiz(
+    quizSourceId: string,
+    settings?: {
+      questionCount: number
+      difficulty: number
+      language: string
+      creativity: number
+    }
+  ) {
     isGenerating.value = true
     try {
       const data = await api.customFetch<Quiz>('/quiz/generate', {
         method: 'POST',
         body: {
           quizSourceId,
-          questionCount,
+          questionCount: settings?.questionCount ?? 5,
+          difficulty: settings?.difficulty,
+          language: settings?.language,
+          creativity: settings?.creativity,
           quizId: currentQuiz.value?.id,
-          title: currentQuiz.value?.title,
           slug: currentQuiz.value?.slug,
           variant: currentQuiz.value?.variant
         }
