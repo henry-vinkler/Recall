@@ -34,15 +34,14 @@ public class QuizSessionsController(QuizSessionRepo sessionRepo) : ControllerBas
         var userId = User.TryGetCurrentUserId();
         if (userId == null) return Forbid();
 
-        var attempt = await _sessionRepo.RecordAnswerAttemptAsync(
+        var result = await _sessionRepo.RecordAnswerAttemptAsync(
             quizSessionId,
             body.QuestionId,
             body.AnswerId,
             userId.Value);
 
-        if (attempt is null) return NotFound();
+        if (result is null) return NotFound();
 
-        var isCorrect = attempt.IsCorrect == true;
-        return Ok(new CheckAnswerResponse(isCorrect));
+        return Ok(new CheckAnswerResponse(result.Value.CorrectAnswerId, result.Value.Explanation));
     }
 }

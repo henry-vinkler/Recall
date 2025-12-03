@@ -10,7 +10,8 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
   const currentQuestionIndex = ref(0)
   const selectedAnswerId = ref<string | null>(null)
   const isAnswerSubmitted = ref(false)
-  const wasAnswerCorrect = ref<boolean | null>(null)
+  const correctAnswerId = ref<string | null>(null)
+  const explanation = ref<string | null>(null)
   const correctAnswersCount = ref(0)
   const isLoading = ref(false)
 
@@ -49,23 +50,38 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
       return selectedAnswerId.value === answerId ? 'info' : undefined
     }
 
-    if (selectedAnswerId.value === answerId) {
-      return wasAnswerCorrect.value ? 'success' : 'error'
+    if (answerId === correctAnswerId.value) {
+      return 'success'
     }
+
+    if (answerId !== correctAnswerId.value) {
+      return 'error'
+    }
+
+    return undefined
+  }
+
+  function isAnswerHighlighted(answerId: string): boolean {
+    return selectedAnswerId.value === answerId || answerId === correctAnswerId.value
+  }
+
+  function isAnswerMuted(answerId: string): boolean {
+    if (!isAnswerSubmitted.value) return false
+    return answerId !== correctAnswerId.value
   }
 
   function resetQuizState() {
     currentQuestionIndex.value = 0
     selectedAnswerId.value = null
     isAnswerSubmitted.value = false
-    wasAnswerCorrect.value = null
     correctAnswersCount.value = 0
   }
 
   function resetQuestionState() {
     selectedAnswerId.value = null
     isAnswerSubmitted.value = false
-    wasAnswerCorrect.value = null
+    correctAnswerId.value = null
+    explanation.value = null
   }
 
   async function loadByQuizId(id: string) {
@@ -125,8 +141,9 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
       }
     )
 
-    wasAnswerCorrect.value = response.isCorrect
-    if (response.isCorrect) correctAnswersCount.value++
+    correctAnswerId.value = response.correctAnswerId
+    explanation.value = response.explanation
+    if (selectedAnswerId.value === correctAnswerId.value) correctAnswersCount.value++
     isAnswerSubmitted.value = true
   }
 
@@ -169,7 +186,8 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
     currentQuestionIndex,
     selectedAnswerId,
     isAnswerSubmitted,
-    wasAnswerCorrect,
+    correctAnswerId,
+    explanation,
     correctAnswersCount,
     isLoading,
 
@@ -184,7 +202,9 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
 
     // Helpers
     getLabelForIndex,
+    isAnswerHighlighted,
     getHighlightColor,
+    isAnswerMuted,
 
     // Actions
     setSession,

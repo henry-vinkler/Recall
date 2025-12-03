@@ -28,12 +28,7 @@ public class QuizSessionRepo(DataContext context, QuizRepo quizRepo)
         return session;
     }
 
-    public async Task<bool> ExistsAsync(Guid quizSessionId, Guid userId) =>
-    await _context.QuizSessions.AnyAsync(s =>
-        s.Id == quizSessionId &&
-        s.UserId == userId);
-
-    public async Task<AnswerAttempt?> RecordAnswerAttemptAsync(
+    public async Task<(Guid CorrectAnswerId, string Explanation)?> RecordAnswerAttemptAsync(
     Guid quizSessionId,
     Guid questionId,
     Guid selectedAnswerId,
@@ -50,6 +45,13 @@ public class QuizSessionRepo(DataContext context, QuizRepo quizRepo)
 
         if (answer == null) return null;
 
+        var correctAnswer = await _context.Answers
+            .FirstOrDefaultAsync(a =>
+                a.QuestionId == questionId &&
+                a.IsCorrect);
+
+        if (correctAnswer == null) return null;
+
         var attempt = new AnswerAttempt
         {
             QuestionId = questionId,
@@ -63,7 +65,11 @@ public class QuizSessionRepo(DataContext context, QuizRepo quizRepo)
         _context.AnswerAttempts.Add(attempt);
         await _context.SaveChangesAsync();
 
-        return attempt;
+        return (correctAnswer.Id, answer.Question!.Explanation);
     }
 
+    public async Task<bool> ExistsAsync(Guid quizSessionId, Guid userId) =>
+    await _context.QuizSessions.AnyAsync(s =>
+        s.Id == quizSessionId &&
+        s.UserId == userId);
 }
