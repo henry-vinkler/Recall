@@ -32,6 +32,28 @@ const handleOrderChange = () => {
     q.orderNo = index + 1
   })
 }
+
+const addQuestion = () => {
+  if (!currentQuiz.value) return
+
+  const questionId = crypto.randomUUID()
+
+  const newQuestion: Question = {
+    id: questionId,
+    quizId: currentQuiz.value.id,
+    text: '',
+    explanation: '',
+    orderNo: currentQuiz.value.questions.length + 1,
+    answers: [
+      { id: crypto.randomUUID(), text: '', isCorrect: true, questionId },
+      { id: crypto.randomUUID(), text: '', isCorrect: false, questionId },
+      { id: crypto.randomUUID(), text: '', isCorrect: false, questionId },
+      { id: crypto.randomUUID(), text: '', isCorrect: false, questionId }
+    ]
+  }
+
+  currentQuiz.value.questions.push(newQuestion)
+}
 </script>
 
 <template>
@@ -71,5 +93,14 @@ const handleOrderChange = () => {
         </template>
       </Draggable>
     </ClientOnly>
+
+    <UButton
+      label="Uus küsimus"
+      variant="ghost"
+      icon="i-heroicons-plus"
+      class="mb-4"
+      block
+      @click="addQuestion"
+    />
   </div>
 </template>
