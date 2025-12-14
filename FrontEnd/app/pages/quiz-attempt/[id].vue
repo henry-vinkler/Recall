@@ -3,6 +3,7 @@ import { useQuizSessionsStore } from '~/stores/quizSessionsStore'
 
 const quizSession = useQuizSessionsStore()
 const route = useRoute()
+const router = useRouter()
 
 onMounted(async () => {
   const id = String(route.params.id ?? route.query.quizId ?? '')
@@ -10,9 +11,16 @@ onMounted(async () => {
   await quizSession.initializeSession(id)
 })
 
-function handlePrimaryAction() {
+async function handlePrimaryAction() {
   if (!quizSession.isAnswerSubmitted) {
-    quizSession.submitAnswer()
+    await quizSession.submitAnswer()
+    return
+  }
+
+  if (quizSession.isLastQuestion) {
+    const sessionId = quizSession.quizSession?.id
+    if (!sessionId) return
+    await router.push(`/quiz-results/${sessionId}`)
   } else {
     quizSession.goToNextQuestion()
   }
@@ -23,6 +31,12 @@ const isDisabled = computed(
     (!quizSession.isAnswerSubmitted && !quizSession.canSubmitAnswer) ||
     (quizSession.isAnswerSubmitted && !quizSession.canGoToNext)
 )
+
+const submitIcon = computed(() => {
+  if (quizSession.isLastQuestion && quizSession.isAnswerSubmitted) return ''
+  if (quizSession.isAnswerSubmitted) return 'lucide-arrow-right'
+  return 'lucide-check'
+})
 </script>
 
 <template>
@@ -141,6 +155,10 @@ const isDisabled = computed(
                 @click="handlePrimaryAction"
               >
                 {{ quizSession.primaryActionLabel }}
+                <UIcon
+                  :name="submitIcon"
+                  size="20"
+                />
               </UButton>
             </template>
           </UCard>

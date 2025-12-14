@@ -44,4 +44,16 @@ public class QuizSessionsController(QuizSessionRepo sessionRepo) : ControllerBas
 
         return Ok(new CheckAnswerResponse(result.Value.CorrectAnswerId, result.Value.Explanation));
     }
+
+    [HttpGet("{quizSessionId:guid}/summary")]
+    public async Task<ActionResult<QuizSessionSummaryResponse>> GetSummary([FromRoute] Guid quizSessionId)
+    {
+        var userId = User.TryGetCurrentUserId();
+        if (userId == null) return Forbid();
+
+        var session = await _sessionRepo.GetWithDetailsAsync(quizSessionId, userId.Value);
+        if (session is null) return NotFound();
+
+        return Ok(session.ToSummaryDto());
+    }
 }
