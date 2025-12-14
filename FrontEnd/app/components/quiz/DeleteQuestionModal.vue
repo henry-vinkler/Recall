@@ -23,9 +23,9 @@ const handleCancel = () => {
     v-model:open="open"
     title="Kustuta küsimus"
     :description="
-      'Kas oled kindel, et soovid kustutada küsimuse '
+      'Kas oled kindel, et soovid kustutada küsimuse „'
         + question?.text
-        + '? Seda tegevust ei saa tagasi võtta.'
+        + '“. Seda tegevust ei saa tagasi võtta.'
     "
   >
     <template #body>
