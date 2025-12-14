@@ -54,6 +54,12 @@ const addQuestion = () => {
 
   currentQuiz.value.questions.push(newQuestion)
 }
+
+const handleDeleteQuestion = (index: number) => {
+  if (!currentQuiz.value) return
+  currentQuiz.value.questions.splice(index, 1)
+  handleOrderChange()
+}
 </script>
 
 <template>
@@ -88,6 +94,7 @@ const addQuestion = () => {
               :question="element"
               :question-number="index + 1"
               @update:question="handleUpdateQuestion($event, index)"
+              @delete="handleDeleteQuestion(index)"
             />
           </div>
         </template>
