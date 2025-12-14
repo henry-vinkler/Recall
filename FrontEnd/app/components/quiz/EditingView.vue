@@ -5,6 +5,16 @@ import { useQuizStore } from '~/stores/quizStore'
 const quizStore = useQuizStore()
 const { currentQuiz } = storeToRefs(quizStore)
 
+const questionCards = new Map()
+
+const setQuestionCardRef = (el: Element | ComponentPublicInstance | null, id: string) => {
+  if (el) {
+    questionCards.set(id, el)
+  } else {
+    questionCards.delete(id)
+  }
+}
+
 const handleUpdateQuizTitle = (newTitle: string) => {
   if (currentQuiz.value) {
     currentQuiz.value.title = newTitle
@@ -31,6 +41,41 @@ const handleOrderChange = () => {
   currentQuiz.value.questions.forEach((q, index) => {
     q.orderNo = index + 1
   })
+}
+
+const addQuestion = async () => {
+  if (!currentQuiz.value) return
+
+  const questionId = crypto.randomUUID()
+
+  const newQuestion: Question = {
+    id: questionId,
+    quizId: currentQuiz.value.id,
+    text: '',
+    explanation: '',
+    orderNo: currentQuiz.value.questions.length + 1,
+    answers: [
+      { id: crypto.randomUUID(), text: '', isCorrect: true, questionId },
+      { id: crypto.randomUUID(), text: '', isCorrect: false, questionId },
+      { id: crypto.randomUUID(), text: '', isCorrect: false, questionId },
+      { id: crypto.randomUUID(), text: '', isCorrect: false, questionId }
+    ]
+  }
+
+  currentQuiz.value.questions.push(newQuestion)
+
+  await nextTick()
+  const card = questionCards.get(questionId)
+  if (card) {
+    card.focusTitle?.()
+    card.$el?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+  }
+}
+
+const handleDeleteQuestion = (index: number) => {
+  if (!currentQuiz.value) return
+  currentQuiz.value.questions.splice(index, 1)
+  handleOrderChange()
 }
 </script>
 
@@ -63,13 +108,24 @@ const handleOrderChange = () => {
         <template #item="{ element, index }">
           <div class="mb-2">
             <QuizQuestionCard
+              :ref="el => setQuestionCardRef(el, element.id)"
               :question="element"
               :question-number="index + 1"
               @update:question="handleUpdateQuestion($event, index)"
+              @delete="handleDeleteQuestion(index)"
             />
           </div>
         </template>
       </Draggable>
     </ClientOnly>
+
+    <UButton
+      label="Uus küsimus"
+      variant="ghost"
+      icon="i-heroicons-plus"
+      class="mb-4"
+      block
+      @click="addQuestion"
+    />
   </div>
 </template>
