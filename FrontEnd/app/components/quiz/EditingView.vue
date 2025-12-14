@@ -4,6 +4,7 @@ import { useQuizStore } from '~/stores/quizStore'
 
 const quizStore = useQuizStore()
 const { currentQuiz } = storeToRefs(quizStore)
+const { addQuestion, deleteQuestion, reorderQuestions } = quizStore
 
 const questionCards = new Map()
 
@@ -35,34 +36,9 @@ const questions = computed({
   }
 })
 
-const handleOrderChange = () => {
-  if (!currentQuiz.value) return
-
-  currentQuiz.value.questions.forEach((q, index) => {
-    q.orderNo = index + 1
-  })
-}
-
-const addQuestion = async () => {
-  if (!currentQuiz.value) return
-
-  const questionId = crypto.randomUUID()
-
-  const newQuestion: Question = {
-    id: questionId,
-    quizId: currentQuiz.value.id,
-    text: '',
-    explanation: '',
-    orderNo: currentQuiz.value.questions.length + 1,
-    answers: [
-      { id: crypto.randomUUID(), text: '', isCorrect: true, questionId },
-      { id: crypto.randomUUID(), text: '', isCorrect: false, questionId },
-      { id: crypto.randomUUID(), text: '', isCorrect: false, questionId },
-      { id: crypto.randomUUID(), text: '', isCorrect: false, questionId }
-    ]
-  }
-
-  currentQuiz.value.questions.push(newQuestion)
+const handleAddQuestion = async () => {
+  const questionId = addQuestion()
+  if (!questionId) return
 
   await nextTick()
   const card = questionCards.get(questionId)
@@ -72,10 +48,16 @@ const addQuestion = async () => {
   }
 }
 
-const handleDeleteQuestion = (index: number) => {
-  if (!currentQuiz.value) return
-  currentQuiz.value.questions.splice(index, 1)
-  handleOrderChange()
+const questionToDelete = ref<Question | null>(null)
+
+const requestDeleteQuestion = (question: Question) => {
+  questionToDelete.value = question
+}
+
+const confirmDeleteQuestion = () => {
+  if (!questionToDelete.value) return
+  deleteQuestion(questionToDelete.value.id)
+  questionToDelete.value = null
 }
 </script>
 
@@ -103,7 +85,7 @@ const handleDeleteQuestion = (index: number) => {
         item-key="id"
         handle=".question-drag-handle"
         ghost-class="opacity-50"
-        @change="handleOrderChange"
+        @change="reorderQuestions"
       >
         <template #item="{ element, index }">
           <div class="mb-2">
@@ -112,7 +94,7 @@ const handleDeleteQuestion = (index: number) => {
               :question="element"
               :question-number="index + 1"
               @update:question="handleUpdateQuestion($event, index)"
-              @delete="handleDeleteQuestion(index)"
+              @delete="requestDeleteQuestion(element)"
             />
           </div>
         </template>
@@ -125,7 +107,18 @@ const handleDeleteQuestion = (index: number) => {
       icon="i-heroicons-plus"
       class="mb-4"
       block
-      @click="addQuestion"
+      @click="handleAddQuestion"
     />
   </div>
+
+  <QuizDeleteQuestionModal
+    :open="!!questionToDelete"
+    :question="questionToDelete"
+    @update:open="
+      val => {
+        if (!val) questionToDelete = null
+      }
+    "
+    @confirm="confirmDeleteQuestion"
+  />
 </template>
