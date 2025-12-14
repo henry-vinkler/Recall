@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace RecallApi.Models.Classes;
 
@@ -28,4 +29,7 @@ public class QuizSession
     public DateTime? EndedAt { get; set; }
 
     public ICollection<AnswerAttempt> AnswerAttempts { get; set; } = [];
+
+    [NotMapped]
+    public int RetryCount { get; set; }
 }

@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { useApi } from '~/composables/useApi'
 import { ANSWER_LABELS, type AnswerHighlightColor } from '~/constants/quiz'
+import type { QuizSessionSummary } from '~/types/QuizSessionSummary'
 
 export const useQuizSessionsStore = defineStore('quizSessions', () => {
   const { customFetch } = useApi()
@@ -14,6 +15,8 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
   const explanation = ref<string | null>(null)
   const correctAnswersCount = ref(0)
   const isLoading = ref(false)
+
+  const summary = ref<QuizSessionSummary | null>(null)
 
   const questions = computed<Question[]>(() => quiz.value?.questions ?? [])
 
@@ -179,6 +182,17 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
     await startSession(quizId)
   }
 
+  async function loadSummary(sessionId: string) {
+    isLoading.value = true
+    try {
+      summary.value = await customFetch<QuizSessionSummary>(
+        `/quiz-sessions/${sessionId}/summary`
+      )
+    } finally {
+      isLoading.value = false
+    }
+  }
+
   return {
     // State
     quiz,
@@ -190,6 +204,7 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
     explanation,
     correctAnswersCount,
     isLoading,
+    summary,
 
     // Computed
     questions,
@@ -215,6 +230,7 @@ export const useQuizSessionsStore = defineStore('quizSessions', () => {
     submitAnswer,
     goToNextQuestion,
     resetQuizState,
-    resetQuestionState
+    resetQuestionState,
+    loadSummary
   }
 })

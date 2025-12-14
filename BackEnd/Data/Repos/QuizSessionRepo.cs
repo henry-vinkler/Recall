@@ -72,4 +72,25 @@ public class QuizSessionRepo(DataContext context, QuizRepo quizRepo)
     await _context.QuizSessions.AnyAsync(s =>
         s.Id == quizSessionId &&
         s.UserId == userId);
+
+    public async Task<QuizSession?> GetWithDetailsAsync(Guid quizSessionId, Guid userId)
+    {
+        var session = await _context.QuizSessions
+            .Include(s => s.Quiz!)
+                .ThenInclude(q => q.Questions)
+                    .ThenInclude(q => q.Answers)
+            .Include(s => s.AnswerAttempts)
+                .ThenInclude(a => a.SelectedAnswer)
+            .Include(s => s.AnswerAttempts)
+                .ThenInclude(a => a.Question)
+            .FirstOrDefaultAsync(s => s.Id == quizSessionId && s.UserId == userId);
+
+        if (session != null)
+        {
+            session.RetryCount = await _context.QuizSessions
+                .CountAsync(s => s.QuizId == session.QuizId && s.UserId == userId);
+        }
+
+        return session;
+    }
 }
