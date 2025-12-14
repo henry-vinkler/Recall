@@ -7,6 +7,9 @@ interface Props {
 const _props = withDefaults(defineProps<Props>(), {})
 
 const questionModel = defineModel<Question>('question')
+const emit = defineEmits<{
+  delete: []
+}>()
 
 function setQuestionText(newText: string) {
   if (!questionModel.value) return
@@ -38,18 +41,32 @@ function toggleAnswerCorrect(answerId: string) {
   )
   questionModel.value = { ...questionModel.value, answers: updatedAnswers }
 }
+
+const titleInput = ref()
+
+function focusTitle() {
+  if (titleInput.value?.$el?.querySelector) {
+    const el = titleInput.value.$el.querySelector('textarea')
+    if (el) el.focus()
+  }
+}
+
+defineExpose({
+  focusTitle
+})
 </script>
 
 <template>
   <UCard
-    class="outline-none mb-4"
+    class="outline-none mb-4 group"
     variant="soft"
     :ui="{ header: 'border-b-0 pb-0 -mb-2' }"
   >
     <template #header>
-      <h3 class="text-lg font-medium flex items-start gap-1 group">
+      <h3 class="text-lg font-medium flex items-start gap-1">
         {{ questionNumber }}.
         <UTextarea
+          ref="titleInput"
           :model-value="question.text"
           autoresize
           :rows="1"
@@ -57,6 +74,13 @@ function toggleAnswerCorrect(answerId: string) {
           :ui="{ base: 'text-lg font-medium p-0' }"
           class="flex-1 p-0 resize-none outline-none group-hover:border-gray-200"
           @update:model-value="setQuestionText($event)"
+        />
+        <UButton
+          variant="ghost"
+          color="neutral"
+          icon="i-lucide-trash-2"
+          class="sm:opacity-0 sm:group-hover:opacity-100 transition-opacity text-muted rounded-full"
+          @click="emit('delete')"
         />
         <UButton
           variant="link"
