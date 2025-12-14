@@ -6,6 +6,7 @@ const quizStore = useQuizStore()
 const { currentQuiz } = storeToRefs(quizStore)
 const { addQuestion, deleteQuestion, reorderQuestions } = quizStore
 
+const questionToDelete = ref<Question | null>(null)
 const questionCards = new Map()
 
 const setQuestionCardRef = (el: Element | ComponentPublicInstance | null, id: string) => {
@@ -47,8 +48,6 @@ const handleAddQuestion = async () => {
     card.$el?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
   }
 }
-
-const questionToDelete = ref<Question | null>(null)
 
 const requestDeleteQuestion = (question: Question) => {
   questionToDelete.value = question
