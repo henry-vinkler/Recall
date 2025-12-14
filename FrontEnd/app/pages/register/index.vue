@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import * as z from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
-import type { RegisterRequest } from '~/types/Auth'
 
 definePageMeta({
   layout: 'auth'
@@ -9,9 +8,17 @@ definePageMeta({
 
 const userStore = useUserStore()
 const router = useRouter()
+const route = useRoute()
+
+if (!route.query.plan) {
+  navigateTo('/pricing')
+}
 
 const isLoading = ref(false)
 const errorMessage = ref('')
+const selectedPlan = ref<UserRole>(
+  route.query.plan ? (parseInt(route.query.plan as string) as UserRole) : UserRole.Basic
+)
 
 const schema = z
   .object({
@@ -89,28 +96,25 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
   errorMessage.value = ''
 
   try {
-    const request: RegisterRequest = {
+    await userStore.register({
       email: payload.data.email,
       username: payload.data.username,
       password: payload.data.password,
       confirmPassword: payload.data.confirmPassword,
       firstName: payload.data.firstName,
-      lastName: payload.data.lastName
-    }
-
-    await userStore.register(request)
+      lastName: payload.data.lastName,
+      role: selectedPlan.value
+    })
 
     router.push('/')
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    console.error('Registration failed:', error)
+  } catch (error: unknown) {
+    const err = error as { data?: { message?: string }, response?: { status?: number } }
 
-    // Handle different error types
-    if (error?.data?.message) {
-      errorMessage.value = error.data.message
-    } else if (error?.response?.status === 409) {
+    if (err?.data?.message) {
+      errorMessage.value = err.data.message
+    } else if (err?.response?.status === 409) {
       errorMessage.value = 'Email or username already exists'
-    } else if (error?.response?.status === 429) {
+    } else if (err?.response?.status === 429) {
       errorMessage.value = 'Too many registration attempts. Please try again later'
     } else {
       errorMessage.value = 'Registration failed. Please try again'
@@ -122,24 +126,24 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
 </script>
 
 <template>
-  <UPageCard class="w-full max-w-md">
+  <UPageCard class="w-full max-w-2xl mx-auto">
+    <div class="mb-6">
+      <UButton
+        icon="i-lucide-arrow-left"
+        label="Back to Plans"
+        variant="ghost"
+        color="neutral"
+        @click="router.push('/pricing')"
+      />
+    </div>
+
     <UAuthForm
       :schema="schema"
       :fields="fields"
       :loading="isLoading"
-      title="Create an account"
-      icon="i-lucide-user-plus"
+      :submit="{ label: 'Create Account' }"
       @submit="onSubmit"
     >
-      <template #description>
-        Already have an account?
-        <ULink
-          to="/login"
-          class="text-primary font-medium"
-        >
-          Sign in </ULink>.
-      </template>
-
       <template
         v-if="errorMessage"
         #validation
@@ -156,8 +160,7 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
         <ULink
           to="#"
           class="text-primary font-medium"
-        >
-          Terms of Service </ULink>.
+        >Terms of Service</ULink>.
       </template>
     </UAuthForm>
   </UPageCard>

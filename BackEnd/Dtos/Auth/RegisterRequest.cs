@@ -1,4 +1,8 @@
 using System.ComponentModel.DataAnnotations;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
+using RecallApi.Models.Enums;
+using RecallApi.Utils;
 
 namespace RecallApi.Dtos.Auth;
 
@@ -30,4 +34,9 @@ public class RegisterRequest
     [Required(ErrorMessage = "Last name is required")]
     [MaxLength(255)]
     public string LastName { get; set; } = "";
+
+    [Required(ErrorMessage = "Role is required")]
+    [DisallowEnumValue(UserRole.Admin, ErrorMessage = "Admin role is not allowed")]
+    [JsonConverter(typeof(StringEnumConverter))]
+    public UserRole Role { get; set; }
 }
