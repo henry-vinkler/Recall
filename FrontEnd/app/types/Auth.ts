@@ -1,4 +1,4 @@
-import type { User } from './User'
+import type { User, UserRole } from './User'
 
 export interface RegisterRequest {
   email: string
@@ -7,6 +7,7 @@ export interface RegisterRequest {
   confirmPassword: string
   firstName: string
   lastName: string
+  role: UserRole
 }
 
 export interface LoginRequest {

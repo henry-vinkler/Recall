@@ -1,7 +1,7 @@
 export default defineNuxtRouteMiddleware(async to => {
   const userStore = useUserStore()
 
-  if (to.path === '/login' || to.path === '/register') {
+  if (to.path === '/login' || to.path === '/register' || to.path === '/pricing') {
     if (userStore.isLoggedIn) {
       return navigateTo('/')
     }

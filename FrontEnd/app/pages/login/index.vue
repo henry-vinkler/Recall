@@ -1,18 +1,21 @@
 <script setup lang="ts">
 import * as z from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
-import type { LoginRequest } from '~/types/Auth'
 
 definePageMeta({
   layout: 'auth'
 })
 
 const userStore = useUserStore()
-const toast = useToast()
 const router = useRouter()
 
 const isLoading = ref(false)
 const errorMessage = ref('')
+
+const schema = z.object({
+  emailOrUsername: z.string().min(1, 'Email or username is required'),
+  password: z.string().min(8, 'Must be at least 8 characters')
+})
 
 const fields = ref([
   {
@@ -36,30 +39,6 @@ const fields = ref([
   }
 ])
 
-// const providers = [
-//   {
-//     label: 'Google',
-//     icon: 'i-simple-icons-google',
-//     onClick: () => {
-//       toast.add({ title: 'Google', description: 'Google login coming soon' })
-//     }
-//   },
-//   {
-//     label: 'GitHub',
-//     icon: 'i-simple-icons-github',
-//     onClick: () => {
-//       toast.add({ title: 'GitHub', description: 'GitHub login coming soon' })
-//     }
-//   }
-// ]
-
-const schema = z.object({
-  emailOrUsername: z.string().min(1, 'Email or username is required'),
-  password: z
-    .string({ message: 'Password is required' })
-    .min(8, 'Must be at least 8 characters')
-})
-
 type Schema = z.output<typeof schema>
 
 async function onSubmit(payload: FormSubmitEvent<Schema>) {
@@ -67,23 +46,19 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
   errorMessage.value = ''
 
   try {
-    const request: LoginRequest = {
+    await userStore.login({
       emailOrUsername: payload.data.emailOrUsername,
       password: payload.data.password
-    }
-
-    await userStore.login(request)
-
+    })
     router.push('/')
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    console.error('Login failed:', error)
+  } catch (error: unknown) {
+    const err = error as { data?: { message?: string }, response?: { status?: number } }
 
-    if (error?.data?.message) {
-      errorMessage.value = error.data.message
-    } else if (error?.response?.status === 401) {
+    if (err?.data?.message) {
+      errorMessage.value = err.data.message
+    } else if (err?.response?.status === 401) {
       errorMessage.value = 'Invalid email/username or password'
-    } else if (error?.response?.status === 429) {
+    } else if (err?.response?.status === 429) {
       errorMessage.value = 'Too many login attempts. Please try again later'
     } else {
       errorMessage.value = 'Login failed. Please try again'
@@ -106,7 +81,7 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
       <template #description>
         Don't have an account?
         <ULink
-          to="/register"
+          to="/pricing"
           class="text-primary font-medium"
         >
           Sign up </ULink>.

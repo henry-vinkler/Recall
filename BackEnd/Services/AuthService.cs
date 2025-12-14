@@ -23,7 +23,7 @@ public class AuthService(UserRepo userRepo, IPasswordService passwordService, IJ
             LastName = request.LastName,
             PasswordHash = _passwordService.HashPassword(request.Password),
             AuthProvider = "Email",
-            Role = UserRole.Basic,
+            Role = request.Role,
             IsActive = true,
             CreatedAt = DateTime.UtcNow
         };

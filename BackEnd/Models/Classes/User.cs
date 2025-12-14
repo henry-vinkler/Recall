@@ -40,7 +40,7 @@ public class User
 
     public ICollection<Quiz> Quizzes { get; set; } = [];
 
-    public UserRole Role { get; set; } = UserRole.Basic;
+    public UserRole Role { get; set; } = UserRole.Student;
 
     //TBA
     //public ICollection<Group> Groups { get; set; } = [];
