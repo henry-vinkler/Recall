@@ -153,6 +153,43 @@ export const useQuizStore = defineStore('quiz', () => {
     array.push(quiz)
   }
 
+  function reorderQuestions() {
+    if (!currentQuiz.value) return
+    currentQuiz.value.questions.forEach((q, index) => {
+      q.orderNo = index + 1
+    })
+  }
+
+  function addQuestion() {
+    if (!currentQuiz.value) return null
+
+    const questionId = crypto.randomUUID()
+    const newQuestion: Question = {
+      id: questionId,
+      quizId: currentQuiz.value.id,
+      text: '',
+      explanation: '',
+      orderNo: currentQuiz.value.questions.length + 1,
+      answers: [
+        { id: crypto.randomUUID(), text: '', isCorrect: true, questionId },
+        { id: crypto.randomUUID(), text: '', isCorrect: false, questionId },
+        { id: crypto.randomUUID(), text: '', isCorrect: false, questionId },
+        { id: crypto.randomUUID(), text: '', isCorrect: false, questionId }
+      ]
+    }
+
+    currentQuiz.value.questions.push(newQuestion)
+    return questionId
+  }
+
+  function deleteQuestion(questionId: string) {
+    if (!currentQuiz.value) return
+    currentQuiz.value.questions = currentQuiz.value.questions.filter(
+      q => q.id !== questionId
+    )
+    reorderQuestions()
+  }
+
   return {
     currentQuiz,
     isGenerating,
@@ -170,6 +207,9 @@ export const useQuizStore = defineStore('quiz', () => {
     setCurrentQuiz,
     clearCurrentQuiz,
     deleteQuiz,
+    addQuestion,
+    deleteQuestion,
+    reorderQuestions,
     resetUnsavedChanges,
     restoreFromSnapshot
   }
