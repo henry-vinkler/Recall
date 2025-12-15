@@ -75,7 +75,9 @@ public class QuizSourceController(QuizSourceRepo quizSourceRepo) : ControllerBas
     public async Task<ActionResult<QuizSourceDto>> Update(Guid id, [FromBody] UpdateQuizSourceRequest updateRequest)
     {
         var userId = User.TryGetCurrentUserId();
-        if (userId == null || userId != updateRequest.UserId) return Forbid();
+        var quizSource = await _quizSourceRepo.GetByIdAsync(id);
+
+        if (userId == null || userId != quizSource.UserId) return Forbid();
 
         if (!ModelState.IsValid)
         {

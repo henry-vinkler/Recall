@@ -1,9 +1,7 @@
 import { defineStore } from 'pinia'
 import { useApi } from '~/composables/useApi'
-import { useUserStore } from './userStore'
 
 export const useQuizSourceStore = defineStore('quizSource', () => {
-  const { currentUser } = useUserStore()
   const api = useApi()
   const quizSources = ref<QuizSource[]>([])
   const quizSource = ref<QuizSource>()
@@ -50,8 +48,7 @@ export const useQuizSourceStore = defineStore('quizSource', () => {
     const index = quizSources.value.findIndex((source: QuizSource) => source.id === id)
     const updatedSource: Partial<QuizSource & { userId: string }> = {
       ...quizSources.value[index],
-      ...updatedDoc,
-      userId: currentUser?.id
+      ...updatedDoc
     }
 
     const savedQuizSource = await api.customFetch<QuizSource>(`quizsource/${id}`, {

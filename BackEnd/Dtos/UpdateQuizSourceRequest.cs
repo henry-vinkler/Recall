@@ -12,8 +12,6 @@ public class UpdateQuizSourceRequest
 
     public string? Content { get; set; }
 
-    public Guid UserId { get; set; }
-
     [MaxLength(500)]
     public string? Description { get; set; }
 
