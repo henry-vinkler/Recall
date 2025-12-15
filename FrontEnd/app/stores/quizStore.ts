@@ -7,6 +7,7 @@ export const useQuizStore = defineStore('quiz', () => {
   const quizzes = ref<Quiz[]>([])
   const quizzesBySource = ref<Quiz[]>([])
   const isLoading = ref(false)
+  const toast = useToast()
 
   const hasUnsavedChanges = computed(() => {
     if (!currentQuiz.value) return false
@@ -84,6 +85,19 @@ export const useQuizStore = defineStore('quiz', () => {
 
   async function saveQuiz() {
     if (!currentQuiz.value) return
+    const hasEmptyQuestion = currentQuiz.value.questions.some(
+      q => !q.text || q.text.trim() === ''
+    )
+
+    if (hasEmptyQuestion) {
+      toast.add({
+        title: 'Küsimusel puudub tekst',
+        description: 'Palun täida kõik küsimuse väljad enne salvestamist.',
+        color: 'warning',
+        icon: 'i-lucide-alert-circle'
+      })
+      return
+    }
 
     isSaving.value = true
     try {
@@ -97,6 +111,13 @@ export const useQuizStore = defineStore('quiz', () => {
 
       updateOrPushQuiz(quizzes.value, currentQuiz.value)
       updateOrPushQuiz(quizzesBySource.value, currentQuiz.value)
+
+      toast.add({
+        title: 'Küsimused salvestatud',
+        description: 'Küsimused on edukalt andmebaasi salvestatud!',
+        color: 'success',
+        icon: 'i-lucide-check-circle'
+      })
     } finally {
       isSaving.value = false
     }

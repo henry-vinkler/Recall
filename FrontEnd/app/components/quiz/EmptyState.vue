@@ -207,14 +207,14 @@ const handleCreateEmpty = () => {
           Genereeri
         </UButton>
       </div>
-      <div class="flex justify-center -mt-4">
+      <div class="flex justify-center -mt-2">
         <UButton
           variant="link"
           color="neutral"
           size="sm"
           @click="handleCreateEmpty"
         >
-          Tahan alustada tühja küsimustikuga
+          Alustan tühja küsimustikuga
         </UButton>
       </div>
     </template>

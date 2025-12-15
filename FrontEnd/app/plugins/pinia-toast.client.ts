@@ -70,11 +70,6 @@ const quizMessages: Record<string, ToastConfig> = {
     ...errorMessage,
     description: 'Küsimuste genereerimine ebaõnnestus.'
   },
-  saveQuiz: {
-    ...successMessage,
-    title: 'Küsimused salvestatud',
-    description: 'Küsimused on edukalt andmebaasi salvestatud!'
-  },
   saveQuizError: {
     ...errorMessage,
     description: 'Küsimuste salvestamine ebaõnnestus.'
