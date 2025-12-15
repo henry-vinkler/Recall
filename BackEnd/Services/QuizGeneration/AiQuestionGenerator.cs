@@ -13,7 +13,7 @@ public class AiQuestionGenerator(ChatClient chatClient) : IQuestionGenerator
     private record AiGeneratedData(string Title, ICollection<Question> Questions);
 
     public async Task<(string Title, ICollection<Question> Questions)> GenerateQuestionsAsync(
-        QuizSourceDocument source,
+        QuizSource source,
         GenerateQuizRequest payload,
         CancellationToken cancellationToken = default)
     {

@@ -9,7 +9,7 @@ namespace RecallApi.Data;
 public class DataContext(DbContextOptions options) : DbContext(options)
 {
     public DbSet<User> Users { get; set; }
-    public DbSet<QuizSourceDocument> QuizSource { get; set; }
+    public DbSet<QuizSource> QuizSource { get; set; }
     public DbSet<Quiz> Quizzes { get; set; }
     public DbSet<Question> Questions { get; set; }
     public DbSet<Answer> Answers { get; set; }
@@ -38,11 +38,11 @@ public class DataContext(DbContextOptions options) : DbContext(options)
                 .OnDelete(DeleteBehavior.SetNull);
         });
 
-        modelBuilder.Entity<QuizSourceDocument>()
+        modelBuilder.Entity<QuizSource>()
             .Property(x => x.Id)
             .ValueGeneratedOnAdd();
 
-        modelBuilder.Entity<QuizSourceDocument>()
+        modelBuilder.Entity<QuizSource>()
             .HasIndex(x => x.Slug)
             .IsUnique();
 
@@ -144,8 +144,8 @@ public class DataContext(DbContextOptions options) : DbContext(options)
         var question1Id = Guid.Parse("44444444-4444-4444-4444-444444444444");
         var question2Id = Guid.Parse("55555555-5555-5555-5555-555555555555");
 
-        modelBuilder.Entity<QuizSourceDocument>().HasData(
-                new QuizSourceDocument
+        modelBuilder.Entity<QuizSource>().HasData(
+                new QuizSource
                 {
                     Id = quizSource1Id,
                     UserId = basicUser.Id,
@@ -157,7 +157,7 @@ public class DataContext(DbContextOptions options) : DbContext(options)
                     CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc),
                     IsActive = true
                 },
-                new QuizSourceDocument
+                new QuizSource
                 {
                     Id = quizSource2Id,
                     UserId = basicUser.Id,

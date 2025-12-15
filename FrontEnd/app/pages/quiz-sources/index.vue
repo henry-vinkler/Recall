@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const store = useQuizSourceStore()
 onMounted(() => {
-  store.getAll()
+  store.loadQuizSources()
 })
 </script>
 

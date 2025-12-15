@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace RecallApi.Models.Classes;
 
-public class QuizSourceDocument
+public class QuizSource
 {
     [Key]
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -29,7 +29,7 @@ public class QuizSourceDocument
     [Required]
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-    public DateTime? UpdatedAt { get; set; }
+    public DateTime? UpdatedAt { get; set; } = null;
 
     public bool IsActive { get; set; } = true;
 }

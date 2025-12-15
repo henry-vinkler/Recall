@@ -20,7 +20,7 @@ public class Quiz
     public Guid QuizSourceId { get; set; }
 
     [JsonIgnore]
-    public QuizSourceDocument? QuizSource { get; set; }
+    public QuizSource? QuizSource { get; set; }
 
     public Guid UserId { get; set; }
 
