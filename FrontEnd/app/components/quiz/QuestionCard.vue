@@ -62,7 +62,8 @@ defineExpose({
     variant="soft"
     :ui="{
       header: 'border-b-0 pb-0 -mb-4',
-      body: 'sm:pb-3' }"
+      body: 'sm:pb-3'
+    }"
   >
     <template #header>
       <h3 class="text-lg font-medium flex items-start gap-1">
@@ -98,39 +99,40 @@ defineExpose({
     </template>
 
     <div class="space-y-2">
-      <UCard
+      <div
         v-for="answer in question.answers"
         :key="answer.id"
-        class="transition-transform hover:outline-1 hover:outline-gray-300"
-        :class="{
-          'bg-green-50 dark:bg-green-900/30 ring-1 ring-green-400': answer.isCorrect
-        }"
-        :ui="{ body: 'py-2 sm:py-2' }"
+        class="flex items-center"
       >
-        <div class="flex items-center justify-between gap-2">
-          <UTextarea
-            :model-value="answer.text"
-            autoresize
-            :rows="1"
-            variant="none"
-            :ui="{ base: 'p-1 sm:px-0' }"
-            class="flex-1 resize-none outline-none"
-            @update:model-value="setAnswerText(answer.id!, $event)"
-          />
-          <UButton
-            class="group rounded-full p-0"
-            variant="link"
-            :color="answer.isCorrect ? 'success' : 'neutral'"
-            :aria-pressed="answer.isCorrect"
-            @click="toggleAnswerCorrect(answer.id!)"
-          >
-            <UIcon
-              :name="answer.isCorrect ? 'i-lucide-check-circle-2' : 'i-lucide-circle'"
-              class="size-6 transition-transform"
+        <UTextarea
+          :model-value="answer.text"
+          autoresize
+          :rows="1"
+          variant="outline"
+          color="neutral"
+          :ui="{
+            base: `px-2 py-1.5 ring-0 hover:ring-1 hover:ring-neutral-600 focus-visible:ring-0 ${answer.isCorrect ? 'bg-success/5' : ''} transition-transform`,
+            trailing: 'pr-0'
+          }"
+          :class="[
+            'flex-1 resize-none outline-none',
+            { 'bg-success/10 ring rounded-md ring-success': answer.isCorrect }
+          ]"
+          @update:model-value="setAnswerText(answer.id!, $event)"
+        >
+          <template #trailing>
+            <UButton
+              class="rounded-full self-center"
+              variant="link"
+              size="lg"
+              :icon="answer.isCorrect ? 'i-lucide-check-circle-2' : 'i-lucide-circle'"
+              :color="answer.isCorrect ? 'success' : 'neutral'"
+              :aria-pressed="answer.isCorrect"
+              @click="toggleAnswerCorrect(answer.id!)"
             />
-          </UButton>
-        </div>
-      </UCard>
+          </template>
+        </UTextarea>
+      </div>
     </div>
 
     <template #footer>
@@ -141,21 +143,16 @@ defineExpose({
         />
         Selgitus
       </div>
-      <UCard
-        class="transition-transform hover:outline-1 hover:outline-gray-300"
-        :ui="{ body: 'py-2 sm:py-2' }"
-      >
-        <UTextarea
-          :model-value="question.explanation || ''"
-          autoresize
-          :rows="1"
-          variant="none"
-          :ui="{ base: 'text-m p-1' }"
-          class="w-full p-0 resize-none outline-none"
-          placeholder="Lisa siia selgitus..."
-          @update:model-value="setExplanation($event)"
-        />
-      </UCard>
+      <UTextarea
+        :model-value="question.explanation || ''"
+        autoresize
+        :rows="1"
+        variant="none"
+        :ui="{ base: 'px-2 py-1.5 hover:ring-1 ring-neutral-600' }"
+        class="w-full"
+        placeholder="Lisa siia selgitus..."
+        @update:model-value="setExplanation($event)"
+      />
     </template>
   </UCard>
 </template>
