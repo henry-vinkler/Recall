@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import * as z from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
+import { SUBSCRIPTION_PLANS } from '~/constants/subscription'
 
 definePageMeta({
   layout: 'auth'
@@ -19,6 +20,18 @@ const errorMessage = ref('')
 const selectedPlan = ref<UserRole>(
   route.query.plan ? (parseInt(route.query.plan as string) as UserRole) : UserRole.Basic
 )
+
+const nameTranslations: Record<string, string> = {
+  Student: 'Õpilane',
+  Basic: 'Põhiline',
+  Premium: 'Premium'
+}
+
+const selectedPlanName = computed(() => {
+  const plan = SUBSCRIPTION_PLANS.find(p => p.tier === selectedPlan.value)
+  const name = plan?.name || 'Basic'
+  return nameTranslations[name] || name
+})
 
 const schema = z
   .object({
@@ -106,7 +119,7 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
       role: selectedPlan.value
     })
 
-    router.push('/')
+    router.push('/dashboard')
   } catch (error: unknown) {
     const err = error as { data?: { message?: string }, response?: { status?: number } }
 
@@ -130,14 +143,15 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
     <div class="mb-6">
       <UButton
         icon="i-lucide-arrow-left"
-        label="Back to Plans"
+        label="Tagasi"
         variant="ghost"
         color="neutral"
-        @click="router.push('/pricing')"
+        @click="router.push('/#pricing')"
       />
     </div>
 
     <UAuthForm
+      :title="`Liitu ${selectedPlanName} paketiga`"
       :schema="schema"
       :fields="fields"
       :loading="isLoading"

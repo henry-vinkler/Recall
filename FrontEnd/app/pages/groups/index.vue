@@ -2,7 +2,7 @@
 import { storeToRefs } from 'pinia'
 import { useQuizStore } from '~/stores/quizStore'
 import type { DropdownMenuItem } from '@nuxt/ui'
-import type { Group, GroupQuiz } from '~/types/Group'
+import type { Group } from '~/types/Group'
 
 const quizStore = useQuizStore()
 const { quizzes } = storeToRefs(quizStore)

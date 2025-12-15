@@ -28,9 +28,10 @@ export const useApi = () => {
     } catch (error: any) {
       if (error?.response?.status === 401) {
         tokenManager.removeToken()
+        const publicRoutes = ['/', '/login', '/register', '/pricing']
         if (
           typeof window !== 'undefined' &&
-          !window.location.pathname.includes('/login')
+          !publicRoutes.includes(window.location.pathname)
         ) {
           navigateTo('/login')
         }

@@ -6,7 +6,7 @@ const items = ref<NavigationMenuItem[][]>([
     {
       label: 'Avaleht',
       icon: 'i-lucide-house',
-      to: '/'
+      to: '/dashboard'
     },
     // {
     //   label: 'Õppematerjalid',

@@ -50,7 +50,7 @@ onMounted(async () => {
     >
       <template #header="{ collapsed }">
         <ULink
-          to="/"
+          to="/dashboard"
           class="no-underline text-default"
           :active="false"
         >

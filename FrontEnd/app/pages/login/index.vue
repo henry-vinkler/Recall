@@ -50,7 +50,7 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
       emailOrUsername: payload.data.emailOrUsername,
       password: payload.data.password
     })
-    router.push('/')
+    router.push('/dashboard')
   } catch (error: unknown) {
     const err = error as { data?: { message?: string }, response?: { status?: number } }
 
@@ -74,17 +74,17 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
     <UAuthForm
       :schema="schema"
       :fields="fields"
-      title="Welcome back!"
+      title="Tere tulemast tagasi!"
       icon="i-lucide-lock"
       @submit="onSubmit"
     >
       <template #description>
-        Don't have an account?
+        Sul ei ole kontot?
         <ULink
-          to="/pricing"
+          to="/#pricing"
           class="text-primary font-medium"
         >
-          Sign up </ULink>.
+          Registreeru </ULink>.
       </template>
       <template #password-hint>
         <ULink
@@ -92,7 +92,7 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
           class="text-primary font-medium"
           tabindex="-1"
         >
-          Forgot password?
+          Unustasid p[arooli?
         </ULink>
       </template>
       <template
