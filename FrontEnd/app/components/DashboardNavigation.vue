@@ -17,6 +17,11 @@ const items = ref<NavigationMenuItem[][]>([
       label: 'Küsimustikud',
       icon: 'i-lucide-square-check-big',
       to: '/quizzes'
+    },
+    {
+      label: 'Rühmad',
+      icon: 'i-lucide-users',
+      to: '/groups'
     }
   ]
 ])

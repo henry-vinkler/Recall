@@ -116,7 +116,7 @@ public class QuizRepo(DataContext context)
         }
     }
 
-    public static List<Question> CreateQuestionsFromData(ICollection<Question> questionData, Guid quizId)
+    public static List<Question> CreateQuestionsFromData(ICollection<Question> questionData, Guid quizId, bool isNew = false)
     {
         var questions = new List<Question>();
 
@@ -124,7 +124,7 @@ public class QuizRepo(DataContext context)
         {
             var newQuestion = new Question
             {
-                Id = Guid.NewGuid(),
+                Id = isNew ? Guid.NewGuid() : question.Id,
                 Text = question.Text.Trim(),
                 OrderNo = question.OrderNo,
                 Explanation = question.Explanation.Trim(),
@@ -133,7 +133,7 @@ public class QuizRepo(DataContext context)
 
             newQuestion.Answers = question.Answers.Select(a => new Answer
             {
-                Id = Guid.NewGuid(),
+                Id = isNew ? Guid.NewGuid() : a.Id,
                 Text = a.Text.Trim(),
                 IsCorrect = a.IsCorrect,
                 QuestionId = newQuestion.Id
