@@ -9,6 +9,7 @@ namespace RecallApi.Data;
 public class DataContext(DbContextOptions options) : DbContext(options)
 {
     public DbSet<User> Users { get; set; }
+    public DbSet<Group> Groups { get; set; }
     public DbSet<QuizSource> QuizSource { get; set; }
     public DbSet<Quiz> Quizzes { get; set; }
     public DbSet<Question> Questions { get; set; }
@@ -68,6 +69,32 @@ public class DataContext(DbContextOptions options) : DbContext(options)
                   .WithMany(p => p.Questions)
                   .HasForeignKey(d => d.QuizId)
                   .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Group>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(255);
+            entity.Property(e => e.Description).HasMaxLength(500);
+
+            entity.HasOne(g => g.Owner)
+                .WithMany(u => u.OwnedGroups)
+                .HasForeignKey(g => g.OwnerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasMany(g => g.Users)
+                .WithMany(u => u.Groups)
+                .UsingEntity<Dictionary<string, object>>(
+                    "GroupUser",
+                    j => j.HasOne<User>()
+                          .WithMany()
+                          .HasForeignKey("UserId")
+                          .OnDelete(DeleteBehavior.Cascade),
+                    j => j.HasOne<Group>()
+                          .WithMany()
+                          .HasForeignKey("GroupId")
+                          .OnDelete(DeleteBehavior.Cascade));
         });
 
         modelBuilder.Entity<Answer>(entity =>

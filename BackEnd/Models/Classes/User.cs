@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using RecallApi.Models.Enums;
 
 namespace RecallApi.Models.Classes;
@@ -42,8 +43,11 @@ public class User
 
     public UserRole Role { get; set; } = UserRole.Student;
 
-    //TBA
-    //public ICollection<Group> Groups { get; set; } = [];
+    [JsonIgnore]
+    public ICollection<Group> Groups { get; set; } = [];
+
+    [JsonIgnore]
+    public ICollection<Group> OwnedGroups { get; set; } = [];
 
     public ICollection<QuizSession> QuizSessions { get; set; } = [];
 

@@ -57,6 +57,7 @@ builder.Services
         .UseNpgsql(builder.Configuration.GetConnectionString("Default"),
             npgsqlOptions => npgsqlOptions.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)))
     .AddScoped<QuizSourceRepo>()
+    .AddScoped<GroupRepo>()
     .AddScoped<QuizRepo>()
     .AddScoped<UserRepo>()
     .AddScoped<QuizSessionRepo>();

@@ -4,7 +4,7 @@ import type { DropdownMenuItem } from '@nuxt/ui'
 const isSourceModalOpen = ref(false)
 const isGroupModalOpen = ref(false)
 
-const dropdownItems = [
+const dropdownItems: DropdownMenuItem[][] = [
   [
     {
       label: 'Allikas',
@@ -17,7 +17,7 @@ const dropdownItems = [
       onSelect: () => (isGroupModalOpen.value = true)
     }
   ]
-] satisfies DropdownMenuItem[][]
+]
 </script>
 
 <template>
@@ -32,24 +32,10 @@ const dropdownItems = [
         </template>
 
         <template #right>
-          <UDropdownMenu
-            :items="dropdownItems"
-            :ui="{
-              item: 'text-xl sm:text-sm',
-              label: 'text-lg sm:text-sm text-muted',
-              itemLeadingIcon: 'mr-2 size-6 sm:size-5'
-            }"
-          >
-            <UButton
-              icon="i-lucide-plus"
-              size="lg"
-              class="rounded-full"
-            />
-          </UDropdownMenu>
+          <DashboardHeaderButtonGroup :items="dropdownItems" />
 
           <QuizSourceAddModal v-model:open="isSourceModalOpen" />
           <GroupAddModal v-model:open="isGroupModalOpen" />
-          <!-- <DashboardHeaderButtonGroup /> -->
         </template>
       </UDashboardNavbar>
 
