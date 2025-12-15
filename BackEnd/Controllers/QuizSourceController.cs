@@ -77,7 +77,7 @@ public class QuizSourceController(QuizSourceRepo quizSourceRepo) : ControllerBas
         var userId = User.TryGetCurrentUserId();
         var quizSource = await _quizSourceRepo.GetByIdAsync(id);
 
-        if (userId == null || userId != quizSource.UserId) return Forbid();
+        if (userId == null || userId != quizSource?.UserId) return Forbid();
 
         if (!ModelState.IsValid)
         {
