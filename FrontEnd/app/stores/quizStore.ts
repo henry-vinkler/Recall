@@ -7,6 +7,7 @@ export const useQuizStore = defineStore('quiz', () => {
   const quizzes = ref<Quiz[]>([])
   const quizzesBySource = ref<Quiz[]>([])
   const isLoading = ref(false)
+  const toast = useToast()
 
   const hasUnsavedChanges = computed(() => {
     if (!currentQuiz.value) return false
@@ -65,7 +66,7 @@ export const useQuizStore = defineStore('quiz', () => {
         method: 'POST',
         body: {
           quizSourceId,
-          questionCount: settings?.questionCount ?? 5,
+          questionCount: settings?.questionCount,
           difficulty: settings?.difficulty,
           language: settings?.language,
           creativity: settings?.creativity,
@@ -83,7 +84,20 @@ export const useQuizStore = defineStore('quiz', () => {
   }
 
   async function saveQuiz() {
-    if (!currentQuiz.value) return
+    if (!currentQuiz.value) return false
+    const hasEmptyQuestion = currentQuiz.value.questions.some(
+      q => !q.text || q.text.trim() === ''
+    )
+
+    if (hasEmptyQuestion) {
+      toast.add({
+        title: 'Küsimusel puudub tekst',
+        description: 'Palun täida kõik küsimuse väljad enne salvestamist.',
+        color: 'warning',
+        icon: 'i-lucide-alert-circle'
+      })
+      return false
+    }
 
     isSaving.value = true
     try {
@@ -97,6 +111,15 @@ export const useQuizStore = defineStore('quiz', () => {
 
       updateOrPushQuiz(quizzes.value, currentQuiz.value)
       updateOrPushQuiz(quizzesBySource.value, currentQuiz.value)
+
+      toast.add({
+        title: 'Küsimused salvestatud',
+        description: 'Küsimused on edukalt andmebaasi salvestatud!',
+        color: 'success',
+        icon: 'i-lucide-check-circle'
+      })
+
+      return true
     } finally {
       isSaving.value = false
     }
@@ -112,12 +135,6 @@ export const useQuizStore = defineStore('quiz', () => {
   function clearCurrentQuiz() {
     currentQuiz.value = null
     quizSnapshot.value = null
-  }
-
-  function resetUnsavedChanges() {
-    if (currentQuiz.value) {
-      quizSnapshot.value = JSON.parse(JSON.stringify(currentQuiz.value))
-    }
   }
 
   function restoreFromSnapshot() {
@@ -210,7 +227,6 @@ export const useQuizStore = defineStore('quiz', () => {
     addQuestion,
     deleteQuestion,
     reorderQuestions,
-    resetUnsavedChanges,
     restoreFromSnapshot
   }
 })

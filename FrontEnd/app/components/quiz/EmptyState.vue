@@ -59,6 +59,15 @@ const decrementQuestions = () => {
 const handleGenerate = () => {
   emit('generate-quiz', formState.value)
 }
+
+const handleCreateEmpty = () => {
+  emit('generate-quiz', {
+    questionCount: 0,
+    difficulty: 0,
+    language: 'et',
+    creativity: 0
+  })
+}
 </script>
 
 <template>
@@ -196,6 +205,16 @@ const handleGenerate = () => {
           @click="handleGenerate"
         >
           Genereeri
+        </UButton>
+      </div>
+      <div class="flex justify-center -mt-2">
+        <UButton
+          variant="link"
+          color="neutral"
+          size="sm"
+          @click="handleCreateEmpty"
+        >
+          Alustan tühja küsimustikuga
         </UButton>
       </div>
     </template>
