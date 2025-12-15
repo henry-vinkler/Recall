@@ -36,7 +36,9 @@ public static class QuizSessionMappers
                     QuestionId = q.Id,
                     QuestionText = q.Text,
                     IsCorrect = attempt?.IsCorrect == true,
-                    SelectedAnswerText = attempt?.SelectedAnswer?.Text ?? ""
+                    SelectedAnswerText = attempt?.SelectedAnswer?.Text ?? "",
+                    CorrectAnswerText = q.Answers
+                        .FirstOrDefault(a => a.IsCorrect)?.Text ?? ""
                 };
             })
             .ToList();

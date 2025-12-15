@@ -9,7 +9,7 @@ public class QuizGenerator(IQuestionGenerator questionGenerator)
 {
     private readonly IQuestionGenerator _questionGenerator = questionGenerator;
 
-    public async Task<Quiz> GenerateQuiz(QuizSourceDocument source, GenerateQuizRequest payload,
+    public async Task<Quiz> GenerateQuiz(QuizSource source, GenerateQuizRequest payload,
         CancellationToken cancellationToken = default)
     {
         bool isManualDraft = payload.QuestionCount <= 0;

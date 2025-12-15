@@ -136,7 +136,7 @@ async function handleClose() {
               color="default"
               size="size-6"
             />
-            <span> Loo küsimused </span>
+            <span> Loo allikas </span>
           </UButton>
           <UButton
             label="Tühista"

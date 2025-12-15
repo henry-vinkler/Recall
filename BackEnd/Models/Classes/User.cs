@@ -36,7 +36,7 @@ public class User
 
     public string? ProviderUserId { get; set; }
 
-    public ICollection<QuizSourceDocument> QuizSources { get; set; } = [];
+    public ICollection<QuizSource> QuizSources { get; set; } = [];
 
     public ICollection<Quiz> Quizzes { get; set; } = [];
 
