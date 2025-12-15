@@ -3,6 +3,7 @@ export type QuizSessionQuestionSummary = {
   questionText: string
   isCorrect: boolean
   selectedAnswerText: string
+  correctAnswerText: string
 }
 
 export type QuizSessionSummary = {

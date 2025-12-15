@@ -1,11 +1,13 @@
 import { defineStore } from 'pinia'
 import { useApi } from '~/composables/useApi'
+import { useUserStore } from './userStore'
 
 export const useQuizSourceStore = defineStore('quizSource', () => {
+  const { currentUser } = useUserStore()
   const api = useApi()
   const quizSources = ref<QuizSource[]>([])
+  const quizSource = ref<QuizSource>()
   const isLoading = ref(false)
-  const isLoaded = ref(false)
   const categories = ref<string[]>([])
 
   const loadCategories = async () => {
@@ -17,6 +19,10 @@ export const useQuizSourceStore = defineStore('quizSource', () => {
   const getQuizSourceBySlug = (slug: string) =>
     quizSources.value.find((source: QuizSource) => source.slug === slug)
 
+  const getQuizSourceById = async (id: string) => {
+    const source = await api.customFetch<QuizSource>(`quizsource/${id}`)
+    quizSource.value = source
+  }
   const loadQuizSources = async () => {
     if (isLoading.value) return
     isLoading.value = true
@@ -27,13 +33,6 @@ export const useQuizSourceStore = defineStore('quizSource', () => {
     } finally {
       isLoading.value = false
     }
-  }
-
-  const getAll = async (force = false) => {
-    if (isLoaded.value && !force) return
-    const data = await api.customFetch<QuizSource[]>('quizsource')
-    quizSources.value = data ?? []
-    isLoaded.value = true
   }
 
   const addQuizSource = async (source: NewQuizSource) => {
@@ -49,9 +48,10 @@ export const useQuizSourceStore = defineStore('quizSource', () => {
 
   const updateQuizSource = async (id: string, updatedDoc: Partial<QuizSource>) => {
     const index = quizSources.value.findIndex((source: QuizSource) => source.id === id)
-    const updatedSource: Partial<QuizSource> = {
+    const updatedSource: Partial<QuizSource & { userId: string }> = {
       ...quizSources.value[index],
-      ...updatedDoc
+      ...updatedDoc,
+      userId: currentUser?.id
     }
 
     const savedQuizSource = await api.customFetch<QuizSource>(`quizsource/${id}`, {
@@ -73,13 +73,13 @@ export const useQuizSourceStore = defineStore('quizSource', () => {
 
   return {
     quizSources,
-    isLoaded,
+    quizSource,
     isLoading,
-    getAll,
     categories,
     loadCategories,
     loadQuizSources,
     getQuizSourceBySlug,
+    getQuizSourceById,
     addQuizSource,
     updateQuizSource,
     deleteQuizSource

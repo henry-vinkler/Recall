@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RecallApi.Data.Repos;
 using RecallApi.Dtos;
+using RecallApi.Mappers;
 using RecallApi.Models.Classes;
+using RecallApi.Utils;
 
 namespace RecallApi.Controllers;
 
@@ -14,15 +16,21 @@ public class QuizSourceController(QuizSourceRepo quizSourceRepo) : ControllerBas
     private readonly QuizSourceRepo _quizSourceRepo = quizSourceRepo;
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<QuizSourceDocument>>> GetAll()
+    public async Task<ActionResult<IEnumerable<QuizSource>>> GetAll()
     {
-        var quizSources = await _quizSourceRepo.GetAllAsync();
+        var userId = User.TryGetCurrentUserId();
+        if (userId == null) return Forbid();
+
+        var quizSources = await _quizSourceRepo.GetAllAsync(userId.Value);
         return Ok(quizSources);
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<QuizSourceDocument>> GetById(Guid id)
+    public async Task<ActionResult<QuizSourceDto>> GetById(Guid id)
     {
+        var userId = User.TryGetCurrentUserId();
+        if (userId == null) return Forbid();
+
         var quizSource = await _quizSourceRepo.GetByIdAsync(id);
 
         if (quizSource == null)
@@ -32,36 +40,43 @@ public class QuizSourceController(QuizSourceRepo quizSourceRepo) : ControllerBas
 
         return Ok(quizSource);
     }
+
     [HttpGet("categories")]
-    public async Task<ActionResult<QuizSourceDocument>> GetCategories()
+    public async Task<ActionResult<IEnumerable<string>>> GetCategories()
     {
         var categories = await _quizSourceRepo.GetCategories();
         return Ok(categories);
     }
 
     [HttpPost]
-    public async Task<ActionResult<QuizSourceDocument>> Create([FromBody] QuizSourceDocument quizSource)
+    public async Task<ActionResult<QuizSourceDto>> Create([FromBody] QuizSource quizSource)
     {
+        var userId = User.TryGetCurrentUserId();
+        if (userId == null) return Forbid();
+
         if (!ModelState.IsValid)
         {
             return BadRequest(ModelState);
         }
 
+        quizSource.UserId = userId.Value;
         quizSource.CreatedAt = DateTime.UtcNow;
-        quizSource.UpdatedAt = null;
 
         var createdQuizSource = await _quizSourceRepo.CreateAsync(quizSource);
 
         return CreatedAtAction(
           nameof(GetById),
           new { id = createdQuizSource.Id },
-          createdQuizSource
+          createdQuizSource.ToQuizSourceDto()
         );
     }
 
     [HttpPut("{id}")]
-    public async Task<ActionResult<QuizSourceDocument>> Update(Guid id, [FromBody] UpdateQuizSourceRequest updateRequest)
+    public async Task<ActionResult<QuizSourceDto>> Update(Guid id, [FromBody] UpdateQuizSourceRequest updateRequest)
     {
+        var userId = User.TryGetCurrentUserId();
+        if (userId == null || userId != updateRequest.UserId) return Forbid();
+
         if (!ModelState.IsValid)
         {
             return BadRequest(ModelState);
@@ -74,7 +89,7 @@ public class QuizSourceController(QuizSourceRepo quizSourceRepo) : ControllerBas
             return NotFound($"Quiz source with ID {id} not found or update failed.");
         }
 
-        return Ok(updatedQuizSource);
+        return Ok(updatedQuizSource.ToQuizSourceDto());
     }
 
     [HttpDelete("{id}")]

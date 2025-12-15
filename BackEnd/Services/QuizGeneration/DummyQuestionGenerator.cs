@@ -7,7 +7,7 @@ namespace RecallApi.Services.QuizGeneration;
 public class DummyQuestionGenerator : IQuestionGenerator
 {
     public Task<(string Title, ICollection<Question> Questions)> GenerateQuestionsAsync(
-        QuizSourceDocument source,
+        QuizSource source,
         GenerateQuizRequest payload,
         CancellationToken cancellationToken = default)
     {

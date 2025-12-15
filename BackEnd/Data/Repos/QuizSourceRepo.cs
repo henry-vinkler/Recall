@@ -9,13 +9,13 @@ public class QuizSourceRepo(DataContext context)
 {
     private readonly DataContext _context = context;
 
-    public async Task<IEnumerable<QuizSourceDocument>> GetAllAsync() => await _context.QuizSource.ToListAsync();
+    public async Task<IEnumerable<QuizSource>> GetAllAsync(Guid userId) => await _context.QuizSource.Where(q => q.UserId == userId).ToListAsync();
 
-    public async Task<QuizSourceDocument?> GetByIdAsync(Guid id) =>
+    public async Task<QuizSource?> GetByIdAsync(Guid id) =>
        await _context.QuizSource.FindAsync(id);
 
 
-    public async Task<QuizSourceDocument> CreateAsync(QuizSourceDocument quizSource)
+    public async Task<QuizSource> CreateAsync(QuizSource quizSource)
     {
         quizSource.Slug = SlugHelper.GenerateSlug(quizSource.Title);
         _context.QuizSource.Add(quizSource);
@@ -23,7 +23,7 @@ public class QuizSourceRepo(DataContext context)
         return quizSource;
     }
 
-    public async Task<QuizSourceDocument?> UpdateAsync(Guid id, UpdateQuizSourceRequest updateRequest)
+    public async Task<QuizSource?> UpdateAsync(Guid id, UpdateQuizSourceRequest updateRequest)
     {
         var existingQuizSource = await GetByIdAsync(id);
         if (existingQuizSource == null)
@@ -70,10 +70,9 @@ public class QuizSourceRepo(DataContext context)
         if (quizSource == null)
             return false;
 
-        _context.QuizSource.Remove(quizSource);
-
         try
         {
+            quizSource.IsActive = false;
             var changesCount = await _context.SaveChangesAsync();
             return changesCount == 1;
         }

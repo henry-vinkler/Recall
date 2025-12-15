@@ -12,9 +12,8 @@ const sessionId = computed(() => route.params.id as string)
 const quizSessions = useQuizSessionsStore()
 const quizStore = useQuizStore()
 const quizSourceStore = useQuizSourceStore()
-
 const { currentQuiz } = storeToRefs(quizStore)
-const { quizSources } = storeToRefs(quizSourceStore)
+const { quizSource } = storeToRefs(quizSourceStore)
 
 const summary = computed<QuizSessionSummary | null>(() => quizSessions.summary)
 const isLoading = ref(true)
@@ -25,7 +24,8 @@ onMounted(async () => {
   try {
     await quizSessions.loadSummary(sessionId.value)
     if (summary.value) await quizStore.getQuizById(summary.value.quizId)
-    if (!quizSourceStore.isLoaded) await quizSourceStore.getAll()
+    if (currentQuiz.value)
+      await quizSourceStore.getQuizSourceById(currentQuiz.value.quizSourceId)
   } finally {
     isLoading.value = false
   }
@@ -51,14 +51,9 @@ const formattedDate = computed(() => {
   })
 })
 
-const quizSource = computed(() =>
-  quizSources.value.find(s => s.id === currentQuiz.value!.quizSourceId)
-)
-
 const sourcesSummary = computed(
   () => quizSource?.value?.description || 'Küsimustiku allikas'
 )
-
 const sourcesDetails = computed(
   () => quizSource?.value?.content || 'Allika sisu ei ole saadaval.'
 )
@@ -118,7 +113,7 @@ function goToQuizzes() {
             >
               <div>
                 <h2 class="text-base sm:text-lg font-semibold mb-2">
-                  {{ summary!.quizTitle }}
+                  {{ summary.quizTitle }}
                 </h2>
 
                 <div class="grid grid-cols-2 text-sm">
@@ -131,7 +126,7 @@ function goToQuizzes() {
                   <div class="text-right leading-none">
                     <p>{{ formattedDate }}</p>
                     <p>{{ formattedDuration }}</p>
-                    <p>{{ summary!.retryCount }}</p>
+                    <p>{{ summary.retryCount }}</p>
                   </div>
                 </div>
               </div>
@@ -145,7 +140,7 @@ function goToQuizzes() {
                 <h2 class="text-base sm:text-lg font-semibold mb-2">Õiged vastused</h2>
 
                 <UProgress
-                  :model-value="summary!.correctPercentage"
+                  :model-value="summary.correctPercentage"
                   :max="100"
                   color="success"
                   size="sm"
@@ -162,9 +157,9 @@ function goToQuizzes() {
                   </div>
 
                   <div class="text-right leading-7">
-                    <div>{{ summary!.totalQuestions }}</div>
-                    <div>{{ summary!.correctAnswers }}</div>
-                    <div>{{ summary!.incorrectAnswers }}</div>
+                    <div>{{ summary.totalQuestions }}</div>
+                    <div>{{ summary.correctAnswers }}</div>
+                    <div>{{ summary.incorrectAnswers }}</div>
                   </div>
                 </div>
               </div>
@@ -235,30 +230,36 @@ function goToQuizzes() {
                 </UModal>
               </div>
 
-              <ul class="space-y-2">
+              <ul class="space-y-4">
                 <li
-                  v-for="(q, index) in summary!.questions"
-                  :key="q.questionId"
+                  v-for="(question, i) in summary.questions"
+                  :key="question.questionId"
                   class="flex items-start gap-2"
                 >
                   <UIcon
                     :name="
-                      q.isCorrect
+                      question.isCorrect
                         ? 'i-heroicons-check-circle-20-solid'
                         : 'i-heroicons-x-circle-20-solid'
                     "
-                    :class="q.isCorrect ? 'text-green-500' : 'text-red-500'"
-                    class="mt-1 w-4 h-4 flex-shrink-0"
+                    :class="question.isCorrect ? 'text-green-500' : 'text-red-500'"
+                    class="mt-1 w-4 h-4 shrink-0"
                   />
 
-                  <div>
-                    <p class="text-sm sm:text-base font-medium">
-                      {{ index + 1 }}. {{ q.questionText }}
-                    </p>
+                  <div class="space-y-1">
+                    <div class="text-sm sm:text-base font-medium">
+                      {{ i + 1 }}. {{ question.questionText }}
+                    </div>
 
-                    <p class="text-xs sm:text-sm text-muted">
-                      Sinu vastus: {{ q.selectedAnswerText || '–' }}
-                    </p>
+                    <div class="text-xs sm:text-sm text-muted">
+                      Sinu vastus: {{ question.selectedAnswerText || '–' }}
+                    </div>
+                    <div
+                      v-if="!question.isCorrect"
+                      class="text-xs sm:text-sm"
+                    >
+                      Õige vastus: {{ question.correctAnswerText || '–' }}
+                    </div>
                   </div>
                 </li>
               </ul>

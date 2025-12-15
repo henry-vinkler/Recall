@@ -26,15 +26,16 @@ public class QuizController(
     {
         if (!ModelState.IsValid) return BadRequest(ModelState);
 
+        var userId = User.TryGetCurrentUserId();
+        if (userId == null) return Forbid();
+
         try
         {
-            var userId = User.GetCurrentUserId();
-
             var quizSource = await _quizSourceRepo.GetByIdAsync(request.QuizSourceId);
             if (quizSource == null) return NotFound($"Quiz source with ID {request.QuizSourceId} not found.");
 
             var generatedQuiz = await _generator.GenerateQuiz(quizSource, request);
-            generatedQuiz.UserId = userId;
+            generatedQuiz.UserId = userId.Value;
 
             if (string.IsNullOrWhiteSpace(generatedQuiz.Category))
                 generatedQuiz.Category = quizSource.Category ?? string.Empty;
@@ -45,10 +46,6 @@ public class QuizController(
             generatedQuiz.Variant = await _quizRepo.GetVariantAsync(quizSource.Id) + 1;
 
             return CreatedAtAction(nameof(GetQuizById), new { id = generatedQuiz.Id }, generatedQuiz.ToQuizDto());
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            return Forbid(ex.Message);
         }
         catch (Exception ex)
         {

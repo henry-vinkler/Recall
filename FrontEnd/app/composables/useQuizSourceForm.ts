@@ -70,10 +70,10 @@ export function useQuizSourceForm(
         } as Partial<QuizSource>)
         if (onClose) onClose()
       } else {
-        await addQuizSource({ ...formState } as NewQuizSource)
+        const source = await addQuizSource({ ...formState } as NewQuizSource)
         resetForm()
         if (onClose) onClose()
-        await navigateTo('/')
+        await navigateTo(`/quiz-sources/${source.slug}`)
       }
     } catch (error) {
       console.error('Error submitting quiz source:', error)
