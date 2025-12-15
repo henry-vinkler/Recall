@@ -84,7 +84,7 @@ export const useQuizStore = defineStore('quiz', () => {
   }
 
   async function saveQuiz() {
-    if (!currentQuiz.value) return
+    if (!currentQuiz.value) return false
     const hasEmptyQuestion = currentQuiz.value.questions.some(
       q => !q.text || q.text.trim() === ''
     )
@@ -96,7 +96,7 @@ export const useQuizStore = defineStore('quiz', () => {
         color: 'warning',
         icon: 'i-lucide-alert-circle'
       })
-      return
+      return false
     }
 
     isSaving.value = true
@@ -118,6 +118,8 @@ export const useQuizStore = defineStore('quiz', () => {
         color: 'success',
         icon: 'i-lucide-check-circle'
       })
+
+      return true
     } finally {
       isSaving.value = false
     }

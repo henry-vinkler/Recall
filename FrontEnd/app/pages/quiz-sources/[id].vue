@@ -107,8 +107,7 @@ const handleGenerateNewQuiz = () => {
 }
 
 const handleSaveQuiz = async () => {
-  await quizStore.saveQuiz()
-  quizStore.resetUnsavedChanges()
+  return await quizStore.saveQuiz()
 }
 
 const handleSetCurrentQuiz = (quizId: string) => {
@@ -127,7 +126,9 @@ const getButtonLabel = (label: string) => {
 }
 
 const handleModalSave = async () => {
-  await handleSaveQuiz()
+  const isSaved = await handleSaveQuiz()
+  if (!isSaved) return
+
   if (pendingAction.value) {
     pendingAction.value()
     pendingAction.value = null
