@@ -65,7 +65,7 @@ export const useQuizStore = defineStore('quiz', () => {
         method: 'POST',
         body: {
           quizSourceId,
-          questionCount: settings?.questionCount ?? 5,
+          questionCount: settings?.questionCount,
           difficulty: settings?.difficulty,
           language: settings?.language,
           creativity: settings?.creativity,
