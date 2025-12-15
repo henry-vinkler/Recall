@@ -1,49 +1,31 @@
 <script setup lang="ts">
-import type { DropdownMenuItem } from '@nuxt/ui'
+definePageMeta({
+  layout: 'landing'
+})
 
-const isSourceModalOpen = ref(false)
-const isGroupModalOpen = ref(false)
-
-const dropdownItems: DropdownMenuItem[][] = [
-  [
-    {
-      label: 'Allikas',
-      icon: 'i-lucide-book-open',
-      onSelect: () => (isSourceModalOpen.value = true)
-    },
-    {
-      label: 'Grupp',
-      icon: 'i-lucide-users',
-      onSelect: () => (isGroupModalOpen.value = true)
-    }
-  ]
-]
+useSeoMeta({
+  title: 'Recall - AI-põhine küsimustike generaator õpilastele',
+  description:
+    'Loo kohandatud küsimustikke oma õppematerjalidest AI abil. Ideaalne õpilastele, kes soovivad õppida nutikamalt.',
+  ogTitle: 'Recall - AI-põhine küsimustike generaator',
+  ogDescription: 'Muuda oma õppematerjalid interaktiivseteks küsimustikeks AI abil',
+  twitterCard: 'summary_large_image'
+})
 </script>
 
 <template>
-  <UDashboardPanel id="home">
-    <template #header>
-      <UDashboardNavbar
-        title="Home"
-        :ui="{ right: 'gap-3' }"
-      >
-        <template #leading>
-          <UDashboardSidebarCollapse />
-        </template>
+  <div>
+    <LandingHeader />
 
-        <template #right>
-          <DashboardHeaderButtonGroup :items="dropdownItems" />
+    <main>
+      <LandingHero />
+      <LandingFeatures />
+      <LandingHowItWorks />
+      <LandingPricing />
+      <LandingTestimonials />
+      <LandingCTA />
+    </main>
 
-          <QuizSourceAddModal v-model:open="isSourceModalOpen" />
-          <GroupAddModal v-model:open="isGroupModalOpen" />
-        </template>
-      </UDashboardNavbar>
-
-      <!-- <UDashboardToolbar> </UDashboardToolbar> -->
-    </template>
-
-    <template #body>
-      <QuizSourceTable />
-    </template>
-  </UDashboardPanel>
+    <LandingFooter />
+  </div>
 </template>

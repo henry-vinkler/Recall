@@ -198,7 +198,7 @@ onBeforeRouteLeave((to, from, next) => {
             color="neutral"
             :size="isMobile ? 'md' : 'sm'"
             class="rounded-full"
-            to="/"
+            to="/dashboard"
           />
           <QuizSourceEditToolbar
             :quiz-source="quizSource"
