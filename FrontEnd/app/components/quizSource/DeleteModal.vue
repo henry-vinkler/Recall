@@ -8,7 +8,7 @@ const open = ref(false)
 
 async function onSubmit(id: string) {
   await deleteQuizSource(id)
-  await navigateTo('/')
+  await navigateTo('/dashboard')
   open.value = false
 }
 </script>

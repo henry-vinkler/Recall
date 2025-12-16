@@ -54,7 +54,7 @@ const scrollToSection = (sectionId: string) => {
                 :key="link.label"
               >
                 <button
-                  class="text-sm text-gray-600 dark:text-gray-400 hover:text-primary transition-colors"
+                  class="text-sm text-muted hover:text-primary transition-colors"
                   @click="scrollToSection(link.to)"
                 >
                   {{ link.label }}
@@ -73,7 +73,7 @@ const scrollToSection = (sectionId: string) => {
               >
                 <NuxtLink
                   :to="link.to"
-                  class="text-sm text-gray-600 dark:text-gray-400 hover:text-primary transition-colors"
+                  class="text-sm text-muted hover:text-primary transition-colors"
                 >
                   {{ link.label }}
                 </NuxtLink>
@@ -91,7 +91,7 @@ const scrollToSection = (sectionId: string) => {
               >
                 <NuxtLink
                   :to="link.to"
-                  class="text-sm text-gray-600 dark:text-gray-400 hover:text-primary transition-colors"
+                  class="text-sm text-muted hover:text-primary transition-colors"
                 >
                   {{ link.label }}
                 </NuxtLink>

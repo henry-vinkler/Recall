@@ -25,19 +25,19 @@ const scrollToSection = (sectionId: string) => {
         <!-- Navigation - Hidden on mobile -->
         <nav class="hidden md:flex items-center gap-6">
           <button
-            class="text-sm text-gray-600 dark:text-gray-400 hover:text-primary transition-colors"
+            class="text-sm text-muted hover:text-primary transition-colors"
             @click="scrollToSection('features')"
           >
             Funktsioonid
           </button>
           <button
-            class="text-sm text-gray-600 dark:text-gray-400 hover:text-primary transition-colors"
+            class="text-sm text-muted hover:text-primary transition-colors"
             @click="scrollToSection('how-it-works')"
           >
             Kuidas töötab
           </button>
           <button
-            class="text-sm text-gray-600 dark:text-gray-400 hover:text-primary transition-colors"
+            class="text-sm text-muted hover:text-primary transition-colors"
             @click="scrollToSection('pricing')"
           >
             Hinnakiri

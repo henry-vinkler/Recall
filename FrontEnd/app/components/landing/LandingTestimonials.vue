@@ -29,7 +29,7 @@ const testimonials = [
     <UContainer>
       <div class="text-center mb-16">
         <h2 class="text-3xl md:text-4xl font-bold mb-4">Mida meie kasutajad ütlevad</h2>
-        <p class="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+        <p class="text-lg text-muted max-w-2xl mx-auto">
           Liitu sadade rahulolevatest õpilastest ja õpetajatest
         </p>
       </div>

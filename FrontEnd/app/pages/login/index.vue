@@ -92,7 +92,7 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
           class="text-primary font-medium"
           tabindex="-1"
         >
-          Unustasid p[arooli?
+          Unustasid parooli?
         </ULink>
       </template>
       <template
@@ -106,11 +106,11 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
         />
       </template>
       <template #footer>
-        By signing in, you agree to our
+        Registreerudes nõustud meie
         <ULink
           to="#"
           class="text-primary font-medium"
-        >Terms of Service</ULink>.
+        >Teenuste Tingimustega</ULink>.
       </template>
     </UAuthForm>
   </UPageCard>

@@ -26,7 +26,7 @@ const steps = [
     <UContainer>
       <div class="text-center mb-16">
         <h2 class="text-3xl md:text-4xl font-bold mb-4">Kuidas see töötab?</h2>
-        <p class="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+        <p class="text-lg text-muted max-w-2xl mx-auto">
           Kolm lihtsat sammu küsimustike loomiseks
         </p>
       </div>
@@ -41,7 +41,7 @@ const steps = [
             <div class="text-center">
               <!-- Step number badge -->
               <div
-                class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary text-white font-bold text-xl mb-4"
+                class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary text-black font-bold text-xl mb-4"
               >
                 {{ step.number }}
               </div>
@@ -50,7 +50,7 @@ const steps = [
                 {{ step.title }}
               </h3>
 
-              <p class="text-sm text-gray-600 dark:text-gray-400">
+              <p class="text-sm text-muted">
                 {{ step.description }}
               </p>
             </div>
@@ -63,7 +63,8 @@ const steps = [
           >
             <UIcon
               name="i-lucide-arrow-right"
-              class="w-6 h-6 text-primary"
+              size="32"
+              class="text-primary"
             />
           </div>
         </div>

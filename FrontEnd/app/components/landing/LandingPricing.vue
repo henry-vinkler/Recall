@@ -29,7 +29,7 @@ const featureTranslations: Record<string, string> = {
 
 const nameTranslations: Record<string, string> = {
   Student: 'Õpilane',
-  Basic: 'Põhiline',
+  Basic: 'Tavaline',
   Premium: 'Premium'
 }
 
@@ -82,7 +82,7 @@ const plans = computed(() =>
         <h2 class="text-3xl md:text-4xl font-bold mb-4">
           Lihtne ja läbipaistev hinnakiri
         </h2>
-        <p class="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-8">
+        <p class="text-lg text-muted max-w-2xl mx-auto mb-8">
           Vali endale sobiv plaan. Alusta tasuta, täienda vajadusel.
         </p>
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TabsItem } from '@nuxt/ui'
+import type { DropdownMenuItem, TabsItem } from '@nuxt/ui'
 import { useQuizSourceForm } from '~/composables/useQuizSourceForm'
 import { useQuizStore } from '~/stores/quizStore'
 
@@ -42,6 +42,24 @@ onMounted(async () => {
 onUnmounted(() => {
   quizStore.clearCurrentQuiz()
 })
+
+const isSourceModalOpen = ref(false)
+const isGroupModalOpen = ref(false)
+
+const dropdownItems: DropdownMenuItem[][] = [
+  [
+    {
+      label: 'Allikas',
+      icon: 'i-lucide-book-open',
+      onSelect: () => (isSourceModalOpen.value = true)
+    },
+    {
+      label: 'Grupp',
+      icon: 'i-lucide-users',
+      onSelect: () => (isGroupModalOpen.value = true)
+    }
+  ]
+]
 
 const tabItems = computed(
   () =>
@@ -179,8 +197,10 @@ onBeforeRouteLeave((to, from, next) => {
         </template>
 
         <template #right>
-          <QuizSourceAddModal />
-          <!-- <DashboardHeaderButtonGroup /> -->
+          <DashboardHeaderButtonGroup :items="dropdownItems" />
+
+          <QuizSourceAddModal v-model:open="isSourceModalOpen" />
+          <GroupAddModal v-model:open="isGroupModalOpen" />
         </template>
       </UDashboardNavbar>
 

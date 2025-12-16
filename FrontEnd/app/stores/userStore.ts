@@ -83,7 +83,7 @@ export const useUserStore = defineStore('user', () => {
     tokenManager.removeToken()
 
     if (typeof window !== 'undefined') {
-      navigateTo('/login')
+      navigateTo('/')
     }
   }
 

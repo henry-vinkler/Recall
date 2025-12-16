@@ -95,178 +95,174 @@ function goToQuizzes() {
         />
       </div>
 
-      <div
+      <TwoColumns
         v-else-if="summary"
-        class="mx-auto w-full"
+        :ui="{
+          root: 'md:min-h-full ',
+          left: 'pt-0 overflow-auto',
+          right: ' overflow-auto'
+        }"
       >
-        <TwoColumns
-          :ui="{
-            root: 'min-h-full',
-            left: 'h-full overflow-y-auto',
-            right: 'h-full overflow-y-auto'
-          }"
-        >
-          <template #left>
-            <UCard
-              class="mb-4"
-              variant="soft"
-            >
-              <div>
-                <h2 class="text-base sm:text-lg font-semibold mb-2">
-                  {{ summary.quizTitle }}
-                </h2>
+        <template #left>
+          <UCard
+            class="mb-4"
+            variant="soft"
+          >
+            <div>
+              <h2 class="text-base sm:text-lg font-semibold mb-2">
+                {{ summary.quizTitle }}
+              </h2>
 
-                <div class="grid grid-cols-2 text-sm">
-                  <div class="text-muted leading-none">
-                    <p>Kuupäev</p>
-                    <p>Aeg kokku</p>
-                    <p>Sooritusi</p>
-                  </div>
+              <div class="grid grid-cols-2 text-sm">
+                <div class="text-muted leading-none">
+                  <p>Kuupäev</p>
+                  <p>Aeg kokku</p>
+                  <p>Sooritusi</p>
+                </div>
 
-                  <div class="text-right leading-none">
-                    <p>{{ formattedDate }}</p>
-                    <p>{{ formattedDuration }}</p>
-                    <p>{{ summary.retryCount }}</p>
-                  </div>
+                <div class="text-right leading-none">
+                  <p>{{ formattedDate }}</p>
+                  <p>{{ formattedDuration }}</p>
+                  <p>{{ summary.retryCount }}</p>
                 </div>
               </div>
-            </UCard>
+            </div>
+          </UCard>
 
-            <UCard
-              class="mb-4"
-              variant="soft"
-            >
-              <div>
-                <h2 class="text-base sm:text-lg font-semibold mb-2">Õiged vastused</h2>
+          <UCard
+            class="mb-4"
+            variant="soft"
+          >
+            <div>
+              <h2 class="text-base sm:text-lg font-semibold mb-2">Õiged vastused</h2>
 
-                <UProgress
-                  :model-value="summary.correctPercentage"
-                  :max="100"
-                  color="success"
-                  size="sm"
-                  :ui="{
-                    base: 'relative overflow-hidden rounded-full bg-error'
-                  }"
+              <UProgress
+                :model-value="summary.correctPercentage"
+                :max="100"
+                color="success"
+                size="sm"
+                :ui="{
+                  base: 'relative overflow-hidden rounded-full bg-error'
+                }"
+              />
+
+              <div class="grid grid-cols-2 text-sm">
+                <div class="text-muted leading-7">
+                  <div>Küsimusi</div>
+                  <div>Õiged vastused</div>
+                  <div>Eksimused</div>
+                </div>
+
+                <div class="text-right leading-7">
+                  <div>{{ summary.totalQuestions }}</div>
+                  <div>{{ summary.correctAnswers }}</div>
+                  <div>{{ summary.incorrectAnswers }}</div>
+                </div>
+              </div>
+            </div>
+          </UCard>
+
+          <UCard
+            class="mb-4"
+            variant="soft"
+          >
+            <div>
+              <h2 class="text-base sm:text-lg font-semibold mb-2">Proovi uuesti</h2>
+
+              <div class="grid gap-4 sm:grid-cols-2 text-sm">
+                <div class="flex flex-col justify-between">
+                  <p class="text-muted mb-2">Tee sama küsimustik uuesti</p>
+
+                  <UButton
+                    label="Proovi uuesti"
+                    size="md"
+                    icon="lucide-refresh-cw"
+                    :ui="{ base: 'justify-center' }"
+                    @click="retryQuiz"
+                  />
+                </div>
+
+                <div class="flex flex-col justify-between">
+                  <p class="text-muted mb-2">Loo kohandatud küsimused</p>
+
+                  <UButton
+                    label="Loo küsimustik"
+                    color="neutral"
+                    size="md"
+                    variant="outline"
+                    disabled
+                    :ui="{ base: 'justify-center' }"
+                    @click="goToQuizzes"
+                  />
+                </div>
+              </div>
+            </div>
+          </UCard>
+        </template>
+
+        <template #right>
+          <UCard variant="soft">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-base sm:text-lg font-semibold">Küsimused</h2>
+
+              <UModal
+                :title="quizSource?.title"
+                :ui="{ content: 'max-w-xl sm:max-w-2xl' }"
+              >
+                <UButton
+                  label="Vaata allikat"
+                  variant="outline"
+                  size="md"
+                  leading-icon="i-heroicons-book-open"
                 />
 
-                <div class="grid grid-cols-2 text-sm">
-                  <div class="text-muted leading-7">
-                    <div>Küsimusi</div>
-                    <div>Õiged vastused</div>
-                    <div>Eksimused</div>
+                <template #body>
+                  <p class="text-sm text-muted">
+                    {{ sourcesSummary }}
+                  </p>
+                  <p class="mt-2">
+                    {{ sourcesDetails }}
+                  </p>
+                </template>
+              </UModal>
+            </div>
+
+            <ul class="space-y-4">
+              <li
+                v-for="(question, i) in summary.questions"
+                :key="question.questionId"
+                class="flex items-start gap-2"
+              >
+                <UIcon
+                  :name="
+                    question.isCorrect
+                      ? 'i-heroicons-check-circle-20-solid'
+                      : 'i-heroicons-x-circle-20-solid'
+                  "
+                  :class="question.isCorrect ? 'text-green-500' : 'text-red-500'"
+                  class="mt-1 w-4 h-4 shrink-0"
+                />
+
+                <div class="space-y-1">
+                  <div class="text-sm sm:text-base font-medium">
+                    {{ i + 1 }}. {{ question.questionText }}
                   </div>
 
-                  <div class="text-right leading-7">
-                    <div>{{ summary.totalQuestions }}</div>
-                    <div>{{ summary.correctAnswers }}</div>
-                    <div>{{ summary.incorrectAnswers }}</div>
+                  <div class="text-xs sm:text-sm text-muted">
+                    Sinu vastus: {{ question.selectedAnswerText || '–' }}
                   </div>
-                </div>
-              </div>
-            </UCard>
-
-            <UCard
-              class="mb-4"
-              variant="soft"
-            >
-              <div>
-                <h2 class="text-base sm:text-lg font-semibold mb-2">Proovi uuesti</h2>
-
-                <div class="grid gap-4 sm:grid-cols-2 text-sm">
-                  <div class="flex flex-col justify-between">
-                    <p class="text-muted mb-2">Tee sama küsimustik uuesti</p>
-
-                    <UButton
-                      label="Proovi uuesti"
-                      size="md"
-                      icon="lucide-refresh-cw"
-                      :ui="{ base: 'justify-center' }"
-                      @click="retryQuiz"
-                    />
-                  </div>
-
-                  <div class="flex flex-col justify-between">
-                    <p class="text-muted mb-2">Loo kohandatud küsimused</p>
-
-                    <UButton
-                      label="Loo küsimustik"
-                      color="neutral"
-                      size="md"
-                      variant="outline"
-                      disabled
-                      :ui="{ base: 'justify-center' }"
-                      @click="goToQuizzes"
-                    />
+                  <div
+                    v-if="!question.isCorrect"
+                    class="text-xs sm:text-sm"
+                  >
+                    Õige vastus: {{ question.correctAnswerText || '–' }}
                   </div>
                 </div>
-              </div>
-            </UCard>
-          </template>
-
-          <template #right>
-            <UCard variant="soft">
-              <div class="flex items-center justify-between mb-3">
-                <h2 class="text-base sm:text-lg font-semibold">Küsimused</h2>
-
-                <UModal
-                  :title="quizSource?.title"
-                  :ui="{ content: 'max-w-xl sm:max-w-2xl' }"
-                >
-                  <UButton
-                    label="Vaata allikat"
-                    variant="outline"
-                    size="md"
-                    leading-icon="i-heroicons-book-open"
-                  />
-
-                  <template #body>
-                    <p class="text-sm text-muted">
-                      {{ sourcesSummary }}
-                    </p>
-                    <p class="mt-2">
-                      {{ sourcesDetails }}
-                    </p>
-                  </template>
-                </UModal>
-              </div>
-
-              <ul class="space-y-4">
-                <li
-                  v-for="(question, i) in summary.questions"
-                  :key="question.questionId"
-                  class="flex items-start gap-2"
-                >
-                  <UIcon
-                    :name="
-                      question.isCorrect
-                        ? 'i-heroicons-check-circle-20-solid'
-                        : 'i-heroicons-x-circle-20-solid'
-                    "
-                    :class="question.isCorrect ? 'text-green-500' : 'text-red-500'"
-                    class="mt-1 w-4 h-4 shrink-0"
-                  />
-
-                  <div class="space-y-1">
-                    <div class="text-sm sm:text-base font-medium">
-                      {{ i + 1 }}. {{ question.questionText }}
-                    </div>
-
-                    <div class="text-xs sm:text-sm text-muted">
-                      Sinu vastus: {{ question.selectedAnswerText || '–' }}
-                    </div>
-                    <div
-                      v-if="!question.isCorrect"
-                      class="text-xs sm:text-sm"
-                    >
-                      Õige vastus: {{ question.correctAnswerText || '–' }}
-                    </div>
-                  </div>
-                </li>
-              </ul>
-            </UCard>
-          </template>
-        </TwoColumns>
-      </div>
+              </li>
+            </ul>
+          </UCard>
+        </template>
+      </TwoColumns>
 
       <div
         v-else

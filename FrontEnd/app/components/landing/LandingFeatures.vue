@@ -33,7 +33,7 @@ const features = [
     <UContainer>
       <div class="text-center mb-16">
         <h2 class="text-3xl md:text-4xl font-bold mb-4">Miks valida Recall?</h2>
-        <p class="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+        <p class="text-lg text-muted max-w-2xl mx-auto">
           Kõik, mida vajad tõhusaks õppimiseks ühes kohas
         </p>
       </div>

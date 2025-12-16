@@ -9,7 +9,7 @@ public class QuizSourceRepo(DataContext context)
 {
     private readonly DataContext _context = context;
 
-    public async Task<IEnumerable<QuizSource>> GetAllAsync(Guid userId) => await _context.QuizSource.Where(q => q.UserId == userId).ToListAsync();
+    public async Task<IEnumerable<QuizSource>> GetAllAsync(Guid userId) => await _context.QuizSource.Where(q => q.UserId == userId && q.IsActive).ToListAsync();
 
     public async Task<QuizSource?> GetByIdAsync(Guid id) =>
        await _context.QuizSource.FindAsync(id);

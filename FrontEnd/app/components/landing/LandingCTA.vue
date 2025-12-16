@@ -19,8 +19,8 @@ const scrollToSection = (sectionId: string) => {
         class="text-center max-w-3xl mx-auto bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm"
       >
         <div class="py-8">
-          <h2 class="text-3xl md:text-4xl font-bold mb-4">Valmis oma õppimist muutma?</h2>
-          <p class="text-lg text-gray-600 dark:text-gray-400 mb-8">
+          <h2 class="text-3xl md:text-4xl font-bold mb-4">Oled valmis õppima?</h2>
+          <p class="text-lg text-muted mb-8">
             Liitu sadade õpilastega, kes juba kasutavad Recall'i
           </p>
 

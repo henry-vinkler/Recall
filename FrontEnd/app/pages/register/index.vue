@@ -23,7 +23,7 @@ const selectedPlan = ref<UserRole>(
 
 const nameTranslations: Record<string, string> = {
   Student: 'Õpilane',
-  Basic: 'Põhiline',
+  Basic: 'Tavaline',
   Premium: 'Premium'
 }
 

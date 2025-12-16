@@ -30,12 +30,10 @@ const scrollToSection = (sectionId: string) => {
           <h1
             class="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 bg-linear-to-r from-gray-900 to-gray-600 dark:from-white dark:to-gray-300 bg-clip-text text-transparent"
           >
-            Loo AI-põhised küsimustikud oma sisust minutitega
+            Loo AI-põhised küsimustikud minutitega
           </h1>
 
-          <p
-            class="text-lg md:text-xl text-gray-600 dark:text-gray-400 mb-8 max-w-2xl mx-auto lg:mx-0"
-          >
+          <p class="text-lg md:text-xl text-muted mb-8 max-w-2xl mx-auto lg:mx-0">
             Recall aitab õpilastel ja õpetajatel luua nutikaid küsimustikke mis tahes
             õppematerjalist. Kasuta AI-d, et õppimine oleks tõhusam ja lõbusam.
           </p>
@@ -67,7 +65,7 @@ const scrollToSection = (sectionId: string) => {
                 name="i-lucide-check-circle"
                 class="text-primary"
               />
-              <span>Tasuta alustamine</span>
+              <span>Alusta tasuta</span>
             </div>
             <div class="flex items-center gap-2">
               <UIcon
