@@ -78,23 +78,26 @@ defineExpose({
           class="flex-1 p-0 resize-none outline-none group-hover:border-gray-200"
           @update:model-value="setQuestionText($event)"
         />
-        <UButton
-          variant="ghost"
-          color="neutral"
-          icon="i-lucide-trash-2"
-          class="sm:opacity-0 sm:group-hover:opacity-100 transition-opacity text-muted rounded-full"
-          @click="emit('delete')"
-        />
-        <UButton
-          variant="link"
-          color="neutral"
-          class="question-drag-handle cursor-grab text-muted hover:text-default -mr-3 sm:-mr-4"
-        >
-          <UIcon
-            name="i-lucide-grip-vertical"
-            class="size-5"
+        <span class="sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+          <UButton
+            variant="ghost"
+            size="md"
+            color="neutral"
+            icon="i-lucide-trash-2"
+            class="transition-opacity text-muted rounded-full"
+            @click="emit('delete')"
           />
-        </UButton>
+          <UButton
+            variant="link"
+            color="neutral"
+            class="question-drag-handle cursor-grab text-muted hover:text-default -mr-3 sm:-mr-4"
+          >
+            <UIcon
+              name="i-lucide-grip-vertical"
+              class="size-5"
+            />
+          </UButton>
+        </span>
       </h3>
     </template>
 
