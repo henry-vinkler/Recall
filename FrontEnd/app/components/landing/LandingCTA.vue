@@ -43,7 +43,7 @@ const scrollToSection = (sectionId: string) => {
           </div>
 
           <!-- Additional trust indicator -->
-          <p class="mt-6 text-sm text-gray-600 dark:text-gray-400">
+          <p class="mt-6 text-sm text-muted">
             Krediitkaart pole vajalik • Tühista igal ajal
           </p>
         </div>

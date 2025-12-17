@@ -110,7 +110,7 @@ const submitIcon = computed(() => {
                 variant="soft"
                 :ui="{
                   body: 'flex items-center gap-4',
-                  footer: 'pt-2'
+                  footer: 'pt-2 w-full'
                 }"
                 :class="{
                   'opacity-40': quizSession.isAnswerMuted(opt.id!),
@@ -139,7 +139,7 @@ const submitIcon = computed(() => {
                   "
                   #footer
                 >
-                  <div class="text-sm text-gray-600 dark:text-gray-400">
+                  <div class="text-sm text-muted">
                     {{ quizSession.explanation }}
                   </div>
                 </template>

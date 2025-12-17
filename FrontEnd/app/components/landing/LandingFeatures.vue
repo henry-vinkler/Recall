@@ -60,7 +60,7 @@ const features = [
             <h3 class="font-semibold mb-2">
               {{ feature.title }}
             </h3>
-            <p class="text-sm text-gray-600 dark:text-gray-400">
+            <p class="text-sm text-muted">
               {{ feature.description }}
             </p>
           </div>

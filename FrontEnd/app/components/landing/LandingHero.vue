@@ -58,7 +58,7 @@ const scrollToSection = (sectionId: string) => {
 
           <!-- Trust indicators -->
           <div
-            class="mt-8 flex flex-wrap gap-6 justify-center lg:justify-start text-sm text-gray-600 dark:text-gray-400"
+            class="mt-8 flex flex-wrap gap-6 justify-center lg:justify-start text-sm text-muted"
           >
             <div class="flex items-center gap-2">
               <UIcon

@@ -67,7 +67,7 @@ const testimonials = [
                 <p class="font-semibold text-sm">
                   {{ testimonial.name }}
                 </p>
-                <p class="text-xs text-gray-600 dark:text-gray-400">
+                <p class="text-xs text-muted">
                   {{ testimonial.role }}
                 </p>
               </div>

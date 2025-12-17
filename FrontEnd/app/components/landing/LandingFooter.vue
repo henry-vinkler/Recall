@@ -40,9 +40,7 @@ const scrollToSection = (sectionId: string) => {
               <RecallLogo size="size-8" />
               <span class="font-semibold text-lg">Recall</span>
             </div>
-            <p class="text-sm text-gray-600 dark:text-gray-400">
-              AI-põhine õppimisplatvorm
-            </p>
+            <p class="text-sm text-muted">AI-põhine õppimisplatvorm</p>
           </div>
 
           <!-- Product Links -->
@@ -102,7 +100,7 @@ const scrollToSection = (sectionId: string) => {
 
         <!-- Copyright -->
         <div class="pt-8 border-t border-gray-200 dark:border-gray-800">
-          <p class="text-sm text-center text-gray-600 dark:text-gray-400">
+          <p class="text-sm text-center text-muted">
             © {{ currentYear }} Recall. Kõik õigused kaitstud.
           </p>
         </div>
